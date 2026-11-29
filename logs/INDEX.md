@@ -89,3 +89,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-11-26_1500-park-maps/` | địa hình 8 khu rừng, khu bảo tồn (cửa sổ 10 × 10 km): đường mòn, suối, độ dốc, chênh cao cell (mục 410) |
 | `2026-11-26_1800-draft-v2/` | bản nháp J1 v2 (rừng), mục I–V: sinh 4 hình mới, dựng PDF (mục 412) |
 | `2026-11-27_1000-cluster-sizes/` | cỡ cụm bản đồ C4 k8/k12/k16 (k16 ra 15 cụm); thời gian LoRa cho truy vấn dạng vector (mục 416) |
+| `2026-11-29_0900-problem-tree-drawio/` | cây vấn đề J1 v2 dạng diagrams.net và ảnh xem trước (mục 440) |

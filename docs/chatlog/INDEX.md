@@ -444,3 +444,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 436 | 2026-11-28 | bài toán · tách ba vấn đề thành vấn đề con | [2026-11](2026-11.md) |
 | 437 | 2026-11-28 | bài toán · phát biểu lại bài toán tổng quát sau khi tách vấn đề | [2026-11](2026-11.md) |
 | 438 | 2026-11-28 | bài toán · cây vấn đề của bài và lý thuyết, định lý bám cho từng vấn đề | [2026-11](2026-11.md) |
+| 439 | 2026-11-29 | bài toán · tầng trung gian giữa ba vấn đề trụ cột và vấn đề con | [2026-11](2026-11.md) |

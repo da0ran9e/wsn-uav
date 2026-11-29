@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề
 
@@ -25,20 +25,47 @@ graph TD
   R --> V1["V1 Bố trí điểm xử lý<br/>(P0), trước sự cố"]
   R --> V2["V2 Phân phối dữ liệu từ nguồn di động<br/>(P1), trung tâm"]
   R --> V3["V3 Tìm kiếm theo thông tin đến dần<br/>(P2), sau báo cáo"]
-  V1 --> V1a["1a Mở điểm xử lý"]
-  V1 --> V1b["1b Gán nút có sức chứa"]
-  V1 --> V1c["1c Định tuyến luồng nền"]
-  V1 --> V1d["1d Ước lượng chi phí về sau"]
-  V2 --> V2a["2a Bản đồ nhận"]
-  V2 --> V2b["2b Đường bay"]
-  V2 --> V2c["2c Gán nguồn cho đích"]
-  V2 --> V2d["2d Lịch chuyển tiếp"]
-  V2 --> V2e["2e Sửa trực tuyến"]
-  V3 --> V3a["3a Suy ra vị trí hiện tại"]
-  V3 --> V3b["3b Xuất phát hay chờ"]
-  V3 --> V3c["3c Thứ tự kiểm tra"]
-  V3 --> V3d["3d Kiểm tra không thấy"]
+  V1 --> M1["Thiết kế cấu trúc phục vụ"]
+  V1 --> M2["Đánh giá cấu trúc"]
+  M1 --> V1a["1a Mở điểm xử lý"]
+  M1 --> V1b["1b Gán nút có sức chứa"]
+  M1 --> V1c["1c Định tuyến luồng nền"]
+  M2 --> V1d["1d Ước lượng chi phí về sau"]
+  V2 --> M3["Dự báo tiếp xúc"]
+  V2 --> M4["Lập kế hoạch ngoại tuyến"]
+  V2 --> M5["Thích nghi trực tuyến"]
+  M3 --> V2a["2a Bản đồ nhận"]
+  M4 --> V2b["2b Đường bay"]
+  M4 --> V2c["2c Gán nguồn cho đích"]
+  M4 --> V2d["2d Lịch chuyển tiếp"]
+  M5 --> V2e["2e Sửa trực tuyến"]
+  V3 --> M6["Suy luận vị trí"]
+  V3 --> M7["Ra quyết định"]
+  M6 --> V3a["3a Suy ra vị trí hiện tại"]
+  M6 --> V3d["3d Kiểm tra không thấy"]
+  M7 --> V3b["3b Xuất phát hay chờ"]
+  M7 --> V3c["3c Thứ tự kiểm tra"]
 ```
+
+## Tầng trung gian (mục 439)
+
+Giữa ba vấn đề trụ cột và các vấn đề con có một tầng chung hơn. Mỗi vấn đề trụ cột gồm một phần mô hình hoặc suy luận (biết được gì) và
+một phần quyết định (chọn gì); riêng V2 có thêm phần thích nghi vì kế hoạch lập trước còn thực tế diễn ra sau.
+
+| Trụ cột | Vấn đề trung gian | Câu hỏi | Vấn đề con |
+|---|---|---|---|
+| V1 | Thiết kế cấu trúc phục vụ | mạng được tổ chức thế nào để phục vụ nhận dạng | 1a, 1b, 1c |
+| V1 | Đánh giá cấu trúc | một cách tổ chức cho thời gian tìm người bao lâu | 1d |
+| V2 | Dự báo tiếp xúc | với một đường bay, mỗi vùng nhận được gì | 2a |
+| V2 | Lập kế hoạch ngoại tuyến | bay thế nào và chuyển tiếp thế nào trước khi cất cánh | 2b, 2c, 2d |
+| V2 | Thích nghi trực tuyến | sửa kế hoạch khi thực tế lệch dự báo | 2e |
+| V3 | Suy luận vị trí | người đang ở đâu, theo thông tin hiện có | 3a, 3d |
+| V3 | Ra quyết định | khi nào đi và đi đâu | 3b, 3c |
+
+Nhìn ngang qua ba trụ cột còn có ba vấn đề chung lặp lại, có thể dùng để viết phần phương pháp gọn hơn:
+- dự báo kết quả của một quyết định: 1d, 2a, 3a;
+- định tuyến tác tử di động theo độ trễ: 2b, 3c;
+- lập lịch truyền trên các kênh dùng chung: 1c, 2d.
 
 ## Lý thuyết bám cho từng nút
 

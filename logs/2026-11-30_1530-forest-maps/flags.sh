@@ -1,0 +1,10 @@
+#!/bin/bash
+# Code-path test of the new river-bin flags on k8 cluster 1 (r100, seed 1): the forest channel of g2g_forest.py (VD 1.5, DL 10 dB)
+# and --probe=10 on the old channel. Not a result: the pass bitmaps are the urban ones.
+cd /tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1REG/r100-k8-s1
+export LD_LIBRARY_PATH=/tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/NEWBIN-S1/lib
+/tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/NEWBIN-S1/river-bin --nodes=c1-nodes-s35.csv --routes=c1-routes-s35.csv --gateways=c1-gateways-s35.csv --plan=plan1.txt --bits=pass1-bits --firstRun=800101 --runs=1 --limit=900 --gwSelect=quality --colours=7 --scheme=river --prep=full --repair=20 --out=/tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1FLAG/forest --g2gPl0=47.31 --g2gExp=2.613 --g2gSigma=4.4 --pairSep=426 > /tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1FLAG/forest.log 2>&1 &
+/tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/NEWBIN-S1/river-bin --nodes=c1-nodes-s35.csv --routes=c1-routes-s35.csv --gateways=c1-gateways-s35.csv --plan=plan1.txt --bits=pass1-bits --firstRun=800101 --runs=1 --limit=900 --gwSelect=quality --colours=7 --scheme=river --prep=full --repair=20 --out=/tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1FLAG/probe10 --probe=10 > /tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1FLAG/probe10.log 2>&1 &
+wait
+for t in forest probe10; do echo "== $t"; tail -2 /tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1FLAG/$t.log; cat /tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1FLAG/$t-runs.csv; done
+echo "== baseline (S1REG r1)"; cat /tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e4-8347-73e324c4e08a/scratchpad/k9/S1REG/r100-k8-s1/r1-rf-runs.csv

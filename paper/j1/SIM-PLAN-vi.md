@@ -119,6 +119,8 @@ phân vị 0,9. Cột "đã thấy" là kết quả rà mã và log ngày 30/11,
 - Kênh mặt đất: nếu sau này chỉ chỉnh tham số thì dùng mô hình có sẵn sát kịch bản nhất.
 - Năng lượng: mô phỏng trong ns-3 nếu làm được sát thực tế, vì đây là chỉ số quan trọng ở kịch bản rừng.
 - Ngân sách máy dùng tiết kiệm trước.
+- Mục 445–447: R đều trên cả bản đồ, chọn theo khảo sát cho giống thực tế, tuỳ chất lượng kênh và mật độ node, không cố giữ 100 m;
+  bản đồ S1 là Kẻ Gỗ và Algonquin, đối chứng Cát Tiên khu Bàu Sấu; làm trước ba bước: bản đồ, cờ kênh cho `river-bin`, đo liên kết.
 
 ## 6. Đề xuất cho S1–S3 sau các quyết định
 
@@ -187,3 +189,11 @@ Chi tiết ở [log S0](../../logs/2026-11-30_1039-s0-ns3/README.md).
 - Sáu điều bài ICC chưa xét ở pha 0 và năm cơ chế thử nhanh (đo liên kết bằng beacon, cửa sổ thức theo kế hoạch, chọn R cùng số màu kênh
   và công suất, gateway một radio, ứng viên AI node từ lớp phủ): [P0-INSIGHTS](P0-INSIGHTS-vi.md). Thứ tự sửa mô hình giả lập đề xuất ở
   mục 4 của tài liệu đó.
+
+## 9. Bản đồ rừng chạy được trong mission.py (2026-11-30, chatlog mục 447)
+
+- R theo kênh và mật độ ([SIM-G2G-RADIO](SIM-G2G-RADIO-vi.md) mục 4a): VD 1,5, suy hao lắp đặt 10 dB, 816 node/km² cho R = 105 m.
+- `mission.py --forest` dựng bản đồ từ cửa sổ rừng (`uav-l2/tools/forest_map.py`); `river-bin` có cờ kênh mặt đất và `--probe`; với cờ
+  mặc định, River của k8 giống bản S0 ở 24/24 tệp. Ba bản đồ Kẻ Gỗ, Algonquin, Bàu Sấu (13 cụm mỗi bản đồ) đã qua deploy và tour
+  ([log](../../logs/2026-11-30_1530-forest-maps/README.md)).
+- Chưa chạy lượt bay và River trên bản đồ rừng: khoảng 40–45 phút máy mỗi bản đồ.

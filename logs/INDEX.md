@@ -95,3 +95,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-11-30_1225-forest-wet-scan/` | quét 15 khu rừng có hồ, đầm bằng WorldCover và OSM: lỗ, độ lồi, độ vòng, chọn bản đồ S1 (mục 445) |
 | `2026-11-30_1235-p0-mech/` | thử nhanh cơ chế pha 0: đo liên kết bằng beacon, cửa sổ thức, R và số màu kênh, gateway một radio, AI node ở chỗ trống (mục 445) |
 | `2026-11-30_1453-azevedo-note/` | ghi chú bài Azevedo và Santos 2011, thêm toàn văn vào sigdrop-fulltext (mục 445–446) |
+| `2026-11-30_1530-forest-maps/` | bản đồ rừng cho mission.py (R theo kênh và mật độ), cờ kênh và --probe cho river-bin, kiểm hồi quy 24/24 tệp (mục 445–447) |

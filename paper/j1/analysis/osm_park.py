@@ -1,6 +1,7 @@
 """Cut a square window out of a forest or protected area: trails, streams, land cover, terrain, holes (J1, chatlog items 410, 444-445).
 
     python3 paper/j1/analysis/osm_park.py NAME LAT LON CACHE_DIR OUT_DIR FIG_DIR [--size 10] [--rel ID | --way ID] [--R 100] [--find KM]
+                                         [--mask]
 
 The window is SIZE x SIZE km centred at (LAT, LON), about what one fixed-wing sortie covers. Steps:
   0 with --find KM the centre moves to the SIZE km window, among those in a KM x KM box around (LAT, LON) on a 1 km step, with the
@@ -30,7 +31,9 @@ The window is SIZE x SIZE km centred at (LAT, LON), about what one fixed-wing so
     sources in the largest land component).
 Writes OUT_DIR/{summary.md, stats.json, trails.geojson, streams.geojson, cells.csv} (local metres around the centre; cells.csv: per
 AOI cell its centre, WorldCover shares of tree, open land, water, herbaceous wetland, and whether it is a hole), FIG_DIR/park-NAME.png
-(no text) and FIG_DIR/park-NAME-labelled.png (legend, scale bar). Data (c) OpenStreetMap contributors, ODbL; elevation:
+(no text) and FIG_DIR/park-NAME-labelled.png (legend, scale bar). With --mask also OUT_DIR/mask.npz, the 10 m grid of step 5 for
+uav-l2/tools/forest_map.py (cells of any radius, nodes kept off water): lc (WorldCover class), aoi, osm_water, osm_marsh (pixel
+centre inside the AOI, OSM water, open OSM wetland; bit-packed), with the grid's half side, step and centre. Data (c) OpenStreetMap contributors, ODbL; elevation:
 Terrarium tiles (SRTM and other sources), AWS open data; land cover (c) ESA WorldCover project 2021, contains modified Copernicus
 Sentinel data (2021) processed by the ESA WorldCover consortium, CC BY 4.0.
 """
@@ -52,6 +55,7 @@ ap.add_argument("--size", type=float, default=10.0); ap.add_argument("--tile", t
 ap.add_argument("--rel"); ap.add_argument("--way")
 ap.add_argument("--R", type=float, default=100.0, help="cell radius (corner), m")
 ap.add_argument("--find", type=float, default=0.0, help="search a FIND x FIND km box for the window (step 0)")
+ap.add_argument("--mask", action="store_true", help="also write OUT/mask.npz (10 m land cover, AOI and OSM water masks)")
 A = ap.parse_args()
 UA = {"User-Agent": "research-map-probe/0.1"}
 for d in (A.cache, A.out, A.figs): os.makedirs(d, exist_ok=True)
@@ -300,6 +304,13 @@ PX, PY = np.meshgrid(g10, g10)
 LC = wc[np.clip(((n - (A.lat + PY / KY)) / WC_RES).astype(int), 0, wc.shape[0] - 1),
         np.clip(((A.lon + PX / KX - w) / WC_RES).astype(int), 0, wc.shape[1] - 1)]
 GROUPS = {"tree": (10, 95), "open": (20, 30, 40, 60, 100), "crop": (40,), "built": (50,), "water": (80,), "wet": (90,)}
+if A.mask:
+    within = lambda g: shapely.contains_xy(g, PX, PY) if not g.is_empty else np.zeros(PX.shape, bool)
+    for g in (aoi, water_u, marsh_u):
+        if not g.is_empty: shapely.prepare(g)
+    pk = lambda m: np.packbits(m.ravel())
+    np.savez_compressed(f"{A.out}/mask.npz", lc=LC, aoi=pk(within(aoi)), osm_water=pk(within(water_u)), osm_marsh=pk(within(marsh_u)),
+                        shape=np.array(PX.shape), half=half, step=10.0, lat=A.lat, lon=A.lon)
 
 # 6 cells
 R = A.R

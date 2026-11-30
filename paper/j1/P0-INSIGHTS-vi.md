@@ -106,6 +106,10 @@ khi thiết bị thay đổi (STATEMENT III.2 mục 11); lần tính lại có t
 Ở rừng trung bình, hạ công suất từ +10 xuống khoảng +6 dBm giữ được R = 100 m và 7 màu, đồng thời giảm dòng phát. Ở rừng thưa thì
 cell phải lớn hơn: R tối thiểu là 394 m với 7 màu ở +10 dBm. R tối thiểu cho từng kênh và số màu ở log `reuse.md`.
 
+Quyết định (chatlog mục 447): không cố giữ R = 100 m. Công suất giữ +10 dBm như radio thật, R chọn theo kênh đo được và mật độ node
+([SIM-G2G-RADIO](SIM-G2G-RADIO-vi.md) mục 4a). Với rừng tự nhiên (VD 1,5) và suy hao lắp đặt 10 dB, R = 105 m ở 816 node/km², và nhiễu
+từ cell cùng kênh tới biên cell sát nền nhiễu.
+
 **M4. Gateway một radio, chuyển kênh theo lịch từ kế hoạch (cho I4).** Kế hoạch biết lúc nào mỗi cặp gateway có việc (Bank, đường
 Circle), nên lịch chuyển kênh của node gateway có thể tính sẵn như lịch thức. Kiểm sơ bộ trên k8: tổng thời gian phát và thu của mọi
 radio trên một node gateway chiếm trung vị 18 %, p90 42 %, lớn nhất 80 % thời gian River của cụm; không node nào vượt 100 % [thử]. Một
@@ -139,7 +143,7 @@ Theo thứ tự, mỗi bước giữ mặc định cũ để kiểm hồi quy t�
 5. AI cell (M5): `cc_select.py` nhận tập ứng viên từ `cells.csv`.
 6. Gateway một radio (M4): sửa phần radio của `river-bin`, làm sau cùng vì đụng tới lịch PECEE.
 
-## 5. Cần bạn quyết
+## 5. Cần bạn quyết (đã trả lời ở chatlog mục 447)
 
 1. Bản đồ cho S1: đề xuất Kẻ Gỗ (Việt Nam, hồ chứa cắt đôi vùng, độ vòng lớn nhất) và Algonquin (hồ và đảo, địa hình thoải), giữ cửa
    sổ Cát Tiên Bàu Sấu (gần lồi, gần như không có lỗ) làm đối chứng. Quetico, Hossa, Müritz để dự phòng.

@@ -1,9 +1,12 @@
 """The whole Phase-1 mission on one generated map (CLAUDE.md §8 item 68), with the layer-3 River at its core.
 
     python3 tools/mission.py --clusters 4 --seed 4 --work WORK --bin BIN [--jobs 3]
+    SIGDROP_R=105 python3 tools/mission.py --forest ../paper/j1/maps-forest/kego --box 6 --work WORK --bin BIN [--vd 1.5 --dl 10]
 
 Stages (each writes into WORK; a stage whose outputs exist is skipped, so a run can be resumed):
-  1 map       map_gen domain with lakes, grown to 80 x CLUSTERS cells, nodes one per 35 m x 35 m;
+  1 map       map_gen domain with lakes, grown to 80 x CLUSTERS cells, nodes one per 35 m x 35 m (--forest: a real forest
+              window instead, forest_map.py, with the cell radius of SIGDROP_R and the forest G2G channel of g2g_forest.py,
+              passed to deploy-bin --radius and river-bin --g2g*; chatlog 447);
               partition.py into clusters of at most 80 cells (or, --partition=lane, restructure.py lanes
               --lane cells wide; each cluster then flies along the lanes first); the BS 1 km below the
               domain's lowest cell
@@ -25,7 +28,7 @@ BIN holds deploy-bin, pass-bin (+ pass-lib/), river-bin (+ lib/).
 import argparse, csv, json, math, os, random, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
-from map_gen import cell_at, centre
+from map_gen import cell_at, centre, R as R_CELL
 from partition import partition
 from restructure import bs_point, domain, lane_partition
 from subch import subch_partition
@@ -63,6 +66,18 @@ def runseed(w):
     return int(open(f"{w}/runseed.txt").read()) if os.path.exists(f"{w}/runseed.txt") else 1
 
 
+def map_extra(W_, prog):
+    """Extra flags a map other than the R = 100 m synthetic one needs (chatlog 447): deploy-bin --radius, river-bin's G2G
+    channel (map.json 'channel'). None for the synthetic maps, so their runs stay byte for byte as before."""
+    m = json.load(open(f"{W_}/map.json"))
+    if abs(m.get("R", 100.0) - R_CELL) > 1e-9:
+        sys.exit(f"map.json has R = {m.get('R')} m but this process has R = {R_CELL} m: set SIGDROP_R")
+    if prog == "deploy":
+        return [f"--radius={R_CELL:g}"] if R_CELL != 100.0 else []
+    c = m.get("channel")
+    return [f"--g2gPl0={c['pl0']}", f"--g2gExp={c['n']}", f"--g2gSigma={c['sigma']}", f"--pairSep={c['pair_sep']}"] if c else []
+
+
 def sh(cmd, log, env=None, ok=False):
     with open(log, "w") as f:
         r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env=env)
@@ -73,6 +88,10 @@ def sh(cmd, log, env=None, ok=False):
 
 def stage_map(a, W_):
     if os.path.exists(f"{W_}/clusters.csv"):
+        return
+    if a.forest:
+        from forest_map import build
+        build(a.forest, W_, a.box, a.at, 35.0, a.seed, a.vd, a.dl, getattr(a, "bs", "south"))
         return
     g = domain(a.clusters, a.seed, getattr(a, "shape", ""))
     gaps = {h: "lake" for h in g["lake_set"]} | {h: "river" for h in g["river"]}
@@ -137,7 +156,7 @@ def stage_deploy(a, W_, K):
     for k in range(1, K + 1):
         if not os.path.exists(f"{W_}/c{k}-path-s35.csv"):
             base = [f"{a.bin}/deploy-bin", f"--regionIn=c{k}-cells.csv", f"--nodesIn=c{k}-nodesin.csv",
-                    "--spacings=35", "--angle=180", f"--out=c{k}"]
+                    "--spacings=35", "--angle=180", f"--out=c{k}", *map_extra(W_, "deploy")]
             env = dict(os.environ, LD_LIBRARY_PATH=f"{a.bin}/lib")
             # a random entry only to get the roles: try other entries if a path from it is infeasible
             margins = (0, 100, 200, 300) if a.partition == "subch" or getattr(a, "chAnywhere", False) \
@@ -227,7 +246,7 @@ def stage_chord(a, W_, K):
             pre = f"c{k}" if b == bj["bearing"] else f"cand/c{k}b{b}"
             if pre != f"c{k}" and not sh([f"{a.bin}/deploy-bin", f"--regionIn=c{k}-cells.csv", f"--nodesIn=c{k}-nodesin.csv",
                                           "--spacings=35", "--angle=180", f"--chMargin={bj['chMargin']}", f"--bearing={b}",
-                                          f"--out={pre}"], f"{pre}-deploy.log", env, ok=True):
+                                          f"--out={pre}", *map_extra(W_, "deploy")], f"{pre}-deploy.log", env, ok=True):
                 continue
             p = list(csv.DictReader(open(f"{W_}/{pre}-path-s35.csv")))
             if getattr(a, "chordFit", 0):   # item 159: the line cut to just enough, its delivery shortfall in its time
@@ -438,6 +457,7 @@ def stage_runs(a, W_, K):
             sh([f"{a.bin}/river-bin", f"--nodes=c{k}-nodes-s35.csv", f"--routes=c{k}-routes-s35.csv",
                 f"--gateways=c{k}-gateways-s35.csv", f"--plan=plan{k}.txt", f"--bits=pass{k}-bits",
                 f"--firstRun={mission(k)}", "--runs=1", "--limit=900", "--gwSelect=quality", "--colours=7", *SCHEMES[tag], f"--out=r{k}-{tag}",
+                *map_extra(W_, "river"), *([f"--probe={a.probe}"] if getattr(a, "probe", 0) else []),
                 *([f"--repair={a.riverRepair:g}"] if getattr(a, "riverRepair", 0) and (tag in ("rf", "rfN", "rfT", "rfS", "rfX") or
                   tag in ("d2", "dS", "dN") or tag.startswith(("t", "dl")) and os.path.exists(f"{W_}/pages{k}.txt")) else []),
                 # Trickle: Axe Segs; d2: direct pull with River's repairs
@@ -454,7 +474,14 @@ def stage_runs(a, W_, K):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clusters", type=int, required=True, help="map size: 80 x CLUSTERS cells grown")
+    ap.add_argument("--clusters", type=int, default=0, help="map size: 80 x CLUSTERS cells grown (required without --forest)")
+    ap.add_argument("--forest", default="", help="a forest window of osm_park.py --mask (paper/j1/maps-forest/<site>) instead "
+                    "of a generated map; the cell radius is SIGDROP_R (forest_map.py)")
+    ap.add_argument("--box", type=float, default=6.0, help="--forest: box side, km (0: the whole window)")
+    ap.add_argument("--at", default="", help="--forest: box centre X,Y km from the window centre (default: chosen)")
+    ap.add_argument("--vd", type=float, default=1.5, help="--forest: vegetation density of the G2G channel (g2g_forest.py)")
+    ap.add_argument("--dl", type=float, default=10.0, help="--forest: installation loss of the G2G channel, dB")
+    ap.add_argument("--probe", type=int, default=0, help="river-bin --probe: plan links from K beacons per node (0: known)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--bs", default="south", choices=("south", "end", "side", "centre"),
                     help="where the BS is (restructure.bs_point, item 149)")
@@ -515,6 +542,9 @@ def main():
     ap.add_argument("--windowAt", default="ch", choices=("ch", "crit"),
                     help="the window around the CH, or one around each critical cell (river_export.py; item 120)")
     a = ap.parse_args()
+    if not a.forest and not a.clusters:
+        ap.error("--clusters is required without --forest")
+    a.forest = os.path.abspath(a.forest) if a.forest else ""
     a.bin = os.path.abspath(a.bin)
     a.src = os.path.abspath(a.src) if a.src else ""
     a.crit = os.path.abspath(a.crit) if a.crit else ""

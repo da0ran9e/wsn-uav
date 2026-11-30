@@ -69,7 +69,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`uav-l2/docs/PIPELINE-vi.md`](../uav-l2/docs/PIPELINE-vi.md) | Luồng thực thi của mô phỏng ns-3 (một nhiệm vụ pha 1) | 2026-11-09 |  |
 | [`uav-l2/docs/RESULTS-vi.md`](../uav-l2/docs/RESULTS-vi.md) | Kết quả CHORD và các baseline, kèm seed để chạy lại (CLAUDE.md §8 mục 166–169, 182) | 2026-10-28 |  |
 
-## Tham khảo (110): còn đúng, dùng để tra cứu nền
+## Tham khảo (111): còn đúng, dùng để tra cứu nền
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -121,6 +121,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`research_notes/literature/papers/alhourani2014-lap.md`](../research_notes/literature/papers/alhourani2014-lap.md) | Al-Hourani, Kandeepan, Lardner 2014 · Độ cao tối ưu của nền tảng bay thấp để phủ sóng lớn nhất | 2026-11-12 |  |
 | [`research_notes/literature/papers/amodu2024-aoi.md`](../research_notes/literature/papers/amodu2024-aoi.md) | Amodu et al. 2024 · Khảo sát học tăng cường sâu để tối thiểu AoI khi UAV thu dữ liệu WSN/IoT | 2026-11-12 |  |
 | [`research_notes/literature/papers/arora2005-exscal.md`](../research_notes/literature/papers/arora2005-exscal.md) | Arora et al. 2005 · ExScal: mạng cảm biến không dây quy mô cực lớn | 2026-11-17 |  |
+| [`research_notes/literature/papers/azevedo2011-forest.md`](../research_notes/literature/papers/azevedo2011-forest.md) | Azevedo và Santos 2011 · Mô hình suy hao thực nghiệm trong rừng ở tầm thân cây | 2026-11-30 |  |
 | [`research_notes/literature/papers/babel2017-obstacles.md`](../research_notes/literature/papers/babel2017-obstacles.md) | Babel 2017 · Tour TSP có ràng buộc độ cong cho giám sát trên không khi có chướng ngại | 2026-11-12 |  |
 | [`research_notes/literature/papers/babel2020-dtspheur.md`](../research_notes/literature/papers/babel2020-dtspheur.md) | Babel 2020 · Heuristic mới cho Dubins TSP | 2026-11-12 |  |
 | [`research_notes/literature/papers/bensaoud2025-covopt.md`](../research_notes/literature/papers/bensaoud2025-covopt.md) | Ben Saoud, Nasraoui 2025 · Tối ưu vùng phủ cho hệ thống 5G/6G có UAV hỗ trợ | 2026-11-12 |  |

@@ -1,0 +1,198 @@
+"""A forest map for mission.py (chatlog items 444-447): land cells, clusters and nodes of a window of paper/j1/analysis/osm_park.py.
+
+    SIGDROP_R=105 python3 uav-l2/tools/forest_map.py MAP_DIR WORK [--box 6] [--at X,Y] [--spacing 35] [--seed 1] [--vd 1.5] [--dl 10]
+                                                     [--fig PNG]
+
+MAP_DIR is paper/j1/maps-forest/<site> holding mask.npz (osm_park.py --mask). The cell radius is map_gen.R, set through the
+environment variable SIGDROP_R (uav-l2/tools/g2g_forest.py chooses it from the channel and the density). Steps:
+  1 map_gen's pointy-top lattice over the window. A 10 m pixel is a hole if WorldCover calls it water or herbaceous wetland, if it
+    lies in OSM water, or in open OSM wetland that WorldCover does not call trees. A cell with at least half of its pixels in the
+    AOI is land when fewer than half of those are holes, a lake otherwise; cells cut by the window edge are dropped;
+  2 a box of --box km (0: the whole window) centred --at X,Y km from the window centre, or, without --at, the position on a 0.5 km
+    step whose largest connected set of land cells has the most edges with lake cells, among those with 10-35 % lake cells
+    (lake cells / (those land cells + lake cells); else among all); the domain is that largest connected set of land cells (the
+    pieces left out, islands or land joined only outside the box, are reported);
+  3 clusters by partition.partition with the cap of 2.08 km^2 (CONTEXT item 9) in cells, floor(2.08e6 / cell area);
+  4 nodes: round(land area of the domain / spacing^2), each on a land pixel of a domain cell drawn uniformly (so never on water
+    or wetland), jittered within the pixel; obs, cpu ~ U[0,1), comm ~ U(0,1] as map_gen;
+  5 the BS 1 km south of the domain (restructure.bs_point).
+Writes what mission.py's map stage writes (domain-cells.csv, clusters.csv, cK-cells.csv, cK-nodesin.csv, map.json; map.json also has
+R and the G2G channel of g2g_forest.channel: PL at 1 m with the installation loss, exponent, sigma, and the gateway-pair channel
+separation d_floor) and forest.json (site, box, the pieces left out, lake share, detour of multi-hop paths). --fig: the cells, no
+text: land cells coloured by cluster, lake cells blue, land left out grey, the BS a black triangle.
+"""
+import argparse, json, math, os, random
+from collections import deque
+import numpy as np
+
+import map_gen
+from map_gen import AREA, NB, R, cell_at, centre
+from partition import partition
+from restructure import bs_point
+from g2g_forest import channel, d_floor
+
+CAP_M2 = 2.08e6
+
+
+def cells_of(x, y):
+    """map_gen.cell_at for arrays."""
+    q, r = (math.sqrt(3) / 3 * x - y / 3) / R, (2 / 3 * y) / R
+    s = -q - r
+    rq, rr, rs = np.round(q), np.round(r), np.round(s)
+    dq, dr, ds = np.abs(rq - q), np.abs(rr - r), np.abs(rs - s)
+    a, b = (dq > dr) & (dq > ds), ~((dq > dr) & (dq > ds)) & (dr > ds)
+    rq = np.where(a, -rr - rs, rq)
+    rr = np.where(b, -rq - rs, rr)
+    return rq.astype(int), rr.astype(int)
+
+
+def components(cells):
+    left, out = set(cells), []
+    while left:
+        s = left.pop(); comp, dq = [s], deque([s])
+        while dq:
+            h = dq.popleft()
+            for d in NB:
+                n = (h[0] + d[0], h[1] + d[1])
+                if n in left: left.remove(n); comp.append(n); dq.append(n)
+        out.append(comp)
+    return sorted(out, key=len, reverse=True)
+
+
+def figure(path, owner, lakes, left, bsp):
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import PolyCollection
+    from map_gen import corners
+    cat = ["#1baf7a", "#eda100", "#e34948", "#8e5ad6", "#52514e", "#7a4a12", "#d16ba5", "#9bbb59", "#c97b2a", "#2f6b4f",
+           "#b07aa1", "#8c8c3c"]   # no blue: lakes are blue
+    fig, ax = plt.subplots(figsize=(7, 7), dpi=150)
+    for cells, col in ((list(lakes), "#3987e5"), (list(left), "#c9c7c2")):
+        ax.add_collection(PolyCollection([corners(h) for h in cells], facecolors=col, edgecolors="white", linewidths=0.2))
+    hs = sorted(owner)
+    ax.add_collection(PolyCollection([corners(h) for h in hs], facecolors=[cat[owner[h] % len(cat)] for h in hs],
+                                     edgecolors="white", linewidths=0.2))
+    ax.plot(*bsp, "^", color="k", ms=7)
+    ax.autoscale(); ax.set_aspect("equal"); ax.axis("off")
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
+
+
+def build(map_dir, work, box=0.0, at="", spacing=35.0, seed=1, vd=1.5, dl=10.0, bs="south", fig=""):
+    m = np.load(f"{map_dir}/mask.npz")
+    shape, half, step = tuple(m["shape"]), float(m["half"]), float(m["step"])
+    unpack = lambda k: np.unpackbits(m[k])[:shape[0] * shape[1]].reshape(shape).astype(bool)
+    lc, aoi, ow, om = m["lc"], unpack("aoi"), unpack("osm_water"), unpack("osm_marsh")
+    g = np.arange(-half + step / 2, half, step)
+    PX, PY = np.meshgrid(g, g)
+    hole = np.isin(lc, (80, 90)) | ow | (om & ~np.isin(lc, (10, 95)))
+    Q, Rr = cells_of(PX.ravel(), PY.ravel())
+    keys = Q * 100000 + Rr
+    uk, inv, npx = np.unique(keys, return_inverse=True, return_counts=True)
+    n_aoi = np.bincount(inv, weights=aoi.ravel(), minlength=len(uk))
+    n_hole = np.bincount(inv, weights=(hole & aoi).ravel(), minlength=len(uk))
+    full = AREA / step ** 2
+    hexes = [(int(round(k / 100000)), int(k - round(k / 100000) * 100000)) for k in uk]   # |r| < 5e4
+    ok = (npx >= 0.5 * full) & (n_aoi >= 0.5 * npx)
+    land = {h for h, o, na, nh in zip(hexes, ok, n_aoi, n_hole) if o and nh < 0.5 * na}
+    lake = {h for h, o, na, nh in zip(hexes, ok, n_aoi, n_hole) if o and nh >= 0.5 * na}
+
+    # 2 the box and the domain
+    def in_box(h, cx, cy, b):
+        x, y = centre(h)
+        return abs(x - cx) <= b / 2 and abs(y - cy) <= b / 2
+    b = box * 1000 if box else 2 * half
+    if at:
+        cx, cy = (1000 * float(v) for v in at.split(","))
+    elif box:
+        best = None
+        for cx in np.arange(-half + b / 2, half - b / 2 + 1, 500.0):
+            for cy in np.arange(-half + b / 2, half - b / 2 + 1, 500.0):
+                L = [h for h in land if in_box(h, cx, cy, b)]
+                K = {h for h in lake if in_box(h, cx, cy, b)}
+                if not L: continue
+                D = components(L)[0]   # the domain this box would give
+                edges = sum(1 for h in D for d in NB if (h[0] + d[0], h[1] + d[1]) in K)
+                share = len(K) / (len(D) + len(K))
+                key = (0.10 <= share <= 0.35, edges)
+                if best is None or key > best[0]: best = (key, cx, cy, share)
+        _, cx, cy, _ = best
+    else:
+        cx, cy = 0.0, 0.0
+    L = [h for h in land if in_box(h, cx, cy, b)]
+    comps = components(L)
+    domain = set(comps[0])
+    lakes_in = {h for h in lake if in_box(h, cx, cy, b)}
+
+    # 3 clusters
+    cap = math.floor(CAP_M2 / AREA)
+    owner, med, it, over = partition(domain, cap, random.Random(seed))
+
+    # 4 nodes on land pixels of the domain cells
+    rng = random.Random(seed)
+    dom_pix = np.flatnonzero(aoi.ravel() & ~hole.ravel() & np.isin(keys, [h[0] * 100000 + h[1] for h in domain]))
+    count = round(len(dom_pix) * step ** 2 / spacing ** 2)
+    nodes = []
+    while len(nodes) < count:
+        i = dom_pix[rng.randrange(len(dom_pix))]
+        x, y = PX.ravel()[i] + rng.uniform(-step / 2, step / 2), PY.ravel()[i] + rng.uniform(-step / 2, step / 2)
+        h = cell_at(x, y)
+        if h not in domain: continue
+        obs, cpu, comm = rng.random(), rng.random(), 1 - rng.random()
+        nodes.append((len(nodes), x, y, h[0], h[1], obs, cpu, comm))
+
+    # 5 files
+    os.makedirs(work, exist_ok=True)
+    with open(f"{work}/domain-cells.csv", "w") as f:
+        f.write("q,r,cx,cy,type\n")
+        for h in sorted(domain | lakes_in):
+            f.write(f"{h[0]},{h[1]},{centre(h)[0]:.3f},{centre(h)[1]:.3f},{'land' if h in domain else 'lake'}\n")
+    with open(f"{work}/clusters.csv", "w") as f:
+        f.write("q,r,cluster\n" + "".join(f"{h[0]},{h[1]},{owner[h] + 1}\n" for h in sorted(owner)))
+    for k in sorted(set(owner.values())):
+        with open(f"{work}/c{k + 1}-cells.csv", "w") as f:
+            f.write("q,r\n" + "".join(f"{q},{r}\n" for (q, r), c in sorted(owner.items()) if c == k))
+        with open(f"{work}/c{k + 1}-nodesin.csv", "w") as f:
+            f.write("x,y,q,r,obs,cpu,comm\n")
+            for v in nodes:
+                if owner[(v[3], v[4])] == k:
+                    f.write(f"{v[1]:.3f},{v[2]:.3f},{v[3]},{v[4]},{v[5]:.6g},{v[6]:.6g},{v[7]:.6g}\n")
+    pl0, n, sg = channel(vd, dl)
+    bsp = bs_point(domain, bs)
+    json.dump(dict(clusters=len(med), cells=len(domain), nodes=len(nodes), bs=bsp, over=over, R=R,
+                   channel=dict(vd=vd, dl=dl, pl0=round(pl0, 3), n=round(n, 4), sigma=sg, pair_sep=round(d_floor(pl0, n)))),
+              open(f"{work}/map.json", "w"))
+    left = [len(c) for c in comps[1:]]
+    # detour of multi-hop paths: hops over domain cells / hex distance, pairs at least 1 km apart, 40 sources
+    hexd = lambda u, v: (abs(u[0] - v[0]) + abs(u[1] - v[1]) + abs(u[0] + u[1] - v[0] - v[1])) // 2
+    ratio, dl_ = [], sorted(domain)
+    for s0 in random.Random(1).sample(dl_, min(40, len(dl_))):
+        dist, dq = {s0: 0}, deque([s0])
+        while dq:
+            h = dq.popleft()
+            for d in NB:
+                n2 = (h[0] + d[0], h[1] + d[1])
+                if n2 in domain and n2 not in dist: dist[n2] = dist[h] + 1; dq.append(n2)
+        ratio += [dist[v] / hexd(s0, v) for v in dl_ if math.dist(centre(s0), centre(v)) >= 1000]
+    json.dump(dict(site=os.path.basename(os.path.normpath(map_dir)), R=R, box_km=b / 1000, centre_m=[round(cx), round(cy)],
+                   land_cells=len(domain), lake_cells=len(lakes_in), cap_cells=cap, spacing=spacing, seed=seed,
+                   lake_share=round(len(lakes_in) / (len(domain) + len(lakes_in)), 3),
+                   detour_median=round(float(np.median(ratio)), 3), detour_p90=round(float(np.percentile(ratio, 90)), 3),
+                   left_out_pieces=len(left), left_out_cells=sum(left)), open(f"{work}/forest.json", "w"), indent=1)
+    if fig:
+        figure(fig, owner, lakes_in, {h for c in comps[1:] for h in c}, bsp)
+    sizes = [sum(1 for c in owner.values() if c == i) for i in range(len(med))]
+    print(f"forest map {os.path.basename(os.path.normpath(map_dir))}: R {R:g} m, box {b / 1000:g} km at {cx:.0f},{cy:.0f} m, "
+          f"{len(domain)} land cells (+{len(lakes_in)} lake), {sum(left)} land cells left out in {len(left)} pieces, "
+          f"{len(nodes)} nodes, {len(med)} clusters (cap {cap}) {sizes}, BS {bsp[0]:.0f},{bsp[1]:.0f}, "
+          f"detour p90 {np.percentile(ratio, 90):.2f}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("map_dir"); ap.add_argument("work")
+    ap.add_argument("--box", type=float, default=0.0); ap.add_argument("--at", default="")
+    ap.add_argument("--spacing", type=float, default=35.0); ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--vd", type=float, default=1.5); ap.add_argument("--dl", type=float, default=10.0)
+    ap.add_argument("--fig", default="")
+    a = ap.parse_args()
+    build(a.map_dir, a.work, a.box, a.at, a.spacing, a.seed, a.vd, a.dl, fig=a.fig)

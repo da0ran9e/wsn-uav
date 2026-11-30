@@ -15,6 +15,12 @@
 // G2G loss: n = 3.5 from 1 m, static shadowing per pair (sigma 7.8 dB), Rayleigh blocks of
 // 100 ms (the statistics of uav-coop coop-g2g.h). Shadowing and fading are drawn from a hash
 // of (mission, node pair, block), so every configuration of a mission sees the same channel.
+// --g2gPl0, --g2gExp, --g2gSigma replace the loss at 1 m, the exponent and sigma (the forest maps of
+// uav-l2/tools/g2g_forest.py, chatlog 447); --pairSep the 300 m below.
+// --probe=K (K > 0): the BS plans (gateway pairs with --gwSelect=quality, in-cell least-ETX routes) on
+// links measured in phase 0 instead of known: every node sends K beacons, each in its own fading block,
+// and a link's success probability is estimated as (s + 1/2) / (2K + 1) from the s of the 2K beacons of
+// both directions that got through (paper/j1/P0-INSIGHTS-vi.md, M1). The frames still cross the true channel.
 // Schedule (PECEE grid, over the MAC): one transmitter at a time per cell and per gateway
 // pair, round robin among the radios with frames; a frame the MAC gives up on waits for the
 // radio's next turn.
@@ -113,6 +119,10 @@ using ns3::uavcoop2::Plan;
 
 namespace {
 
+double g_g2gPl0 = params::kFspl1mDb, g_g2gExp = params::kG2gExponent, g_g2gSigma = params::kG2gShadowDb;
+double g_pairSep = 300;
+int g_probe = 0;
+
 // The G2G channel of coop-g2g.h with its draws taken from a hash instead of a stream: the
 // static shadowing of a node pair, and the fade of each of its blocks, depend only on the
 // mission and the deploy ids of the two nodes (reciprocal), never on what else is simulated.
@@ -129,7 +139,11 @@ class PairG2gLoss : public PropagationLossModel {
 
     // The static shadowing of nodes ia, ib in a mission, dB (what Link draws for them).
     static double Shadow(uint64_t mission, int ia, int ib) {
-        return params::kG2gShadowDb * Normal(Mix(Key(mission, ia, ib) ^ 1));
+        return g_g2gSigma * Normal(Mix(Key(mission, ia, ib) ^ 1));
+    }
+    // Uniform draw j of the phase-0 beacons between nodes ia, ib in a mission (--probe).
+    static double ProbeUnit(uint64_t mission, int ia, int ib, int j) {
+        return Unit(Mix(Key(mission, ia, ib) ^ Mix(0x7072620000000000ULL + (uint64_t)j)));
     }
 
   private:
@@ -249,6 +263,11 @@ int main(int argc, char* argv[]) {
     bool noSchedule = false, directSeg = true, takeover = false, takeoverSeq = false, tree = false;
     std::string gwSelect = "deploy";
     CommandLine cmd;
+    cmd.AddValue("g2gPl0", "G2G loss at 1 m, dB", g_g2gPl0);
+    cmd.AddValue("g2gExp", "G2G path-loss exponent", g_g2gExp);
+    cmd.AddValue("g2gSigma", "G2G static shadowing sigma, dB", g_g2gSigma);
+    cmd.AddValue("pairSep", "a gateway pair does not share a channel with one within this distance, m", g_pairSep);
+    cmd.AddValue("probe", "plan on links estimated from K beacons per node (0: the true links)", g_probe);
     cmd.AddValue("nodes", "deploy-nodes-sS.csv", nodesCsv);
     cmd.AddValue("routes", "deploy-routes-sS.csv", routesCsv);
     cmd.AddValue("gateways", "deploy-gateways-sS.csv", gwCsv);
@@ -400,7 +419,7 @@ int main(int argc, char* argv[]) {
                 double dmin = 1e9;
                 for (int u : {a, b})
                     for (int v : {c, d}) dmin = std::min(dmin, std::hypot(nodes[u].x - nodes[v].x, nodes[u].y - nodes[v].y));
-                if (dmin < 300) taken.insert(ch);
+                if (dmin < g_pairSep) taken.insert(ch);
             }
             int ch = -1;
             for (int c = firstPairChannel; c <= 26 && ch < 0; ++c)
@@ -413,16 +432,35 @@ int main(int argc, char* argv[]) {
         }
         if (print)
             std::printf("channels: cells 11-%d (%d-colour grid), %zu gateway pairs on %d-26, %u pairs share a "
-                        "channel with a pair within 300 m\n", 10 + colours, colours, keys.size(), firstPairChannel,
-                        clashes);
+                        "channel with a pair within %.0f m\n", 10 + colours, colours, keys.size(), firstPairChannel,
+                        clashes, g_pairSep);
     };
     // Mean success probability of link a-b in a mission: Rayleigh around the mean (path loss, the
     // pair's static shadowing) against the sensitivity.
     auto linkQ = [&](uint32_t mission, int a, int b) {
         const double d = std::max(1.0, std::hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y));
-        const double meanDbm = params::kTxPowerDbm - params::kFspl1mDb - 10 * params::kG2gExponent * std::log10(d) -
+        const double meanDbm = params::kTxPowerDbm - g_g2gPl0 - 10 * g_g2gExp * std::log10(d) -
                                PairG2gLoss::Shadow(mission, a, b);
         return std::max(1e-6, std::exp(-std::pow(10.0, (params::kRxSensDbm - meanDbm) / 10)));
+    };
+    // The link quality the BS plans with: the true one, or (--probe=K) its estimate from 2K beacons.
+    std::unordered_map<uint64_t, double> probed;
+    uint32_t probedMission = 0;
+    auto linkQplan = [&](uint32_t mission, int a, int b) {
+        if (g_probe <= 0) return linkQ(mission, a, b);
+        if (mission != probedMission) {
+            probed.clear();
+            probedMission = mission;
+        }
+        const uint64_t key = (uint64_t)std::min(a, b) << 32 | (uint64_t)std::max(a, b);
+        auto it = probed.find(key);
+        if (it != probed.end()) return it->second;
+        const double q = linkQ(mission, a, b);
+        int got = 0;
+        for (int j = 0; j < 2 * g_probe; ++j) got += PairG2gLoss::ProbeUnit(mission, a, b, j) < q;
+        const double e = (got + 0.5) / (2 * g_probe + 1);
+        probed[key] = e;
+        return e;
     };
     const auto gwDeploy = gw;
     std::vector<int> nodeIds;
@@ -449,7 +487,7 @@ int main(int argc, char* argv[]) {
                 std::pair<int, int> best = v;
                 for (int a : members[k.first])
                     for (int b : members[k.second])
-                        if (linkQ(run, a, b) > linkQ(run, best.first, best.second)) best = {a, b};
+                        if (linkQplan(run, a, b) > linkQplan(run, best.first, best.second)) best = {a, b};
                 gw[k] = best;
                 gw[{k.second, k.first}] = {best.second, best.first};
             }
@@ -483,9 +521,9 @@ int main(int argc, char* argv[]) {
         // One loss chain for every channel: shadowing and fading belong to the node pair, so
         // the channel plan does not change which links are weak.
         Ptr<LogDistancePropagationLossModel> pl = CreateObject<LogDistancePropagationLossModel>();
-        pl->SetAttribute("Exponent", DoubleValue(params::kG2gExponent));
+        pl->SetAttribute("Exponent", DoubleValue(g_g2gExp));
         pl->SetAttribute("ReferenceDistance", DoubleValue(1.0));
-        pl->SetAttribute("ReferenceLoss", DoubleValue(params::kFspl1mDb));
+        pl->SetAttribute("ReferenceLoss", DoubleValue(g_g2gPl0));
         Ptr<PairG2gLoss> link = CreateObject<PairG2gLoss>();
         link->mission = run;
         pl->SetNext(link);
@@ -574,7 +612,7 @@ int main(int argc, char* argv[]) {
                 open.erase(open.begin());
                 for (int v : mem) {
                     if (v == u) continue;
-                    const double dv = du + 1.0 / linkQ(run, u, v);
+                    const double dv = du + 1.0 / linkQplan(run, u, v);
                     if (dv < dist[v]) {
                         open.erase({dist[v], v});
                         dist[v] = dv;

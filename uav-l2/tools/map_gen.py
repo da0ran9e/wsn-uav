@@ -32,7 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection, PolyCollection
 
-R = 100.0
+R = float(os.environ.get("SIGDROP_R", "100"))   # cell radius, m; a forest map with another R sets SIGDROP_R (chatlog 447)
 W = R * math.sqrt(3)
 AREA = 3 * math.sqrt(3) / 2 * R * R
 NB = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)]

@@ -29,7 +29,24 @@ chắn [bài, tr. 9]. VD trong bài trải 0 (cỏ) tới 6 (bạch đàn 0,7 c�
 
 Đề xuất dùng mô hình này cho kênh mặt đất (đúng yêu cầu "mô hình có sẵn sát kịch bản nhất, về sau chỉ chỉnh tham số"): giữ dạng
 `PairG2gLoss` (log-distance, shadowing tĩnh theo cặp, fading khối), thay số mũ 3,5 và suy hao tham chiếu 40,05 dB bằng n(VD) và
-PL(d₀)(VD), σ = 4,4 dB; VD và d_m là hai tham số chỉnh được. Mặc định đề xuất VD = 3 (rừng trung bình), d_m = 100 m; quét VD 1–6.
+PL(d₀)(VD), σ = 4,4 dB; VD và d_m là hai tham số chỉnh được, d_m = 100 m. Ghi chú bài: [azevedo2011-forest](../../research_notes/literature/papers/azevedo2011-forest.md).
+
+Sửa ngày 30/11 sau khi đọc kỹ Bảng II (mục 1a dưới đây): mặc định VD = 1,5 thay cho VD = 3, cộng thêm suy hao lắp đặt 10 dB.
+
+### 1a. Chỉnh cho rừng tự nhiên và thiết bị thật
+
+VD. Các khu rừng tự nhiên trong Bảng II có 0,02–0,1 cây/m² với thân 28–65 cm, VD 0,7–2,8; VD từ 4,7 trở lên là rừng trồng dày thân nhỏ
+[bài, tr. 6]. VD = 3 vì vậy là rừng thông trồng dày, không phải "rừng trung bình". Số liệu cấu trúc rừng của ba khu bản đồ chưa có;
+số gần nhất [web, mới đọc đoạn trích của kết quả tìm kiếm]: một bài trên tạp chí ĐH Thái Nguyên ghi một khu rừng lá rộng thường xanh có
+505 cây/ha, đường kính trung bình 25,7 cm (chưa kiểm địa điểm), tức VD ≈ 1,3; rừng già Algonquin có tiết diện ngang 30–38 m²/ha, ứng
+với VD 1,4–1,8 nếu có 500–800 cây/ha [tính]. Mặc định VD = 1,5 cho cả ba khu, quét 1–3.
+
+Suy hao lắp đặt ΔL. Azevedo đo với dipole và monopole tốt, cao 3 m. Hai số đo với phần cứng 802.15.4 thật trong rừng đều cho suy hao lớn
+hơn mô hình: GreenOrbs (TelosB phát 0 dBm, RSSI khoảng −90 dBm ở 50 m, [repo] `liu2013-greenorbs`) lớn hơn khoảng 8 dB so với VD = 2;
+Ding và cộng sự 2016 (Sensors 16(7):987, TelosB có ăng-ten ngoài 3 dBi, cao 1,2 m, rừng 0,17–0,25 cây/m²; khớp P = −50,8 − 22,8 log₁₀ d
+dBm tới 28 m ở 0 dBm, link gần như mất ngoài 48 m) lớn hơn 11–13 dB so với VD ≈ 3,4 [web, tính]. Lấy ΔL = 10 dB cộng vào PL(d₀), quét
+5–15 dB. Thiết bị giả định gắn ở độ cao 1–1,5 m (camera nhìn người), gần với độ cao của Ding. Độ chính xác RSSI của CC2420 là ±6 dB, nên
+ΔL chỉ là ước lượng thô.
 
 Chỗ lệch với kịch bản: bài đo ở độ cao 3 m. Thiết bị gắn thân cây (cảm biến cháy kiểu Dryad, cảm biến âm thanh) hợp với độ cao này;
 camera bẫy ảnh thường đặt thấp hơn nhiều (Kissling 2024 đặt 30–50 cm [repo]) và ở sát đất suy hao lớn hơn. Fading theo thời gian (lá
@@ -83,6 +100,23 @@ khi đó dùng cấu hình +20 dBm của cùng chip (85 mA) như một điểm �
 Trước khi đưa số vào mô hình năng lượng cần lấy đúng bảng 802.15.4 trong datasheet CC2652P (mục 7.12–7.13), vì các số trên đo ở điều
 kiện BLE. Giới hạn pháp lý ở 2,4 GHz thường là 100 mW EIRP (20 dBm) ở châu Âu [chung], nên +10 dBm và +20 dBm đều trong giới hạn.
 
+## 4a. Bán kính cell theo kênh và mật độ (chatlog mục 447)
+
+R đều trên cả bản đồ, R = max(R_L, R_ρ) (`uav-l2/tools/g2g_forest.py`, log `logs/2026-11-30_1530-forest-maps/radius.md`):
+- R_L là tầm tin cậy của node mặt đất: khoảng cách mà một khung qua được với xác suất 0,9 dưới fading Rayleigh ở suy hao trung bình,
+  phát +10 dBm, độ nhạy −100 dBm;
+- R_ρ = √(2 n_min / (3√3 ρ)) là bán kính để một cell có trung bình n_min thiết bị ở mật độ ρ, n_min = 21 (như C4).
+
+| Kênh | R_L | R ở 816/km² | 400/km² | 280/km² |
+|---|---|---|---|---|
+| VD 1,5, ΔL 10 dB (mặc định) | 106 m | 105 m | 140 m | 170 m |
+| VD 1,5, ΔL 5 dB | 165 m | 165 m | 165 m | 170 m |
+| VD 1,5, ΔL 15 dB | 68 m | 100 m | 140 m | 170 m |
+| VD 3, ΔL 10 dB | 68 m | 100 m | 140 m | 170 m |
+
+Với mặc định, khung từ các cell cùng kênh (7 màu) tới biên cell ở mức −104,6 dBm, sát nền nhiễu −106 dBm, nên cell ít ảnh hưởng nhau. Mật
+độ thấp thì R do mật độ quyết định. Cặp gateway cùng kênh giữ cách nhau tới khi khung rơi xuống nền nhiễu (426 m với mặc định).
+
 ## 5. Việc tiếp theo
 
 1. Đưa các tham số kênh thành cờ của `river-bin` (số mũ, suy hao tham chiếu, σ, hệ số Rician), mặc định giữ giá trị cũ; Python tính
@@ -101,4 +135,7 @@ kiện BLE. Giới hạn pháp lý ở 2,4 GHz thường là 100 mW EIRP (20 dBm
 - [Digi XBee 3 (Mouser)](https://www.mouser.in/new/digi-international/digi-xbee-3-modules)
 - [Dryad mesh gateway datasheet](https://www.dryad.net/_files/ugd/072dcb_f9502636716f43c09569ca2bb0e8f3ea.pdf), [blog ST về Silvanet](https://blog.st.com/?p=43695)
 - [Mạng camera bẫy ảnh trong rừng, MDPI Electronics 2025](https://www.mdpi.com/2079-9292/14/21/4266), [Semtech, bẫy động vật dùng LoRaWAN](https://www.semtech.com/uploads/customer_stories/LoRa-CS-GreenHouse-Wild_Animal_Capture_Sensor-Case_Study-F.pdf)
-- Đáng đọc thêm, chưa tải được: [Link Investigation of IEEE 802.15.4 WSN in Forests, Sensors 2016](https://mdpi.com/1424-8220/16/7/987) (đo TelosB trong rừng).
+- Ding, Sun, Yang, Shang, [Link Investigation of IEEE 802.15.4 Wireless Sensor Networks in Forests](https://europepmc.org/article/PMC/PMC4970038),
+  Sensors 16(7):987, 2016, DOI 10.3390/s16070987 (toàn văn lấy qua Europe PMC ngày 30/11; đo TelosB ở ba khu rừng Bắc Kinh).
+- [Bài về cấu trúc rừng lá rộng thường xanh, tạp chí ĐH Thái Nguyên](https://jst.tnu.edu.vn/jst/article/download/13001/pdf) (505 cây/ha, 25,73 cm).
+- [Wilderness Committee, tóm tắt khảo sát rừng già Algonquin 2025](https://www.wildernesscommittee.org/sites/default/files/2025-12/AlgonquinOGFP7_Summary2025%20%287%29.pdf) (tiết diện ngang 30–38 m²/ha).

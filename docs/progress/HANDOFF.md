@@ -203,6 +203,9 @@ Sau khi cập nhật: sửa TECHREPORT §0 (tiến độ, ngày), §3 (bảng), 
 
 ## Cập nhật tối 2026-10-22 (phiên tiếp quản, CLAUDE.md §8 mục 130–136)
 
+- **Bản đồ rừng (J1, từ 2026-11-30).** `SIGDROP_R=105 python3 uav-l2/tools/mission.py --forest paper/j1/maps-forest/<khu> --box 6 ...`
+  (R theo `uav-l2/tools/g2g_forest.py`, bản đồ từ `forest_map.py`, cần `mask.npz` của `osm_park.py --mask`); các thư viện Python cần thêm:
+  `pip install shapely rasterio scipy`. Kế hoạch và tiến độ: `paper/j1/SIM-PLAN-vi.md` mục 8–9.
 - **Container mới không có cây ns-3.** Từ 2026-11-30 dựng bằng `bash tools/ns3-setup.sh OUT_BIN` (tự áp bản vá lr-wpan ở `tools/ns3-patches/`, xem `logs/2026-11-30_1039-s0-ns3/README.md`); script cũ dưới đây không có bản vá. Dựng lại kiểu cũ: `bash logs/2026-10-22_1732-env-setup/setup.sh` (khoảng 3 phút), rồi `pip install --break-system-packages matplotlib markdown pymupdf`. Binary đóng băng chép vào scratchpad `BIN/` (`deploy-bin` đã có `--chCells`; bản cũ `deploy-bin-v0`, cho đầu ra giống từng byte khi không dùng tùy chọn đó).
 - **Quy tắc mới:** lưu ảnh (mục 131), commit cả ảnh tạm, ảnh không chữ, `INDEX.md` trong mỗi `figures/`.
 - **Chốt propose lớp 2 (mục 135–136):** báo cáo `uav-l2/docs/PROPOSE-ITER-vi.md`; SWATH-K: `uav-l2/docs/SWATH-vi.md`; log `logs/2026-10-22_1947-swath-validate/`. Kết quả chính trên 16 bản đồ ghép cặp: **CHORD-T** (giữ cụm k-medoids, chọn hướng đường bay qua CH cùng thứ tự tour, `mission.py --chordTour 0.6,0.8`) nhanh hơn k-medoids 29 s trên 16/16 bản đồ (CLUE 70 %: 38 s; bão hoà); SWATH-K không hơn trung bình. Với CHORD-T, lợi của hợp tác là +50 s so với +19 s. Cấu hình P\* đề xuất: `--windowKB 400 --windowAt crit --critRing domain --axeNear --chordTour 0.6,0.8`, phương án `P+prog-kin-puq-stage-zero-redir`. CLUE chờ người dùng chốt.

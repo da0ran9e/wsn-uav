@@ -449,3 +449,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 441 | 2026-11-30 | khác · clone repo sigdrop-fulltext | [2026-11](2026-11.md) |
 | 442 | 2026-11-30 | khác · thêm toàn văn các bài còn thiếu vào sigdrop-fulltext | [2026-11](2026-11.md) |
 | 443 | 2026-11-30 | kế hoạch · đẩy fulltext lên main; đọc kế hoạch bài, giả lập mới, kiểm bộ ns-3 | [2026-11](2026-11.md) |
+| 444 | 2026-11-30 | kế hoạch · làm S0; bản đồ rừng thật, R cell theo tầm truyền và mật độ; kênh G2G, năng lượng ns-3 | [2026-11](2026-11.md) |

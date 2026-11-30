@@ -108,3 +108,72 @@ phân vị 0,9. Cột "đã thấy" là kết quả rà mã và log ngày 30/11,
    chia phiên phụ như C4?
 6. **Q6. Bắt đầu từ đâu.** Đề xuất: S0 (dựng ns-3, A1–A3) trước, vì mọi việc ns-3 khác cần nó; song song làm S5, S6 bằng Python trên dữ
    liệu sẵn có. S0 tốn khoảng 1–1,5 giờ máy.
+
+## 5. Quyết định của người dùng (chatlog mục 444)
+
+- Làm S0 trước. Pha 2 (S5), tiên nghiệm và hậu nghiệm để sau; trước mắt hoàn thiện pha 0 và pha 1. Lời nhắn ghi "pha 1 và pha 2",
+  nhưng cùng câu nói chưa xét pha 2, nên tôi hiểu là pha 0 và pha 1.
+- Đổi sang bản đồ rừng thật, ưu tiên vùng lồi lõm có hồ, đầm.
+- Bán kính cell không cố định 100 m. R là ước lượng tầm truyền giữa thiết bị mặt đất, lấy tối thiểu để các cell ít ảnh hưởng nhau về
+  đường truyền; nới R theo mật độ mạng để giữ đủ thiết bị trong mỗi cell.
+- Kênh mặt đất: nếu sau này chỉ chỉnh tham số thì dùng mô hình có sẵn sát kịch bản nhất.
+- Năng lượng: mô phỏng trong ns-3 nếu làm được sát thực tế, vì đây là chỉ số quan trọng ở kịch bản rừng.
+- Ngân sách máy dùng tiết kiệm trước.
+
+## 6. Đề xuất cho S1–S3 sau các quyết định
+
+### S1. Bản đồ rừng thật và bán kính cell
+
+Quy tắc đề xuất: R = max(R_L, R_ρ).
+- R_L là tầm liên kết mặt đất: khoảng cách mà xác suất một khung đi qua còn p_L (ví dụ 0,5) theo mô hình G2G đã chọn.
+- R_ρ = √(2 n_min / (3√3 ρ)) là bán kính để một cell lục giác chứa trung bình n_min thiết bị ở mật độ ρ. Với ρ = 816/km² và n_min = 21
+  thì R_ρ ≈ 100 m, đúng cỡ bản đồ C4 (trung bình 21 thiết bị mỗi cell); với ρ = 100/km² và n_min = 8 thì R_ρ ≈ 175 m.
+
+Hệ quả cho mã:
+- Cell lớn hơn tầm liên kết thì trong cell phải chuyển nhiều chặng về CL. `deploy-bin` đã có cờ `--radius` và `--linkRange` (tầm liên
+  kết mặt đất, mặc định 50 m); `river-bin` định tuyến trong cell theo ETX.
+- Phía Python lấy R từ hằng `map_gen.R` (41 tệp Python nhập `map_gen`), nên phải đổi thành tham số của bản đồ (ghi trong `map.json`).
+- Trần cụm 80 cell nên đổi thành trần diện tích 2,08 km² (đường kính cụm khoảng bằng quãng bay một bản truy vấn, CONTEXT mục 9), tức số
+  cell tối đa giảm khi R tăng.
+- Đề xuất R đều trên cả bản đồ, lấy theo mật độ trung bình. R đổi theo vùng (dày dọc đường mòn, thưa trong lõi) thì lưới không còn là
+  lục giác đều; để sau.
+
+Chọn vùng: cửa sổ Cát Tiên hiện có không có mặt nước (OSM cho 0 %), và `analysis/osm_park.py` mới lấy natural=water, chưa lấy
+natural=wetland (đầm, lầy). Đề xuất thêm đầm lầy vào lớp lỗ, quét vài vùng rừng đất thấp có hồ, đầm (ví dụ khu Bàu Sấu của Cát Tiên,
+U Minh Thượng, Białowieża), tính độ lồi (diện tích đất chia diện tích bao lồi) và số lỗ nước, rồi chọn. Việc này chỉ tải dữ liệu OSM.
+
+### S2. Kênh mặt đất dưới tán
+
+- Mô hình hiện tại đã đúng dạng mà các bài đo kênh sát đất trong rừng dùng (log-distance, shadowing log-normal, fading); chỉ có tham số
+  (số mũ, suy hao tham chiếu, σ) là của phố. Đề xuất giữ dạng, đổi tham số theo một bài đo ở 2,4 GHz với node sát đất trong rừng, và
+  đưa các tham số thành cờ dòng lệnh của `river-bin` (mặc định giữ giá trị cũ để kiểm hồi quy).
+- Ứng viên sát nhất [internet, chưa đọc toàn văn]: Azevedo và Santos 2011, IEEE TAP 59(6):2357–2367. Mô hình log-normal cho ăng-ten ở
+  tầm thân cây, suy hao phụ thuộc mật độ thực vật (mật độ cây nhân đường kính thân trung bình), đo ở 870 MHz và 2,4 GHz; mật độ thực vật
+  là tham số chỉnh được về sau. Container không tải được toàn văn (kho của ĐH Madeira chặn bot); báo cáo DTIC AD1009344 và bài Wang 2012
+  (IJDSN) cũng bị chặn (HTTP 403).
+- Tham số quyết định mật độ và R (tính nhanh): mô hình hiện tại (n = 3,5, phát +10 dBm, độ nhạy −100 dBm, Rayleigh, chưa tính shadowing)
+  cho khoảng cách thành công 50 % khoảng 90 m, tức khoảng 21 thiết bị trong tầm ở 816/km². Cộng thêm suy hao tán Weissberger trên cả
+  đường thì còn khoảng 36 m, chỉ 3,3 thiết bị trong tầm; muốn 8 thì cần khoảng 2 000 thiết bị/km². Cộng thẳng như vậy là tính trùng một
+  phần, vì n = 3,5 đã gồm vật cản; số này chỉ để thấy tham số G2G kéo theo mật độ và R.
+
+### S3. Năng lượng trong ns-3
+
+- ns-3.46 có khung năng lượng (nguồn pin cơ bản, `GenericBatteryModel`) nhưng không có mô hình năng lượng radio cho lr-wpan. PHY lr-wpan
+  có trace trạng thái thu phát (`TrxState`), MAC có `SetRxOnWhenIdle` để tắt máy thu khi rảnh.
+- Đề xuất: viết `LrWpanRadioEnergyModel` theo khuôn `WifiRadioEnergyModel`, gắn vào trace `TrxState`, dòng điện theo datasheet một radio
+  802.15.4 2,4 GHz; nguồn là `GenericBatteryModel`; node ngủ ngoài cửa sổ thức W_c (RxOnWhenIdle tắt, TRX_OFF), cửa sổ suy ra từ kế
+  hoạch River. Kiểm: khi node thức suốt, năng lượng của mô hình phải khớp tích thời gian trạng thái nhân dòng điện từ `-energy.csv`.
+- Cần chọn radio tham chiếu. Bài đang dùng phát +10 dBm và độ nhạy −100 dBm; CC2420, chip quen dùng trong WSN, chỉ phát tối đa 0 dBm,
+  nên phải chọn chip có bộ khuếch đại công suất, hoặc hạ công suất phát (tầm truyền sẽ đổi theo).
+
+## 7. Kết quả S0 (2026-11-30)
+
+Chi tiết ở [log S0](../../logs/2026-11-30_1039-s0-ns3/README.md).
+- A1: dựng lại ns-3.46 từ mã hiện tại; chạy lại từ đầu nhiệm vụ k8, kênh r100, seed 1 thì 110 tệp giống CAMP-BIN5 từng byte (bản đồ,
+  deploy, tour, pass, kế hoạch River, thời điểm xong của từng critical cell); tệp tóm tắt River chỉ thêm một cột luôn bằng 0. Nguồn gốc
+  binary ghi đủ (commit, phiên bản, trình biên dịch, hash).
+- A2: lỗi segfault là lỗi của ns-3.46 lr-wpan: radio kẹt ở trạng thái đang nhận khi một yêu cầu chuyển sang phát bị một yêu cầu quay về
+  nhận ghi đè. Đã vá (`tools/ns3-patches/lr-wpan-phy-rx-cancel.patch`), cụm hỏng chạy xong, kiểm hồi quy sau vá vẫn giống từng byte.
+  Lượt cũ nào chạm lỗi mà không chết thì có một radio điếc, không để lại dấu vết; chưa biết C4 có lượt nào như vậy.
+- A3: không phải do binary. Surrogate khớp trên hình học CHORD-T (`--chordTour 0.6,0.8`), còn C4 và K9 chạy CHORD thường.
+- Dựng lại ở container mới: `bash tools/ns3-setup.sh OUT_BIN` (tự áp bản vá). Tổng máy của S0 khoảng 40 phút.

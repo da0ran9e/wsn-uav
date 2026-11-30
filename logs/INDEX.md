@@ -91,3 +91,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-11-27_1000-cluster-sizes/` | cỡ cụm bản đồ C4 k8/k12/k16 (k16 ra 15 cụm); thời gian LoRa cho truy vấn dạng vector (mục 416) |
 | `2026-11-29_0900-problem-tree-drawio/` | cây vấn đề J1 v2 dạng diagrams.net và ảnh xem trước (mục 440) |
 | `2026-11-30_1000-fulltext-add/` | thêm toàn văn 11 bài còn thiếu vào repo riêng sigdrop-fulltext (mục 442) |
+| `2026-11-30_1039-s0-ns3/` | S0: dựng lại ns-3.46, kiểm hồi quy với CAMP-BIN5, tìm và vá lỗi segfault của lr-wpan (mục 444) |

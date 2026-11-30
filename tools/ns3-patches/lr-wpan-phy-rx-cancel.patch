@@ -1,0 +1,26 @@
+--- a/src/lr-wpan/model/lr-wpan-phy.cc
++++ b/src/lr-wpan/model/lr-wpan-phy.cc
+@@ -606,16 +606,16 @@
+             m_phyRxDropTrace(currentPacket);
+             m_currentRxPacket = std::make_pair(nullptr, true);
+ 
+-            if (!m_isRxCanceled)
++            if (!m_isRxCanceled || m_trxState == IEEE_802_15_4_PHY_BUSY_RX)
+             {
++                // wsn-uav patch (logs/2026-11-30_1039-s0-ns3): a TX_ON request that cancelled this reception can itself be
++                // overridden by an RX_ON request before its turnaround ends; the PHY is then still in BUSY_RX here and must
++                // leave it, or it stays in BUSY_RX with no current packet (the next StartRx dereferences a null packet in
++                // CheckInterference).
+                 ChangeTrxState(IEEE_802_15_4_PHY_RX_ON);
+             }
+-            else
+-            {
+-                // The state of The PHY was already changed when the packet was canceled
+-                // due to a forced operation.
+-                m_isRxCanceled = false;
+-            }
++            // The state of The PHY was otherwise already changed when the packet was canceled due to a forced operation.
++            m_isRxCanceled = false;
+         }
+     }
+ }

@@ -503,6 +503,8 @@ def main():
                     "split into exactly two of equal size around its two critical cells farthest apart")
     ap.add_argument("--count", type=int, default=0, help="k-medoids: exactly this many clusters (subCH-K's source)")
     ap.add_argument("--geometry", action="store_true", help="stop after the tour (no ns-3 pass or River)")
+    ap.add_argument("--phase0", action="store_true", help="as --geometry, and also write what the choice of AI cells needs "
+                    "(domain-cl.csv, plan-opts.json for --env; paper/j1/analysis/cc_select.py), chatlog 448")
     ap.add_argument("--chordFit", type=float, default=0,
                     help="with --chordTour: cut each line to F copies of the clue set over its own cells (item 159)")
     ap.add_argument("--riverTour", type=float, default=0.0,
@@ -565,6 +567,11 @@ def main():
     if a.bendCrit:
         stage_bend(a, W_, K)
     stage_tour(a, W_, K)
+    if a.phase0:
+        if not os.path.exists(f"{W_}/domain-cl.csv"):
+            domain_scores(W_, K)
+        json.dump(dict(axeNear=True, lossDb=ENV_LOSS[a.env]), open(f"{W_}/plan-opts.json", "w"))
+        a.geometry = True
     if a.geometry:
         for k in range(1, K + 1):
             deploy_links(W_, k)

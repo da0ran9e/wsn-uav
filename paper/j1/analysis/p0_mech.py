@@ -4,6 +4,7 @@
     python3 paper/j1/analysis/p0_mech.py probe DEPLOY_DIR [--reps 3] [--ks 0,1,3,10,30] [--seed 1]
     python3 paper/j1/analysis/p0_mech.py wake DEPLOY_DIR [--guard 10]
     python3 paper/j1/analysis/p0_mech.py aisites SITE [SITE ...] [--sun 0.25] [--hmax 5]
+    python3 paper/j1/analysis/p0_mech.py aiwork WORK [WORK ...] [--sun 0.25] [--hmax 5]
 
 DEPLOY_DIR holds one mission of uav-l2/tools/mission.py (cK-nodes-s35.csv, tour.json, rK-rf-runs.csv, rK-rf-energy.csv).
 
@@ -30,8 +31,12 @@ aisites AI-node candidates from land cover (M5) on the forest windows of paper/j
        (a clearing) or water and wetland (a shore). Per site: the candidates, the share of land cells within hmax hops (over land
        cells) of one, and the AI cells a greedy cover needs to put every coverable land cell within hmax hops, with candidates
        only and with any land cell allowed (the hop limit H of (P0), cc_select.py --hmax).
+aiwork the same on a mission map of uav-l2/tools/forest_map.py (WORK with clusters.csv and sky.csv, chatlog 448), two ways: every
+       cell assigned to an AI cell of its own cluster over that cluster's cells (as cc_select.py), or to any AI cell over all land
+       cells (the global assignment of (P0) in STATEMENT V.2). Per way: clusters without a candidate, share of land cells within
+       hmax hops of a candidate, and the AI cells a greedy cover needs.
 """
-import argparse, glob, json, math
+import argparse, csv, glob, json, math
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
@@ -213,6 +218,39 @@ def aisites(a):
         print(f"| {site} | {n} | {len(src)} ({100 * len(src) / n:.1f} %; bờ {shore.sum()}) | {100 * within:.1f} % | {k_c} | {k_a} |")
 
 
+def aiwork(a):
+    from collections import deque
+    NB = ((1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1))
+    print(f"| Bản đồ | Cell đất | Ứng viên | Cụm không có ứng viên | Cell trong {a.hmax} chặng: theo cụm / toàn vùng | AI cell cần: theo cụm / toàn vùng |")
+    print("|---|---|---|---|---|---|")
+    for w in a.works:
+        own = {(int(r["q"]), int(r["r"])): int(r["cluster"]) for r in csv.DictReader(open(f"{w}/clusters.csv"))}
+        sky = {(int(r["q"]), int(r["r"])): float(r["sky"]) for r in csv.DictReader(open(f"{w}/sky.csv"))}
+        cand = {h for h in own if sky.get(h, 0) >= a.sun}
+        def ball(src, cells):   # cells within hmax hops of src over cells
+            d, dq = {src: 0}, deque([src])
+            while dq:
+                h = dq.popleft()
+                if d[h] == a.hmax: continue
+                for e in NB:
+                    n = (h[0] + e[0], h[1] + e[1])
+                    if n in cells and n not in d: d[n] = d[h] + 1; dq.append(n)
+            return set(d)
+        def cover(cells, cs):
+            balls = {c: ball(c, cells) for c in cs}
+            reach = set().union(*balls.values()) if balls else set()
+            todo, k = set(reach), 0
+            while todo:
+                c = max(balls, key=lambda c: len(balls[c] & todo)); todo -= balls[c]; k += 1
+            return len(reach), k
+        per = [cover({h for h in own if own[h] == k}, [c for c in cand if own[c] == k]) for k in sorted(set(own.values()))]
+        g = cover(set(own), list(cand))
+        empty = sum(1 for k in set(own.values()) if not any(own[c] == k for c in cand))
+        n = len(own)
+        print(f"| {w.rstrip('/').split('/')[-1]} | {n} | {len(cand)} | {empty} / {len(set(own.values()))} | "
+              f"{100 * sum(r for r, _ in per) / n:.1f} % / {100 * g[0] / n:.1f} % | {sum(k for _, k in per)} / {g[1]} |")
+
+
 ap = argparse.ArgumentParser()
 sub = ap.add_subparsers(dest="cmd", required=True)
 sub.add_parser("reuse")
@@ -221,5 +259,7 @@ p.add_argument("--ks", default="0,1,3,10,30"); p.add_argument("--seed", type=int
 p = sub.add_parser("wake"); p.add_argument("dir"); p.add_argument("--guard", type=float, default=10.0)
 p = sub.add_parser("aisites"); p.add_argument("sites", nargs="+"); p.add_argument("--sun", type=float, default=0.25)
 p.add_argument("--hmax", type=int, default=5)
+p = sub.add_parser("aiwork"); p.add_argument("works", nargs="+"); p.add_argument("--sun", type=float, default=0.25)
+p.add_argument("--hmax", type=int, default=5)
 a = ap.parse_args()
-{"reuse": reuse, "probe": probe, "wake": wake, "aisites": aisites}[a.cmd](a)
+{"reuse": reuse, "probe": probe, "wake": wake, "aisites": aisites, "aiwork": aiwork}[a.cmd](a)

@@ -2,7 +2,7 @@
 send 512-d INT8 vectors to their AI node; paper/j1/PLAN-K9-DATA-vi.md, chatlog items 341-342).
 
     python3 cc_select.py WORK OUT_DIR [--rho 20,50,100,200] [--fcam 0.3] [--umax 0.1,0.2] [--hmax 5]
-                         [--npu F --vec 532 --crop 5000]
+                         [--npu F --vec 532 --crop 5000] [--cand WORK/sky.csv --sun 0.25]
 
 Two forces, both at model level (B4 checks them in ns-3):
   River     the River surrogate (uav-l2/tools/river_surrogate.py, formula fitted on C4):
@@ -25,6 +25,10 @@ way for comparison. Writes OUT_DIR/cc-<map>.md and .csv, and the chosen sets as 
 Hybrid option (step B8, chatlog item 375): with --npu F a share F of the cameras (those with an NPU) send a vector of
 --vec bytes and the others a person crop of --crop bytes. The NPU cameras are taken as spread evenly, so every medium
 carries the expected load, i.e. the mean record F vec + (1 - F) crop per person in place of 528 B.
+Forest maps (chatlog 448, paper/j1/P0-INSIGHTS-vi.md M5): with --cand an AI node needs a solar panel, so only cells with a share
+of at least --sun of their area open to the sky (sky.csv of uav-l2/tools/forest_map.py) can be critical: the k-medoids start and
+the swaps take candidates only, and a cluster without any candidate gets none. Reported as well: the hop coverage, the share
+of a cluster's cells within hmax cells of a critical cell, and each cluster's number of candidates.
 """
 import argparse, csv, json, math, os, sys
 
@@ -81,17 +85,22 @@ class Fast:
             s.C[i, j, k] += v
         s.idx = {h: i for i, h in enumerate(s.cells)}
 
+    def hopcov(s, S, hmax):
+        return float((s.D[[s.idx[h] for h in S]].min(0) <= hmax).mean()) if S else 0.0
+
     def busy(s, S):
         I = np.array([s.idx[h] for h in S])
         a = I[np.argmin(s.key[I], axis=0)]
         far = int(s.D[a, np.arange(len(s.cells))].max())
         return float(s.C[a, np.arange(len(s.cells))].sum(0).max()) * TAU, far
 
-    def medoids(s, m):
+    def medoids(s, m, allowed=None):
+        allowed = range(len(s.cells)) if allowed is None else allowed
         S = []
         for _ in range(m):   # greedy, then swaps; weighted by node count, cell-hop metric
             cur = s.D[S].min(0) if S else np.full(len(s.cells), 1e9)
-            gain = (s.w * np.minimum(cur, s.D)).sum(1)
+            gain = np.full(len(s.cells), np.inf)
+            gain[list(allowed)] = (s.w * np.minimum(cur, s.D[list(allowed)])).sum(1)
             gain[S] = np.inf
             S.append(int(np.argmin(gain)))
         cost = lambda T: float((s.w * s.D[T].min(0)).sum())
@@ -99,7 +108,7 @@ class Fast:
         while better:
             better = False
             for i in range(len(S)):
-                for c in range(len(s.cells)):
+                for c in allowed:
                     if c in S:
                         continue
                     T = S[:i] + [c] + S[i + 1:]
@@ -113,9 +122,11 @@ def busy(fc, S):
     return fc.busy(S)
 
 
-def search(cl, terms, d, m, cap, hmax):
-    """Local search from the k-medoids placement of m cells: (feasible, T, busy per unit rate, far, S); cl a Fast."""
-    S = cl.medoids(m)
+def search(cl, terms, d, m, cap, hmax, allowed=None):
+    """Local search from the k-medoids placement of m cells: (feasible, T, busy per unit rate, far, S); cl a Fast;
+    allowed: the indices of the candidate cells (None: every cell)."""
+    S = cl.medoids(m, allowed)
+    pool = cl.cells if allowed is None else [cl.cells[i] for i in allowed]
 
     def score(S):
         u, far = busy(cl, S)
@@ -126,7 +137,7 @@ def search(cl, terms, d, m, cap, hmax):
     while better:
         better = False
         for i in range(len(S)):
-            for c in cl.cells:
+            for c in pool:
                 if c in S:
                     continue
                 T = sorted(S[:i] + [c] + S[i + 1:])
@@ -149,6 +160,8 @@ def main():
     ap.add_argument("--npu", type=float, default=None)
     ap.add_argument("--vec", type=float, default=532)
     ap.add_argument("--crop", type=float, default=5000)
+    ap.add_argument("--cand", default="", help="CSV q,r,sky: only cells with sky >= --sun can be critical (forest maps)")
+    ap.add_argument("--sun", type=float, default=0.25)
     A = ap.parse_args()
     size = SIZE if A.npu is None else A.npu * A.vec + (1 - A.npu) * A.crop
     W = A.work.rstrip("/")
@@ -172,6 +185,10 @@ def main():
             u, f2 = c.busy(S)
             assert abs(u - max(fr.values()) * TAU) < 1e-9 * max(1, u) and far == f2, (k, S)
     terms = {k: cell_terms(M["cl"][k]["geo"], around, loss, hear, coef) for k in M["cl"]}
+    allowed = {k: None for k in cls}
+    if A.cand:
+        sky = {(int(r["q"]), int(r["r"])): float(r["sky"]) for r in csv.DictReader(open(A.cand))}
+        allowed = {k: [i for i, h in enumerate(c.cells) if sky.get(h, 0.0) >= A.sun] for k, c in cls.items()}
     alg3 = {k: list(M["cl"][k]["P"]["crit"]) for k in M["cl"]}
     rows = []
     a3 = {k: (t_cluster(alg3[k], terms[k], d), *busy(cls[k], alg3[k])) for k in cls}
@@ -180,9 +197,12 @@ def main():
             cap = u / (A.fcam * rho / 3600 * size)   # largest busy fraction per unit rate (1 B/s per node)
             res = {}
             for k, cl in cls.items():
-                n = len(cl.cells)
+                n = len(cl.cells) if allowed[k] is None else len(allowed[k])
+                if n == 0:   # no cell of this cluster can hold an AI node
+                    res[k] = (float("nan"), float("nan"), 99, [], 0.0)
+                    continue
                 memo = {}
-                run = lambda m: memo.setdefault(m, search(cl, terms[k], d, m, cap, A.hmax))
+                run = lambda m: memo.setdefault(m, search(cl, terms[k], d, m, cap, A.hmax, allowed[k]))
                 hi = 1
                 while hi < n and not run(hi)[0]:   # doubling, then bisection: feasibility grows with m
                     hi = min(n, 2 * hi)
@@ -202,10 +222,11 @@ def main():
                     ok, T, ub, far, S = min((memo[m] for m in memo), key=lambda r: r[2])
                     found = (T, ub, far, S, min(1.0, cap / ub))
                 res[k] = found
-            T1 = max(leave[k] + res[k][0] for k in cls)
+            T1 = max((leave[k] + res[k][0] for k in cls if res[k][3]), default=float("nan"))
             T1a = max(leave[k] + a3[k][0] for k in cls)
             cov_a3 = min(min(1.0, cap / a3[k][1]) if a3[k][2] <= A.hmax else 0.0 for k in cls)
-            rows.append(dict(umax=u, rho=rho, cc=sum(len(r[3]) for r in res.values()), T1=T1,
+            hopcov = {k: cls[k].hopcov(res[k][3], A.hmax) for k in cls}
+            rows.append(dict(umax=u, rho=rho, cc=sum(len(r[3]) for r in res.values()), T1=T1, hopcov=hopcov,
                              cov=min(r[4] for r in res.values()), far=max(r[2] for r in res.values()),
                              cc_a3=sum(map(len, alg3.values())), T1_a3=T1a, cov_a3=cov_a3, per=res))
             with open(f"{A.out}/crit-{name}-u{u:g}-rho{rho:g}.csv", "w") as f:
@@ -215,6 +236,8 @@ def main():
     r0 = rows[0]
     for k in cls:
         S = set(r0["per"][k][3])
+        if not S:
+            continue
         g = dict(M["cl"][k]["geo"], crit_cells=S)
         P = RS.mission_plan(g, around, loss)
         F = RS.features(g, P, loss, hear)
@@ -222,20 +245,26 @@ def main():
         worst = max(worst, abs(real - r0["per"][k][0]))
     with open(f"{A.out}/cc-{name}.csv", "w") as f:
         w = csv.writer(f)
-        w.writerow(["umax", "rho", "cluster", "m", "T_k", "busy_per_unit", "far", "coverage", "leave"])
+        w.writerow(["umax", "rho", "cluster", "m", "T_k", "busy_per_unit", "far", "coverage", "leave", "cells", "candidates",
+                    "hop_coverage"])
         for r in rows:
             for k, v in r["per"].items():
                 w.writerow([r["umax"], r["rho"], k, len(v[3]), f"{v[0]:.1f}", f"{v[1]:.6g}", v[2], f"{v[4]:.3f}",
-                            f"{leave[k]:.0f}"])
+                            f"{leave[k]:.0f}", len(cls[k].cells), len(cls[k].cells) if allowed[k] is None else len(allowed[k]),
+                            f"{r['hopcov'][k]:.3f}"])
     with open(f"{A.out}/cc-{name}.md", "w") as f:
         opt = "D3" if A.npu is None else f"the hybrid option (NPU share {A.npu:g}, vector {A.vec:g} B, crop {A.crop:g} B)"
         f.write(f"# Critical cells chosen for {opt} on {name}\n\nMean record {size:.0f} B per person, fcam {A.fcam:g}, hmax {A.hmax} cells, River surrogate "
                 f"(formula). T1: last critical cell done, seconds from take-off (model). Algorithm 3: "
                 f"{r0['cc_a3']} critical cells. Check against the real plan: largest |T_k| difference "
-                f"{worst:.2f} s.\n\n| umax | rho (people/h) | critical cells | T1 (s) | coverage | farthest (cells) | "
-                f"Alg. 3 T1 (s) | Alg. 3 coverage |\n|---|---|---|---|---|---|---|---|\n")
+                f"{worst:.2f} s." + (f" Candidates: cells with sky share >= {A.sun:g} ({A.cand}); "
+                f"{sum(1 for k in cls if not allowed[k])} of {len(cls)} clusters have none." if A.cand else "") +
+                f"\n\n| umax | rho (people/h) | critical cells | T1 (s) | coverage | farthest (cells) | hop coverage (cells within "
+                f"hmax) | Alg. 3 T1 (s) | Alg. 3 coverage |\n|---|---|---|---|---|---|---|---|---|\n")
         for r in rows:
-            f.write(f"| {r['umax']:g} | {r['rho']:g} | {r['cc']} | {r['T1']:.0f} | {r['cov']:.2f} | {r['far']} | "
+            ncell = sum(len(c.cells) for c in cls.values())
+            hc = sum(r["hopcov"][k] * len(cls[k].cells) for k in cls) / ncell
+            f.write(f"| {r['umax']:g} | {r['rho']:g} | {r['cc']} | {r['T1']:.0f} | {r['cov']:.2f} | {r['far']} | {hc:.3f} | "
                     f"{r['T1_a3']:.0f} | {r['cov_a3']:.2f} |\n")
     print(open(f"{A.out}/cc-{name}.md").read())
 

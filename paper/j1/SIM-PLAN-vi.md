@@ -197,3 +197,4 @@ Chi tiết ở [log S0](../../logs/2026-11-30_1039-s0-ns3/README.md).
   mặc định, River của k8 giống bản S0 ở 24/24 tệp. Ba bản đồ Kẻ Gỗ, Algonquin, Bàu Sấu (13 cụm mỗi bản đồ) đã qua deploy và tour
   ([log](../../logs/2026-11-30_1530-forest-maps/README.md)).
 - Chưa chạy lượt bay và River trên bản đồ rừng: khoảng 40–45 phút máy mỗi bản đồ.
+- Mục 448: chưa chạy pha 1 trên bản đồ rừng; hoàn thiện mô hình pha 0 trước theo [P0-MODEL](P0-MODEL-vi.md).

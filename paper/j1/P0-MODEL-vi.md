@@ -1,0 +1,62 @@
+---
+status: current
+updated: 2026-11-30
+---
+# J1 pha 0: mô hình giả lập
+
+Viết theo chatlog mục 448 (hoàn thiện pha 0 với mô hình chuẩn chỉnh trước khi chạy pha 1 trên bản đồ rừng). Pha 0 theo
+[STATEMENT](STATEMENT-vi.md) III.2 và V.2 là những việc trạm gốc làm trước mọi sự cố: dựng tổ chức mạng, chọn AI cell và giao cell cho
+AI cell, tính sẵn kế hoạch pha 1. Bảng dưới ghi từng thành phần: mô hình định dùng, mô phỏng hiện làm thế nào, và việc còn thiếu. Lý do
+và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md).
+
+## 1. Thành phần
+
+| Thành phần | Mô hình | Hiện trạng | Còn thiếu |
+|---|---|---|---|
+| Vùng, cell | cửa sổ rừng thật; lỗ là nước và đầm lầy cỏ (WorldCover, OSM); R đều cả bản đồ, R = max(R_L, R_ρ) | xong: `forest_map.py`, `g2g_forest.py`; ba bản đồ R = 105 m | — |
+| Kênh mặt đất | Azevedo VD 1,5 cộng suy hao lắp đặt 10 dB, σ 4,4 dB, Rayleigh khối 100 ms | xong: cờ `--g2g*` của `river-bin` | quét VD 1–3, suy hao lắp đặt 5–15 dB |
+| Thiết bị | camera hoặc cảm biến gắn 1–1,5 m, CC2652P +10 dBm, một radio 2,4 GHz, pin; AI node thêm NPU và pin mặt trời; CH thêm LoRa | mọi node giống nhau, coi như cắm điện; gateway có radio thứ hai cho mỗi cặp | M4 (gateway một radio); lớp thiết bị và pin |
+| Biết chất lượng liên kết | mỗi node phát k beacon; trạm gốc lập kế hoạch trên ước lượng | `--probe=k` trong `river-bin` (mặc định vẫn là biết trước) | tính số beacon vào chi phí pha 0 |
+| CL | AI node là CL của AI cell (truy vấn tới thẳng chỗ đối sánh); cell khác chọn node có tổng ETX tới các node trong cell nhỏ nhất | node có obs × cpu × comm lớn nhất | quy tắc CL cho rừng (`deploy-bin`) |
+| CH | node có LoRa, cách biên cụm ít nhất 300 m | node có năng lực cao nhất cách biên 300 m | chưa đổi |
+| Cặp gateway | một cặp cho mỗi cặp cell kề, chọn theo liên kết đo được | như vậy, với `--gwSelect=quality` và `--probe` | — |
+| Cụm | k-medoids theo số chặng qua cell đất, trần 2,08 km² | xong | — |
+| Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
+| AI cell, (P0) | ứng viên là cell có ít nhất 25 % diện tích trời thoáng (chỗ trống, bờ nước); H = 5 chặng, luồng nền chiếm tối đa φ = 10 % thời gian kênh | `cc_select.py --cand` (K9 cộng ứng viên rừng) | surrogate River của mục tiêu khớp trên bản đồ phố, cần khớp lại trên rừng sau khi có lượt pha 1 |
+| Luồng nền | ρ người mỗi giờ mỗi camera, 30 % node là camera, bản ghi 528 B | ρ của phố (20–200) | số cho rừng; tạm dùng 1 và 5 |
+| Năng lượng | ngân sách năm của từng thiết bị: chờ, nghe bản tin đánh thức LoRa, luồng nền, dựng pha 0, các nhiệm vụ (cửa sổ thức M2) | chưa có | mô hình năng lượng pha 0, rồi mô hình radio trong ns-3 (S3) |
+| Chi phí dựng pha 0 (K7, L5) | beacon đo liên kết, báo bảng liên kết về, phát vai, đường và lịch xuống node | chưa có | đếm khung theo mô hình; kiểm phần beacon trong ns-3 |
+
+## 2. Thứ tự làm
+
+1. (P0) trên ba bản đồ rừng với ứng viên trời thoáng: xong, mục 4 dưới đây.
+2. Mô hình năng lượng pha 0 bằng Python: tuổi thọ pin theo vai (camera thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH).
+3. Quy tắc CL cho rừng và gateway một radio: sửa `deploy-bin`, `river-bin`, kiểm hồi quy như hôm nay.
+4. Chi phí dựng pha 0: mô hình đếm khung (L5), kiểm phần beacon trong ns-3 (K7).
+
+## 3. Số còn mở
+
+- ρ trong rừng: số người qua mỗi camera mỗi giờ (STATEMENT ý 37). Rừng ít người nên ρ nhỏ, luồng nền khó làm ràng buộc chặt; ràng buộc
+  chặng và chỗ đặt AI node sẽ quyết định.
+- Pin của thiết bị thường (ví dụ 2 pin AA lithium, khoảng 30 kJ) và dòng nghe bản tin đánh thức LoRa theo chu kỳ.
+- Thiết bị có NPU và pin mặt trời có làm CL được không, hay CL chỉ là node chuyển tiếp.
+
+## 4. Kết quả bước 1: AI cell khi AI node cần trời thoáng
+
+Ba bản đồ R = 105 m, 13 cụm mỗi bản đồ, `mission.py --phase0` rồi `cc_select.py`, ρ = 1 và 5 người/giờ mỗi camera, φ = 10 %
+([log](../../logs/2026-11-30_1540-p0-forest/README.md), tổng máy khoảng 4 phút). Luồng nền ở mức ρ này không ràng buộc gì (hai mức ρ cho
+cùng kết quả); ràng buộc chặng H và chỗ đặt AI node quyết định.
+
+| Bản đồ | Cell trời thoáng (≥ 25 %) | Cụm không có ứng viên | Cell trong 5 chặng của ứng viên: theo cụm / gán toàn vùng | Gán toàn vùng, H = 8 / H = 10 |
+|---|---|---|---|---|
+| Kẻ Gỗ | 156 / 919 | 3 / 13 | 71 % / 78 % | 89 % / 93 % |
+| Algonquin | 144 / 907 | 0 / 13 | 95 % / 98 % | 100 % / 100 % |
+| Bàu Sấu | 170 / 913 | 6 / 13 | 50 % / 58 % | 71 % / 78 % |
+
+Khi mọi cell đều đặt được AI node, cả ba bản đồ phủ 100 % với 26–32 AI cell. Hạ ngưỡng trời thoáng xuống 10 % thay đổi ít. Rừng có hồ
+có đủ chỗ ở bờ; rừng kín thì chỗ trống tập trung ở vài nơi, phần lõi xa hơn 1–2 km. Hai điểm mô hình rút ra:
+- (P0) phải gán cell cho AI cell trên cả vùng như STATEMENT V.2; `cc_select.py` đang gán trong từng cụm (cách làm của K9) nên để trống
+  những cụm không có ứng viên.
+- Với AI node chỉ chạy pin mặt trời, rừng kín không phủ được trong H = 5 chặng. Cần chọn loại AI node: loại chạy pin dùng chip AI tiết
+  kiệm (bậc MCU trong [K9-PARAMS](K9-PARAMS-vi.md), ví dụ STM32N6) đặt được ở mọi cell, đổi lại đối sánh chậm hơn; hoặc nới H; hoặc
+  trộn hai loại.

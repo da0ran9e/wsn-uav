@@ -27,9 +27,13 @@ huỷ, đặt cờ `m_isRxCanceled` và chờ hết thời gian chuyển mạch 
 trỏ rỗng, nên tiến trình chết. Ở cụm 10, bản chặn tạm cho thấy radio kẹt từ t = 4,3 s tới hết lượt, mọi khung tới đều bị bỏ.
 
 Bản vá: trong `EndRx`, nếu khung bị huỷ mà PHY vẫn ở BUSY_RX thì đưa về RX_ON. Các trường hợp khác giữ nguyên hành vi cũ. Hệ quả cho số
-liệu cũ: lượt nào từng chạm lỗi thì hoặc chết (như ô C4 seed 4, r500, k16), hoặc có một radio điếc cho tới khi nó tự phát. Trường hợp
-thứ hai không để lại dấu vết trong log, nên chưa biết các lượt C4 khác có dính không; cấu hình k8 r100 seed 1 thì không (kiểm lại sau vá
-giống từng byte). Mọi lượt mới dùng NEWBIN-S0P.
+liệu cũ: ở ns-3.46, radio đã kẹt thì khung đầu tiên tới sau đó làm tiến trình chết, nên một lượt chỉ có radio kẹt lâu mà không chết khi
+không có khung nào tới nó trước khi nó tự phát lại. Các lượt C4 không chết vì vậy gần như chắc không dính lỗi; cấu hình k8 r100 seed 1
+kiểm lại sau vá giống từng byte. Mọi lượt mới dùng NEWBIN-S0P.
+
+ns-3 mới hơn (`ns349-build.md`, `ns349-runs.md`): lỗi vẫn còn ở ns-3.49 (bản phát hành mới nhất) và nhánh master ngày 2026-11-30. Ở
+3.49 nó không làm chết mà để radio kẹt im lặng: cụm 10 chỉ xong 1/8 critical cell, 398 nghìn lần MAC bỏ cuộc. Có bản vá thì 3.49 cho
+8/8 lúc 57,7 s, gần bản 3.46 có vá (57,9 s). `coop-pass.cc` cần sửa một callback (thêm tham số RSSI) mới dịch được trên 3.47 trở đi.
 
 ## A3: cụm 2 lệch giữa dữ liệu khớp surrogate và B4
 

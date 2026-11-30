@@ -174,6 +174,7 @@ Chi tiết ở [log S0](../../logs/2026-11-30_1039-s0-ns3/README.md).
   binary ghi đủ (commit, phiên bản, trình biên dịch, hash).
 - A2: lỗi segfault là lỗi của ns-3.46 lr-wpan: radio kẹt ở trạng thái đang nhận khi một yêu cầu chuyển sang phát bị một yêu cầu quay về
   nhận ghi đè. Đã vá (`tools/ns3-patches/lr-wpan-phy-rx-cancel.patch`), cụm hỏng chạy xong, kiểm hồi quy sau vá vẫn giống từng byte.
-  Lượt cũ nào chạm lỗi mà không chết thì có một radio điếc, không để lại dấu vết; chưa biết C4 có lượt nào như vậy.
+  Ở ns-3.46 radio kẹt thì khung tới sau đó làm tiến trình chết, nên các lượt C4 không chết gần như chắc không dính lỗi. Lỗi vẫn còn ở
+  ns-3.49 và master ngày 30/11; ở đó nó để radio kẹt im lặng (cụm hỏng chỉ xong 1/8 critical cell), bản vá sửa được ở cả hai.
 - A3: không phải do binary. Surrogate khớp trên hình học CHORD-T (`--chordTour 0.6,0.8`), còn C4 và K9 chạy CHORD thường.
 - Dựng lại ở container mới: `bash tools/ns3-setup.sh OUT_BIN` (tự áp bản vá). Tổng máy của S0 khoảng 40 phút.

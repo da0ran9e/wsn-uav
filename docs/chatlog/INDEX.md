@@ -450,3 +450,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 442 | 2026-11-30 | khác · thêm toàn văn các bài còn thiếu vào sigdrop-fulltext | [2026-11](2026-11.md) |
 | 443 | 2026-11-30 | kế hoạch · đẩy fulltext lên main; đọc kế hoạch bài, giả lập mới, kiểm bộ ns-3 | [2026-11](2026-11.md) |
 | 444 | 2026-11-30 | kế hoạch · làm S0; bản đồ rừng thật, R cell theo tầm truyền và mật độ; kênh G2G, năng lượng ns-3 | [2026-11](2026-11.md) |
+| 445 | 2026-11-30 | kế hoạch · PDF Azevedo; R đều; khảo sát radio, khu rừng có nước; ns-3 mới; pha 0: insight từ ICC, cơ chế đơn giản | [2026-11](2026-11.md) |

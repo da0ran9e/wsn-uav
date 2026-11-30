@@ -448,3 +448,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 440 | 2026-11-29 | bài toán · sơ đồ cây vấn đề bằng diagrams.net | [2026-11](2026-11.md) |
 | 441 | 2026-11-30 | khác · clone repo sigdrop-fulltext | [2026-11](2026-11.md) |
 | 442 | 2026-11-30 | khác · thêm toàn văn các bài còn thiếu vào sigdrop-fulltext | [2026-11](2026-11.md) |
+| 443 | 2026-11-30 | kế hoạch · đẩy fulltext lên main; đọc kế hoạch bài, giả lập mới, kiểm bộ ns-3 | [2026-11](2026-11.md) |

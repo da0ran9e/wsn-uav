@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 # J1 · Ba bài toán cốt lõi, phiên bản rừng (v2, đang bàn)
 
@@ -48,6 +48,8 @@ Giữ dạng facility location có sức chứa, một nguồn (urban-v1 mục 1
 Đổi cho rừng:
 1. **Tập ứng viên nhỏ** (đề xuất). $V_{\mathrm p}$ chỉ gồm thiết bị ở chỗ trống đặt được tấm pin mặt trời. Đây là dữ liệu đầu vào;
    chưa có cách sinh $V_{\mathrm p}$ (OSM không có lớp rừng dùng được, cần bản đồ lớp phủ như ESA WorldCover). **mở**
+   Bản thử (2026-11-30): cell đất có ít nhất một phần tư diện tích không có cây che theo WorldCover, xem
+   [P0-INSIGHTS](P0-INSIGHTS-vi.md) M5.
 2. **Luồng nền nhẹ** (đề xuất). Ít người qua lại nên ràng buộc nghẽn ít khi chặt; ràng buộc chặng và bộ nhớ thành chính.
 3. **Năng lượng cho luồng nền** (mở). Thiết bị chạy pin nên mỗi lần chuyển tiếp bản ghi cho thiết bị khác đều tốn pin. Có thể thêm
    $\sum_{u,v}\lambda_u\,b_n(u,v)\,x_{uv}\,e_{\mathrm{tx}}\le\bar e_n$ cho mỗi thiết bị $n$, với $b_n(u,v)$ là số khung $n$ phải gửi

@@ -178,3 +178,12 @@ Chi tiết ở [log S0](../../logs/2026-11-30_1039-s0-ns3/README.md).
   ns-3.49 và master ngày 30/11; ở đó nó để radio kẹt im lặng (cụm hỏng chỉ xong 1/8 critical cell), bản vá sửa được ở cả hai.
 - A3: không phải do binary. Surrogate khớp trên hình học CHORD-T (`--chordTour 0.6,0.8`), còn C4 và K9 chạy CHORD thường.
 - Dựng lại ở container mới: `bash tools/ns3-setup.sh OUT_BIN` (tự áp bản vá). Tổng máy của S0 khoảng 40 phút.
+
+## 8. Bản đồ có hồ, đầm và cơ chế pha 0 (2026-11-30, chatlog mục 445)
+
+- Khảo sát 15 khu rừng có hồ, đầm trên thế giới bằng lớp phủ ESA WorldCover và OSM ([bảng](maps-forest/INDEX.md), [log](../../logs/2026-11-30_1225-forest-wet-scan/README.md)).
+  Sáu khu có 17–35 % cell là lỗ; đề xuất bản đồ S1 là Kẻ Gỗ và Algonquin, đối chứng là Cát Tiên khu Bàu Sấu (gần như không có lỗ).
+- Kênh mặt đất và radio tham chiếu: [SIM-G2G-RADIO](SIM-G2G-RADIO-vi.md).
+- Sáu điều bài ICC chưa xét ở pha 0 và năm cơ chế thử nhanh (đo liên kết bằng beacon, cửa sổ thức theo kế hoạch, chọn R cùng số màu kênh
+  và công suất, gateway một radio, ứng viên AI node từ lớp phủ): [P0-INSIGHTS](P0-INSIGHTS-vi.md). Thứ tự sửa mô hình giả lập đề xuất ở
+  mục 4 của tài liệu đó.

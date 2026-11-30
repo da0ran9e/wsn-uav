@@ -115,6 +115,8 @@ mọi khẳng định có `(tr. N)`, dòng quan trọng mở đầu bằng nhãn
 hình tiêu biểu cắt bằng `tools/papers/pdf_extract.py`, chép vào `papers/figures/` (được commit). PDF và chữ trích toàn văn
 không commit. Sau khi thêm ghi chú: `python3 tools/papers/paper_index.py` (sinh `INDEX.md`, `TOPICS.md`, INDEX hình).
 Quy trình đầy đủ, khuôn, nhãn và bộ chủ đề: `research_notes/literature/METHOD-vi.md`; bài mẫu `papers/leny2012-dtsp.md`.
+Bài báo hay tài liệu tham khảo người dùng gửi thì ghi chú luôn, kể cả thêm toàn văn vào repo riêng `sigdrop-fulltext`, không cần hỏi
+(mục 446).
 
 **Tra cứu thông tin (mục 328):** câu hỏi cần dữ kiện (số liệu triển khai thật, tham số, tài liệu liên quan) thì tìm trong
 tài liệu đã ghi chú trong repo trước: `research_notes/literature/papers/` (grep theo nhãn, `TOPICS.md`),

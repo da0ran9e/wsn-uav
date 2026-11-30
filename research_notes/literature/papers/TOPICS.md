@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 # Chủ đề → bài
 
@@ -136,6 +136,10 @@ Sinh tự động bởi `tools/papers/paper_index.py`. Mỗi dòng: bài, mức 
 - [bensaoud2025-covopt](bensaoud2025-covopt.md) ★ · Với mô hình LoS xác suất (nhà phân bố Poisson, chiều cao trong [h_min, h_max]) và fading Rician có hệ số K phụ thuộc góc ngẩng, bán kính phủ đạt ngưỡng SNR hoặc hiệu suất phổ tăng theo độ cao rồi giảm (hai chế độ), có độ cao tối ưu ứng cùng một góc ngẩng cho mọi chỉ số; bay trên bề mặt bê tông cho bán kính lớn tới 5 lần so với đất gồ ghề có cây.
 - [zhai2022-hetcov](zhai2022-hetcov.md) ★ · Một trạm gốc độ cao lớn (HABS) bay quỹ đạo tròn và nhiều trạm gốc độ cao thấp (LABS) đứng yên; tìm độ cao tối ưu LABS bằng chia đôi theo đặc tính kênh A2G, vị trí ngang LABS bằng thuật toán bầy đàn hạt + cá, bán kính bay của HABS bằng thuật toán co khoảng ngẫu nhiên, nhằm tối đa số người dùng được phủ.
 
+## `g2g-channel` · kênh giữa các node mặt đất: suy hao, shadowing, fading, ảnh hưởng của cây và độ cao ăng-ten
+
+- [azevedo2011-forest](azevedo2011-forest.md) ★★★ · Đo hơn 5 000 điểm ở khoảng 30 khu rừng đảo Madeira tại 870 MHz và 2,414 GHz, ăng-ten cao 3 m, rồi lập mô hình log-normal có số mũ và suy hao tham chiếu tuyến tính theo mật độ thực vật VD (số cây trên m² nhân đường kính thân trung bình tính bằng cm), σ = 4,4 dB ở 2,4 GHz.
+
 ## `trajectory-error` · lệch quỹ đạo, gió, bám đường
 
 - [techy2009-wind](techy2009-wind.md) ★★★ · Trong gió đều V_w < V_a, quay tốc độ tối đa vẽ ra đường trochoid trong hệ mặt đất; đường cực trị gồm trochoid và đoạn thẳng (BSB, BBB); LSL/RSR giải tường minh, LSR/RSL/BBB giải bằng tìm nghiệm số; điều kiện cần mới: mỗi đoạn trochoid kéo dài < 2 vòng; có cực trị không ứng với đường Dubins nào trong hệ không khí.
@@ -173,6 +177,7 @@ Sinh tự động bởi `tools/papers/paper_index.py`. Mỗi dòng: bài, mức 
 
 ## `testbed` · thực nghiệm phần cứng, testbed
 
+- [azevedo2011-forest](azevedo2011-forest.md) ★★★ · Đo hơn 5 000 điểm ở khoảng 30 khu rừng đảo Madeira tại 870 MHz và 2,414 GHz, ăng-ten cao 3 m, rồi lập mô hình log-normal có số mũ và suy hao tham chiếu tuyến tính theo mật độ thực vật VD (số cây trên m² nhân đường kính thân trung bình tính bằng cm), σ = 4,4 dB ở 2,4 GHz.
 - [du2017-pando](du2017-pando.md) ★★★ · Pando phát luồng gói LT (fountain) liên tục qua cây pipeline dùng giao thoa xây dựng (Glossy) và đa kênh (PIP), giải mã xen trong khoảng rỗi CPU, dừng bằng phản hồi "im lặng" RSSI; đạt tin cậy 100 % và nhanh hơn Splash 3,5× (Indriya), nhanh hơn Deluge ~32,7×.
 - [hui2004-deluge](hui2004-deluge.md) ★★★ · Deluge phổ biến đối tượng dữ liệu lớn (ảnh chương trình) tới mọi nút WSN đa chặng bằng quảng bá kiểu Trickle, chia trang để pipeline, NACK chọn lọc; đạt ~90 B/s (1/9 tốc độ radio) trên 75 nút, gói điều khiển 18 %, và cho mô hình thời gian E[T_obj] = min(dn, d+3(n−1))·(E[T_page]+D).
 - [matolak2017-a2g](matolak2017-a2g.md) ★★★ · Đo kênh A2G băng L (968 MHz) và C (5060 MHz) bằng máy bay S-3B ở 500–1000 m trên trạm mặt đất (anten 20 m) tại ngoại ô và cận đô thị: suy hao theo log-distance mũ 1,5–2,0, σ ≤ 3,2 dB, chênh 4,6 dB theo hướng bay; fading Rician K ≈ 12–14 dB (L), 27–29 dB (C); trễ RMS trung bình 10–60 ns, tối đa ~4 μs; mô hình TDL với tối đa 7 tia gián đoạn.

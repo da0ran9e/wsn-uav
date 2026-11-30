@@ -4,7 +4,7 @@ Sinh bằng `python3 tools/build_index.py` từ phần đầu (front matter) c�
 Thí nghiệm: `docs/EXPERIMENTS-INDEX.md`. Log: `logs/INDEX.md`. Chat log: `docs/chatlog/INDEX.md`.
 Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (xem bản đồ trong `CLAUDE.md`).
 
-## Hiện hành (44): nguồn số liệu và mô tả đang dùng
+## Hiện hành (60): nguồn số liệu và mô tả đang dùng
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -22,6 +22,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/MODEL-vi.md`](../paper/j1/MODEL-vi.md) | J1 · Mô hình hệ thống (bản nháp, ND1 tuần 1) | 2026-11-10 |  |
 | [`paper/j1/ND1-TRIAL-vi.md`](../paper/j1/ND1-TRIAL-vi.md) | ND1 · Sổ thử nghiệm | 2026-11-10 |  |
 | [`paper/j1/OUTLINE-vi.md`](../paper/j1/OUTLINE-vi.md) | J1 · Dàn ý bài, phiên bản rừng (v2) | 2026-11-26 |  |
+| [`paper/j1/P0-INSIGHTS-vi.md`](../paper/j1/P0-INSIGHTS-vi.md) | J1 pha 0: điều bài ICC chưa xét và cơ chế thử nhanh | 2026-11-30 |  |
 | [`paper/j1/PLAN-K9-DATA-vi.md`](../paper/j1/PLAN-K9-DATA-vi.md) | Kế hoạch kỹ thuật: node thường gửi gì về AI node, và số critical cell tối ưu | 2026-11-20 |  |
 | [`paper/j1/PLAN-TRACKS-vi.md`](../paper/j1/PLAN-TRACKS-vi.md) | Kế hoạch J1 theo hai nhánh: lý thuyết và kỹ thuật | 2026-11-18 |  |
 | [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-11-29 |  |
@@ -33,21 +34,36 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/draft-v1/REQUEST-vi.md`](../paper/j1/draft-v1/REQUEST-vi.md) | Yêu cầu của người dùng cho bản thảo journal v1 | 2026-11-16 |  |
 | [`paper/j1/draft-v2/README-vi.md`](../paper/j1/draft-v2/README-vi.md) | Bản thảo journal v2 (J1), kịch bản rừng: hướng dẫn đọc | 2026-11-26 |  |
 | [`paper/j1/maps-forest/INDEX.md`](../paper/j1/maps-forest/INDEX.md) | Bản đồ mẫu rừng và khu bảo tồn (J1 bối cảnh v2, chatlog mục 410) | 2026-11-30 |  |
+| [`paper/j1/maps-forest/algonquin/summary.md`](../paper/j1/maps-forest/algonquin/summary.md) | algonquin: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/babe/summary.md`](../paper/j1/maps-forest/babe/summary.md) | babe: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/bachma/summary.md`](../paper/j1/maps-forest/bachma/summary.md) | bachma: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/bausau/summary.md`](../paper/j1/maps-forest/bausau/summary.md) | bausau: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/bayerwald/summary.md`](../paper/j1/maps-forest/bayerwald/summary.md) | bayerwald: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/bialowieza/summary.md`](../paper/j1/maps-forest/bialowieza/summary.md) | bialowieza: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/cattien/summary.md`](../paper/j1/maps-forest/cattien/summary.md) | cattien: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/chitwan/summary.md`](../paper/j1/maps-forest/chitwan/summary.md) | chitwan: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/cucphuong/summary.md`](../paper/j1/maps-forest/cucphuong/summary.md) | cucphuong: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/dongnai/summary.md`](../paper/j1/maps-forest/dongnai/summary.md) | dongnai: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/hoanglien/summary.md`](../paper/j1/maps-forest/hoanglien/summary.md) | hoanglien: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/hossa/summary.md`](../paper/j1/maps-forest/hossa/summary.md) | hossa: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/kaziranga/summary.md`](../paper/j1/maps-forest/kaziranga/summary.md) | kaziranga: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/kego/summary.md`](../paper/j1/maps-forest/kego/summary.md) | kego: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/kinabalu/summary.md`](../paper/j1/maps-forest/kinabalu/summary.md) | kinabalu: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/muritz/summary.md`](../paper/j1/maps-forest/muritz/summary.md) | muritz: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/okefenokee/summary.md`](../paper/j1/maps-forest/okefenokee/summary.md) | okefenokee: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/plitvice/summary.md`](../paper/j1/maps-forest/plitvice/summary.md) | plitvice: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/quetico/summary.md`](../paper/j1/maps-forest/quetico/summary.md) | quetico: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/smokies/summary.md`](../paper/j1/maps-forest/smokies/summary.md) | smokies: cửa sổ 10 × 10 km | 2026-11-26 |  |
+| [`paper/j1/maps-forest/tanjungputing/summary.md`](../paper/j1/maps-forest/tanjungputing/summary.md) | tanjungputing: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/uminhthuong/summary.md`](../paper/j1/maps-forest/uminhthuong/summary.md) | uminhthuong: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/yosemite/summary.md`](../paper/j1/maps-forest/yosemite/summary.md) | yosemite: cửa sổ 10 × 10 km | 2026-11-26 |  |
 | [`research_notes/literature/LIT-SYNTHESIS-2026-11-12-vi.md`](../research_notes/literature/LIT-SYNTHESIS-2026-11-12-vi.md) | Tổng hợp tìm tài liệu cho kế hoạch tiếp theo (2026-11-12) | 2026-11-12 |  |
-| [`research_notes/literature/METHOD-vi.md`](../research_notes/literature/METHOD-vi.md) | Phương pháp ghi chú bài báo | 2026-11-26 |  |
+| [`research_notes/literature/METHOD-vi.md`](../research_notes/literature/METHOD-vi.md) | Phương pháp ghi chú bài báo | 2026-11-30 |  |
 | [`research_notes/literature/NOTES-DRIVE-PDF-vi.md`](../research_notes/literature/NOTES-DRIVE-PDF-vi.md) | Ghi chú đọc 32 PDF trong thư mục Drive (2026-11-12) | 2026-11-13 |  |
 | [`research_notes/literature/PDF-LIST-2026-11-12-vi.md`](../research_notes/literature/PDF-LIST-2026-11-12-vi.md) | Danh sách PDF cần đọc (từ đợt tìm tài liệu 2026-11-12) | 2026-11-12 |  |
 | [`research_notes/literature/WORKLIST-2026-11-12-vi.md`](../research_notes/literature/WORKLIST-2026-11-12-vi.md) | Danh sách ghi chú 50 PDF trong Drive (phạm vi C, chạy tuần tự) | 2026-11-12 |  |
-| [`research_notes/literature/papers/INDEX.md`](../research_notes/literature/papers/INDEX.md) | Danh mục ghi chú bài báo | 2026-11-26 |  |
-| [`research_notes/literature/papers/TOPICS.md`](../research_notes/literature/papers/TOPICS.md) | Chủ đề → bài | 2026-11-26 |  |
+| [`research_notes/literature/papers/INDEX.md`](../research_notes/literature/papers/INDEX.md) | Danh mục ghi chú bài báo | 2026-11-30 |  |
+| [`research_notes/literature/papers/TOPICS.md`](../research_notes/literature/papers/TOPICS.md) | Chủ đề → bài | 2026-11-30 |  |
 | [`research_notes/proposal/SIGDROP-PROPOSAL-vi.md`](../research_notes/proposal/SIGDROP-PROPOSAL-vi.md) | Đề cương nghiên cứu SigDrop (bản nháp) | 2026-11-06 |  |
 | [`uav-l2/docs/ENERGY-vi.md`](../uav-l2/docs/ENERGY-vi.md) | Mô hình năng lượng cho bảng "Ground transport on fixed CHORD passes" (CLAUDE.md §8 mục 227, phần 3) | 2026-10-30 |  |
 | [`uav-l2/docs/PIPELINE-vi.md`](../uav-l2/docs/PIPELINE-vi.md) | Luồng thực thi của mô phỏng ns-3 (một nhiệm vụ pha 1) | 2026-11-09 |  |

@@ -94,3 +94,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-11-30_1039-s0-ns3/` | S0: dựng lại ns-3.46, kiểm hồi quy với CAMP-BIN5, tìm và vá lỗi segfault của lr-wpan (mục 444) |
 | `2026-11-30_1225-forest-wet-scan/` | quét 15 khu rừng có hồ, đầm bằng WorldCover và OSM: lỗ, độ lồi, độ vòng, chọn bản đồ S1 (mục 445) |
 | `2026-11-30_1235-p0-mech/` | thử nhanh cơ chế pha 0: đo liên kết bằng beacon, cửa sổ thức, R và số màu kênh, gateway một radio, AI node ở chỗ trống (mục 445) |
+| `2026-11-30_1453-azevedo-note/` | ghi chú bài Azevedo và Santos 2011, thêm toàn văn vào sigdrop-fulltext (mục 445–446) |

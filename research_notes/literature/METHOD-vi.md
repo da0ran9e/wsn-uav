@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 # Phương pháp ghi chú bài báo
 
@@ -149,6 +149,7 @@ Trường `topics` chỉ dùng các mã dưới đây; `paper_index.py` cảnh b
 | `dissemination` | phổ biến dữ liệu và mã trong WSN |
 | `coding` | fountain code, RLNC, network coding |
 | `a2g-channel` | kênh không–đất |
+| `g2g-channel` | kênh giữa các node mặt đất: suy hao, shadowing, fading, ảnh hưởng của cây và độ cao ăng-ten |
 | `trajectory-error` | lệch quỹ đạo, gió, bám đường |
 | `control-overhead` | chi phí điều khiển, giới hạn thông tin giao thức |
 | `min-cut` | lát cắt, max-flow, cận dưới thời gian phổ biến |

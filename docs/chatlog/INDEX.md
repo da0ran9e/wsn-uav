@@ -451,3 +451,5 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 443 | 2026-11-30 | kế hoạch · đẩy fulltext lên main; đọc kế hoạch bài, giả lập mới, kiểm bộ ns-3 | [2026-11](2026-11.md) |
 | 444 | 2026-11-30 | kế hoạch · làm S0; bản đồ rừng thật, R cell theo tầm truyền và mật độ; kênh G2G, năng lượng ns-3 | [2026-11](2026-11.md) |
 | 445 | 2026-11-30 | kế hoạch · PDF Azevedo; R đều; khảo sát radio, khu rừng có nước; ns-3 mới; pha 0: insight từ ICC, cơ chế đơn giản | [2026-11](2026-11.md) |
+| 446 | 2026-11-30 | quy tắc làm việc · ghi chú Azevedo 2011; từ nay tài liệu người dùng gửi thì tự ghi chú | [2026-11](2026-11.md) |
+| 447 | 2026-11-30 | kế hoạch · làm tiếp; đồng ý đề xuất, trừ giữ R = 100 m: R theo kênh và mật độ node | [2026-11](2026-11.md) |

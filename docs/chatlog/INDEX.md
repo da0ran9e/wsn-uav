@@ -447,3 +447,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 439 | 2026-11-29 | bài toán · tầng trung gian giữa ba vấn đề trụ cột và vấn đề con | [2026-11](2026-11.md) |
 | 440 | 2026-11-29 | bài toán · sơ đồ cây vấn đề bằng diagrams.net | [2026-11](2026-11.md) |
 | 441 | 2026-11-30 | khác · clone repo sigdrop-fulltext | [2026-11](2026-11.md) |
+| 442 | 2026-11-30 | khác · thêm toàn văn các bài còn thiếu vào sigdrop-fulltext | [2026-11](2026-11.md) |

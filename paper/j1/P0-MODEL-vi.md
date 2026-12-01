@@ -15,21 +15,21 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 |---|---|---|---|
 | Vùng, cell | cửa sổ rừng thật; lỗ là nước và đầm lầy cỏ (WorldCover, OSM); R đều cả bản đồ, R = max(R_L, R_ρ) | xong: `forest_map.py`, `g2g_forest.py`; ba bản đồ R = 105 m | — |
 | Kênh mặt đất | Azevedo VD 1,5 cộng suy hao lắp đặt 10 dB, σ 4,4 dB, Rayleigh khối 100 ms | xong: cờ `--g2g*` của `river-bin` | quét VD 1–3, suy hao lắp đặt 5–15 dB |
-| Thiết bị | camera hoặc cảm biến gắn 1–1,5 m, CC2652P +10 dBm, một radio 2,4 GHz, pin; AI node thêm NPU và pin mặt trời; CH thêm LoRa | mọi node giống nhau, coi như cắm điện; gateway có radio thứ hai cho mỗi cặp | M4 (gateway một radio); lớp thiết bị và pin |
+| Thiết bị | camera hoặc cảm biến gắn 1–1,5 m, CC2652P +10 dBm, một radio 2,4 GHz, pin; AI node loại b: chạy pin, thêm chip AI tiết kiệm bậc MCU (mục 449); CH thêm LoRa | mọi node giống nhau, coi như cắm điện; gateway có radio thứ hai cho mỗi cặp | M4 (gateway một radio); lớp thiết bị và pin |
 | Biết chất lượng liên kết | mỗi node phát k beacon; trạm gốc lập kế hoạch trên ước lượng | `--probe=k` trong `river-bin` (mặc định vẫn là biết trước) | tính số beacon vào chi phí pha 0 |
 | CL | AI node là CL của AI cell (truy vấn tới thẳng chỗ đối sánh); cell khác chọn node có tổng ETX tới các node trong cell nhỏ nhất | node có obs × cpu × comm lớn nhất | quy tắc CL cho rừng (`deploy-bin`) |
 | CH | node có LoRa, cách biên cụm ít nhất 300 m | node có năng lực cao nhất cách biên 300 m | chưa đổi |
 | Cặp gateway | một cặp cho mỗi cặp cell kề, chọn theo liên kết đo được | như vậy, với `--gwSelect=quality` và `--probe` | — |
 | Cụm | k-medoids theo số chặng qua cell đất, trần 2,08 km² | xong | — |
 | Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
-| AI cell, (P0) | ứng viên là cell có ít nhất 25 % diện tích trời thoáng (chỗ trống, bờ nước); H = 5 chặng, luồng nền chiếm tối đa φ = 10 % thời gian kênh | `cc_select.py --cand` (K9 cộng ứng viên rừng) | surrogate River của mục tiêu khớp trên bản đồ phố, cần khớp lại trên rừng sau khi có lượt pha 1 |
+| AI cell, (P0) | AI node loại b đặt được ở mọi cell; H = 6 chặng (tham số tự chỉnh, mục 449), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `cc_select.py` (K9 B3) với mọi cell là ứng viên; `--cand` cho bản chỉ cell trời thoáng (mục 4) | surrogate River của mục tiêu khớp trên bản đồ phố, cần khớp lại trên rừng sau khi có lượt pha 1 |
 | Luồng nền | ρ người mỗi giờ mỗi camera, 30 % node là camera, bản ghi 528 B | ρ của phố (20–200) | số cho rừng; tạm dùng 1 và 5 |
 | Năng lượng | ngân sách năm của từng thiết bị: chờ, nghe bản tin đánh thức LoRa, luồng nền, dựng pha 0, các nhiệm vụ (cửa sổ thức M2) | chưa có | mô hình năng lượng pha 0, rồi mô hình radio trong ns-3 (S3) |
 | Chi phí dựng pha 0 (K7, L5) | beacon đo liên kết, báo bảng liên kết về, phát vai, đường và lịch xuống node | chưa có | đếm khung theo mô hình; kiểm phần beacon trong ns-3 |
 
 ## 2. Thứ tự làm
 
-1. (P0) trên ba bản đồ rừng với ứng viên trời thoáng: xong, mục 4 dưới đây.
+1. (P0) trên ba bản đồ rừng: xong với ứng viên trời thoáng (mục 4) và với AI node loại b (mục 5).
 2. Mô hình năng lượng pha 0 bằng Python: tuổi thọ pin theo vai (camera thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH).
 3. Quy tắc CL cho rừng và gateway một radio: sửa `deploy-bin`, `river-bin`, kiểm hồi quy như hôm nay.
 4. Chi phí dựng pha 0: mô hình đếm khung (L5), kiểm phần beacon trong ns-3 (K7).
@@ -39,7 +39,7 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 - ρ trong rừng: số người qua mỗi camera mỗi giờ (STATEMENT ý 37). Rừng ít người nên ρ nhỏ, luồng nền khó làm ràng buộc chặt; ràng buộc
   chặng và chỗ đặt AI node sẽ quyết định.
 - Pin của thiết bị thường (ví dụ 2 pin AA lithium, khoảng 30 kJ) và dòng nghe bản tin đánh thức LoRa theo chu kỳ.
-- Thiết bị có NPU và pin mặt trời có làm CL được không, hay CL chỉ là node chuyển tiếp.
+- AI node có làm CL của AI cell được không, hay CL chỉ là node chuyển tiếp.
 
 ## 4. Kết quả bước 1: AI cell khi AI node cần trời thoáng
 
@@ -50,11 +50,14 @@ cùng kết quả); ràng buộc chặng H và chỗ đặt AI node quyết đ�
 | Bản đồ | Cell trời thoáng (≥ 25 %) | Cụm không có ứng viên | Cell trong 5 chặng của ứng viên: theo cụm / gán toàn vùng | Gán toàn vùng, H = 8 / H = 10 |
 |---|---|---|---|---|
 | Kẻ Gỗ | 156 / 919 | 3 / 13 | 71 % / 78 % | 89 % / 93 % |
-| Algonquin | 144 / 907 | 0 / 13 | 95 % / 98 % | 100 % / 100 % |
+| Algonquin | 60 / 907 | 2 / 13 | 76 % / 90 % | 100 % / 100 % |
 | Bàu Sấu | 170 / 913 | 6 / 13 | 50 % / 58 % | 71 % / 78 % |
 
-Khi mọi cell đều đặt được AI node, cả ba bản đồ phủ 100 % với 26–32 AI cell. Hạ ngưỡng trời thoáng xuống 10 % thay đổi ít. Rừng có hồ
-có đủ chỗ ở bờ; rừng kín thì chỗ trống tập trung ở vài nơi, phần lõi xa hơn 1–2 km. Hai điểm mô hình rút ra:
+Bảng đã cập nhật sau khi sửa quy tắc trời thoáng của `forest_map.py` ngày 01/12: đầm lầy OSM có cây theo WorldCover không còn tính là
+trời thoáng, khớp quy tắc lỗ. Chỉ Algonquin đổi (trước đó 144 cell trời thoáng, mọi cụm có ứng viên, 95 % / 98 %); số mới tính lại trong
+[báo cáo 01/12](REPORT-2026-12-01-vi.md) mục 12. Khi mọi cell đều đặt được AI node, cả ba bản đồ phủ 100 % với 26–32 AI cell. Hạ ngưỡng
+trời thoáng xuống 10 % thay đổi ít. Rừng có hồ có nhiều chỗ ở bờ (78–90 % cell trong 5 chặng khi gán toàn vùng); rừng kín thì chỗ trống
+tập trung ở vài nơi, phần lõi xa hơn 1–2 km. Hai điểm mô hình rút ra:
 - (P0) phải gán cell cho AI cell trên cả vùng như STATEMENT V.2; `cc_select.py` đang gán trong từng cụm (cách làm của K9) nên để trống
   những cụm không có ứng viên.
 - Với AI node chỉ chạy pin mặt trời, rừng kín không phủ được trong H = 5 chặng. Cần chọn loại AI node: loại chạy pin dùng chip AI tiết
@@ -73,5 +76,6 @@ Người dùng chọn loại b: AI node chạy pin, chip AI tiết kiệm, đặ
 | Bàu Sấu | 54 / 39 / 26 / 16 / 13 / 13 |
 
 Chọn H = 6 làm mặc định: ít AI cell hơn H = 5 khoảng 30–40 %, còn tải môi trường bận nhất gần như không đổi (0,76 % thời gian kênh ở ρ = 1,
-đạt trần của cụm từ H = 5). Node AI nhận hết luồng đó tốn khoảng 5 kJ một năm ở ρ = 1 và 25 kJ ở ρ = 5, nên H sẽ xem lại cùng mô hình
-năng lượng (bước 2) và số ρ của rừng.
+đạt trần của cụm từ H = 5). Riêng phần thu, AI node tốn tối đa khoảng 5 kJ một năm ở ρ = 1 và 25 kJ ở ρ = 5 (cả thời gian bận của môi
+trường đó ở dòng thu 6,9 mA); một node chuyển tiếp vừa thu vừa phát cả luồng đó tốn khoảng 10 kJ và 52 kJ (bảng `load.md` của log), so
+với khoảng 30–38 kJ của 2 pin AA lithium. H vì vậy sẽ xem lại cùng mô hình năng lượng (bước 2) và số ρ của rừng.

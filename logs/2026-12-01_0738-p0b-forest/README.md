@@ -23,8 +23,10 @@ Số AI cell theo H (mọi cell đều đặt được AI node, phủ 100 %):
 
 Môi trường bận nhất ở ρ = 1 người/giờ mỗi camera chiếm 0,25–0,39 % thời gian kênh với H = 3–4 và 0,70–0,76 % từ H = 5 (đạt trần vì mỗi
 cụm còn 1–2 AI cell, mọi bản ghi của cụm dồn về đó). Chọn H = 6: ít hơn H = 5 khoảng 30–40 % AI cell mà tải đỉnh gần như không đổi;
-H = 8 chỉ còn một AI cell mỗi cụm, không còn dự phòng. Node AI nhận toàn bộ luồng của môi trường bận nhất tốn khoảng 5 kJ một năm ở ρ = 1
-và 25 kJ ở ρ = 5 (một bộ 2 pin AA lithium khoảng 30–38 kJ), nên H cần xem lại khi có mô hình năng lượng và số ρ cho rừng.
+H = 8 chỉ còn một AI cell mỗi cụm, không còn dự phòng. Riêng phần thu, AI node nhận toàn bộ luồng của môi trường bận nhất tốn tối đa khoảng
+5 kJ một năm ở ρ = 1 và 25 kJ ở ρ = 5 (cả thời gian bận ở dòng thu 6,9 mA); cột cuối của `load.md` là node chuyển tiếp vừa thu vừa phát
+cả luồng đó, khoảng 10 kJ và 52 kJ (một bộ 2 pin AA lithium khoảng 30–38 kJ), nên H cần xem lại khi có mô hình năng lượng và số ρ cho
+rừng. (Câu này sửa ngày 01/12 khi viết báo cáo: bản đầu ghi 5 kJ và 25 kJ mà không nói là riêng phần thu, lệch với cột cuối của bảng.)
 
 Bản chỉ cell trời thoáng sau khi sửa quy tắc: phủ chặng theo cụm 69 % (Kẻ Gỗ), 73 % (Algonquin, trước khi sửa 92 %: phần lớn đầm lầy OSM
 ở đây có cây theo WorldCover), 49 % (Bàu Sấu).

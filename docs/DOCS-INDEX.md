@@ -4,7 +4,7 @@ Sinh bằng `python3 tools/build_index.py` từ phần đầu (front matter) c�
 Thí nghiệm: `docs/EXPERIMENTS-INDEX.md`. Log: `logs/INDEX.md`. Chat log: `docs/chatlog/INDEX.md`.
 Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (xem bản đồ trong `CLAUDE.md`).
 
-## Hiện hành (61): nguồn số liệu và mô tả đang dùng
+## Hiện hành (62): nguồn số liệu và mô tả đang dùng
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -28,6 +28,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/PLAN-TRACKS-vi.md`](../paper/j1/PLAN-TRACKS-vi.md) | Kế hoạch J1 theo hai nhánh: lý thuyết và kỹ thuật | 2026-11-18 |  |
 | [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-11-29 |  |
 | [`paper/j1/PROBLEMS-vi.md`](../paper/j1/PROBLEMS-vi.md) | J1 · Ba bài toán cốt lõi, phiên bản rừng (v2, đang bàn) | 2026-11-30 |  |
+| [`paper/j1/REPORT-2026-12-01-vi.md`](../paper/j1/REPORT-2026-12-01-vi.md) | Báo cáo công việc ngày 30/11 và 01/12/2026 (chatlog mục 441–449) | 2026-12-01 |  |
 | [`paper/j1/SIM-G2G-RADIO-vi.md`](../paper/j1/SIM-G2G-RADIO-vi.md) | J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu | 2026-11-30 |  |
 | [`paper/j1/SIM-PLAN-vi.md`](../paper/j1/SIM-PLAN-vi.md) | J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3 | 2026-11-30 |  |
 | [`paper/j1/STATEMENT-vi.md`](../paper/j1/STATEMENT-vi.md) | J1 · Bản nháp phần đặt vấn đề, theo từng ý (v2, rừng) | 2026-11-27 |  |

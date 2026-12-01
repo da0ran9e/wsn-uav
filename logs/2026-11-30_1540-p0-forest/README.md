@@ -24,3 +24,5 @@ Ghi chú: thời gian T1 trong bảng cc dùng surrogate River khớp trên bả
 được. Thư mục ban đầu đặt tên 1610 nhầm giờ, đã đổi thành 1540.
 
 Còn dở: (P0) gán toàn vùng trong `cc_select.py`; chọn loại AI node (chờ người dùng); mô hình năng lượng pha 0.
+
+Ghi chú sau (mục 450): từ 01/12 chiều, `mission.py --phase0` không lập tour; lệnh `--phase0` ở đây ứng với `--k9select`.

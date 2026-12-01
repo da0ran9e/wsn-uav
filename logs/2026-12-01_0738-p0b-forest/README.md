@@ -36,3 +36,6 @@ Dữ liệu (không commit): `/tmp/claude-0/-home-user-wsn-uav/98443ff4-47f6-50e
 
 Còn dở: thời gian T1 của bảng cc dùng surrogate River khớp trên bản đồ phố; mô hình năng lượng pha 0; gán toàn vùng trong `cc_select.py`
 (không cần với loại b vì mọi cụm đều có ứng viên).
+
+Ghi chú sau (mục 450): từ 01/12 chiều, `mission.py --phase0` không lập tour; lệnh trong `run.sh` ở đây ứng với `--k9select`. Câu "không cần
+gán toàn vùng với loại b" ở trên sai: gán toàn vùng cần ít hơn khoảng một phần ba AI cell (`paper/j1/P0-DEV-vi.md` bước 3).

@@ -17,19 +17,19 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 | Kênh mặt đất | Azevedo VD 1,5 cộng suy hao lắp đặt 10 dB, σ 4,4 dB, Rayleigh khối 100 ms | xong: cờ `--g2g*` của `river-bin` | quét VD 1–3, suy hao lắp đặt 5–15 dB |
 | Thiết bị | camera hoặc cảm biến gắn 1–1,5 m, CC2652P +10 dBm, một radio 2,4 GHz, pin; AI node loại b: chạy pin, thêm chip AI tiết kiệm bậc MCU (mục 449); CH thêm LoRa | mọi node giống nhau, coi như cắm điện; gateway có radio thứ hai cho mỗi cặp | M4 (gateway một radio); lớp thiết bị và pin |
 | Biết chất lượng liên kết | mỗi node phát k beacon; trạm gốc lập kế hoạch trên ước lượng | `--probe=k` trong `river-bin` (mặc định vẫn là biết trước) | tính số beacon vào chi phí pha 0 |
-| CL | AI node là CL của AI cell (truy vấn tới thẳng chỗ đối sánh); cell khác chọn node có tổng ETX tới các node trong cell nhỏ nhất | node có obs × cpu × comm lớn nhất | quy tắc CL cho rừng (`deploy-bin`) |
-| CH | node có LoRa, cách biên cụm ít nhất 300 m | node có năng lực cao nhất cách biên 300 m | chưa đổi |
-| Cặp gateway | một cặp cho mỗi cặp cell kề, chọn theo liên kết đo được | như vậy, với `--gwSelect=quality` và `--probe` | — |
+| CL | AI node là CL của AI cell (truy vấn tới thẳng chỗ đối sánh); cell khác chọn node có tổng ETX tới các node trong cell nhỏ nhất | `deploy-bin`: node có obs × cpu × comm lớn nhất; quy tắc ETX có trong `p0_deploy.py` ([P0-DEV](P0-DEV-vi.md) bước 4) | ghi vai mới vào tệp deploy cho pha 1 |
+| CH | node có LoRa ở cell tâm cụm (độ lệch tâm theo chặng nhỏ nhất), không dựa vào đường bay (mục 450) | `deploy-bin`: node mạnh nhất cách biên 300 m (chỗ cho đường bay qua CH); tâm cụm có trong `p0_deploy.py` | như CL |
+| Cặp gateway | một cặp cho mỗi cặp cell kề, kể cả qua biên cụm, chọn theo liên kết đo được | trong cụm: `deploy-bin`, `--gwSelect=quality`, `--probe`; qua biên cụm: `p0_deploy.py` | đưa cặp qua biên cụm vào tệp deploy |
 | Cụm | k-medoids theo số chặng qua cell đất, trần 2,08 km² | xong | — |
 | Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
-| AI cell, (P0) | AI node loại b đặt được ở mọi cell; H = 6 chặng (tham số tự chỉnh, mục 449), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `cc_select.py` (K9 B3) với mọi cell là ứng viên; `--cand` cho bản chỉ cell trời thoáng (mục 4) | surrogate River của mục tiêu khớp trên bản đồ phố, cần khớp lại trên rừng sau khi có lượt pha 1 |
+| AI cell, (P0) | AI node loại b đặt được ở mọi cell; gán cell cho AI cell trên cả vùng; H = 5 chặng (tham số tự chỉnh, P0-DEV bước 3), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `p0_ai.py`: phủ tối thiểu giải đúng bằng MILP rồi cân tải, không dùng đường bay; `cc_select.py` (K9 B3) còn dùng được qua `mission.py --k9select` | ràng buộc bộ nhớ B_a; mô hình năng lượng để chọn giữa H = 5 và 6 |
 | Luồng nền | ρ người mỗi giờ mỗi camera, 30 % node là camera, bản ghi 528 B | ρ của phố (20–200) | số cho rừng; tạm dùng 1 và 5 |
 | Năng lượng | ngân sách năm của từng thiết bị: chờ, nghe bản tin đánh thức LoRa, luồng nền, dựng pha 0, các nhiệm vụ (cửa sổ thức M2) | chưa có | mô hình năng lượng pha 0, rồi mô hình radio trong ns-3 (S3) |
 | Chi phí dựng pha 0 (K7, L5) | beacon đo liên kết, báo bảng liên kết về, phát vai, đường và lịch xuống node | chưa có | đếm khung theo mô hình; kiểm phần beacon trong ns-3 |
 
 ## 2. Thứ tự làm
 
-1. (P0) trên ba bản đồ rừng: xong với ứng viên trời thoáng (mục 4) và với AI node loại b (mục 5).
+1. (P0) trên ba bản đồ rừng: xong với ứng viên trời thoáng (mục 4) và với AI node loại b (mục 5). Từ mục 450 pha 0 không dùng đường bay: tổ chức mạng và chọn AI cell ở [P0-DEV](P0-DEV-vi.md).
 2. Mô hình năng lượng pha 0 bằng Python: tuổi thọ pin theo vai (camera thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH).
 3. Quy tắc CL cho rừng và gateway một radio: sửa `deploy-bin`, `river-bin`, kiểm hồi quy như hôm nay.
 4. Chi phí dựng pha 0: mô hình đếm khung (L5), kiểm phần beacon trong ns-3 (K7).
@@ -65,6 +65,9 @@ tập trung ở vài nơi, phần lõi xa hơn 1–2 km. Hai điểm mô hình r
   trộn hai loại.
 
 ## 5. AI node loại b và H (chatlog mục 449)
+
+Số ở mục này là của `cc_select.py` (gán theo cụm, tie-break theo thời gian River ước lượng từ tour). Từ mục 450, AI cell chọn không dùng
+đường bay và gán trên cả vùng, mặc định H = 5: [P0-DEV](P0-DEV-vi.md) bước 3.
 
 Người dùng chọn loại b: AI node chạy pin, chip AI tiết kiệm, đặt được ở mọi cell. H là tham số tự chỉnh. Kết quả ở
 [log](../../logs/2026-12-01_0738-p0b-forest/README.md):

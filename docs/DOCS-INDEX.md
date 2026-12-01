@@ -4,7 +4,7 @@ Sinh bằng `python3 tools/build_index.py` từ phần đầu (front matter) c�
 Thí nghiệm: `docs/EXPERIMENTS-INDEX.md`. Log: `logs/INDEX.md`. Chat log: `docs/chatlog/INDEX.md`.
 Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (xem bản đồ trong `CLAUDE.md`).
 
-## Hiện hành (62): nguồn số liệu và mô tả đang dùng
+## Hiện hành (63): nguồn số liệu và mô tả đang dùng
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -22,6 +22,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/MODEL-vi.md`](../paper/j1/MODEL-vi.md) | J1 · Mô hình hệ thống (bản nháp, ND1 tuần 1) | 2026-11-10 |  |
 | [`paper/j1/ND1-TRIAL-vi.md`](../paper/j1/ND1-TRIAL-vi.md) | ND1 · Sổ thử nghiệm | 2026-11-10 |  |
 | [`paper/j1/OUTLINE-vi.md`](../paper/j1/OUTLINE-vi.md) | J1 · Dàn ý bài, phiên bản rừng (v2) | 2026-11-26 |  |
+| [`paper/j1/P0-DEV-vi.md`](../paper/j1/P0-DEV-vi.md) | J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450) | 2026-12-01 |  |
 | [`paper/j1/P0-INSIGHTS-vi.md`](../paper/j1/P0-INSIGHTS-vi.md) | J1 pha 0: điều bài ICC chưa xét và cơ chế thử nhanh | 2026-11-30 |  |
 | [`paper/j1/P0-MODEL-vi.md`](../paper/j1/P0-MODEL-vi.md) | J1 pha 0: mô hình giả lập | 2026-12-01 |  |
 | [`paper/j1/PLAN-K9-DATA-vi.md`](../paper/j1/PLAN-K9-DATA-vi.md) | Kế hoạch kỹ thuật: node thường gửi gì về AI node, và số critical cell tối ưu | 2026-11-20 |  |
@@ -71,7 +72,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`uav-l2/docs/PIPELINE-vi.md`](../uav-l2/docs/PIPELINE-vi.md) | Luồng thực thi của mô phỏng ns-3 (một nhiệm vụ pha 1) | 2026-11-09 |  |
 | [`uav-l2/docs/RESULTS-vi.md`](../uav-l2/docs/RESULTS-vi.md) | Kết quả CHORD và các baseline, kèm seed để chạy lại (CLAUDE.md §8 mục 166–169, 182) | 2026-10-28 |  |
 
-## Tham khảo (111): còn đúng, dùng để tra cứu nền
+## Tham khảo (112): còn đúng, dùng để tra cứu nền
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -128,6 +129,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`research_notes/literature/papers/babel2020-dtspheur.md`](../research_notes/literature/papers/babel2020-dtspheur.md) | Babel 2020 · Heuristic mới cho Dubins TSP | 2026-11-12 |  |
 | [`research_notes/literature/papers/bensaoud2025-covopt.md`](../research_notes/literature/papers/bensaoud2025-covopt.md) | Ben Saoud, Nasraoui 2025 · Tối ưu vùng phủ cho hệ thống 5G/6G có UAV hỗ trợ | 2026-11-12 |  |
 | [`research_notes/literature/papers/dargie2021-lqe.md`](../research_notes/literature/papers/dargie2021-lqe.md) | Dargie, Wen 2021 · Mô hình ước lượng chất lượng liên kết khi triển khai chung UAV và WSN | 2026-11-12 |  |
+| [`research_notes/literature/papers/ding2016-forestlink.md`](../research_notes/literature/papers/ding2016-forestlink.md) | Ding, Sun, Yang, Shang 2016 · Liên kết 802.15.4 trong rừng | 2026-12-01 |  |
 | [`research_notes/literature/papers/doddavenkatappa2013-splash.md`](../research_notes/literature/papers/doddavenkatappa2013-splash.md) | Doddavenkatappa, Chan, Leong 2013 · Splash: phổ biến dữ liệu nhanh bằng giao thoa xây dựng | 2026-11-12 |  |
 | [`research_notes/literature/papers/du2017-pando.md`](../research_notes/literature/papers/du2017-pando.md) | Du, Liando, Zhang, Li 2017 · Pando: phổ biến dữ liệu bằng fountain code trên pipeline giao thoa xây dựng | 2026-11-12 |  |
 | [`research_notes/literature/papers/dubins1957-curves.md`](../research_notes/literature/papers/dubins1957-curves.md) | Dubins 1957 · Đường ngắn nhất với ràng buộc độ cong trung bình và hướng đầu–cuối cho trước | 2026-11-12 |  |

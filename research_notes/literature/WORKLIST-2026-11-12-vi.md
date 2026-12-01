@@ -81,6 +81,7 @@ Người dùng gửi PDF qua chat (mục 330–331, 2026-11-17), không nằm tr
 | 55 | The_Lost_Alzheimers_and_Related_Disorders_Search_.pdf (mục 382; số 52–54 để cho ba bài của session ghi chú song song, mục 381) | `koester1998-adrd` | ★★ | full | sar | ✓ |
 | 56 | response.pdf (mục 382) | `koester1992-alzprofiles` | ★★ | full | sar | ✓ |
 | 57 | azevedo2011.pdf (mục 445–446) | `azevedo2011-forest` | ★★★ | full | g2g-channel, testbed | ✓ |
+| 58 | sensors-16-00987.pdf (mục 450, bản mở MDPI) | `ding2016-forestlink` | ★★★ | full | g2g-channel, testbed, deployment | ✓ |
 
 Mức sao là đề xuất. Nếu đọc xong thấy khác thì sửa `relevance` trong ghi chú, giữ thứ tự làm như bảng.
 

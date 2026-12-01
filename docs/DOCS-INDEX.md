@@ -29,7 +29,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-11-29 |  |
 | [`paper/j1/PROBLEMS-vi.md`](../paper/j1/PROBLEMS-vi.md) | J1 · Ba bài toán cốt lõi, phiên bản rừng (v2, đang bàn) | 2026-11-30 |  |
 | [`paper/j1/REPORT-2026-12-01-vi.md`](../paper/j1/REPORT-2026-12-01-vi.md) | Báo cáo công việc ngày 30/11 và 01/12/2026 (chatlog mục 441–449) | 2026-12-01 |  |
-| [`paper/j1/SIM-G2G-RADIO-vi.md`](../paper/j1/SIM-G2G-RADIO-vi.md) | J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu | 2026-11-30 |  |
+| [`paper/j1/SIM-G2G-RADIO-vi.md`](../paper/j1/SIM-G2G-RADIO-vi.md) | J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu | 2026-12-01 |  |
 | [`paper/j1/SIM-PLAN-vi.md`](../paper/j1/SIM-PLAN-vi.md) | J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3 | 2026-11-30 |  |
 | [`paper/j1/STATEMENT-vi.md`](../paper/j1/STATEMENT-vi.md) | J1 · Bản nháp phần đặt vấn đề, theo từng ý (v2, rừng) | 2026-11-27 |  |
 | [`paper/j1/draft-v1/README-vi.md`](../paper/j1/draft-v1/README-vi.md) | Bản thảo journal v1 (J1): hướng dẫn đánh giá | 2026-11-20 |  |
@@ -64,8 +64,8 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`research_notes/literature/NOTES-DRIVE-PDF-vi.md`](../research_notes/literature/NOTES-DRIVE-PDF-vi.md) | Ghi chú đọc 32 PDF trong thư mục Drive (2026-11-12) | 2026-11-13 |  |
 | [`research_notes/literature/PDF-LIST-2026-11-12-vi.md`](../research_notes/literature/PDF-LIST-2026-11-12-vi.md) | Danh sách PDF cần đọc (từ đợt tìm tài liệu 2026-11-12) | 2026-11-12 |  |
 | [`research_notes/literature/WORKLIST-2026-11-12-vi.md`](../research_notes/literature/WORKLIST-2026-11-12-vi.md) | Danh sách ghi chú 50 PDF trong Drive (phạm vi C, chạy tuần tự) | 2026-11-12 |  |
-| [`research_notes/literature/papers/INDEX.md`](../research_notes/literature/papers/INDEX.md) | Danh mục ghi chú bài báo | 2026-11-30 |  |
-| [`research_notes/literature/papers/TOPICS.md`](../research_notes/literature/papers/TOPICS.md) | Chủ đề → bài | 2026-11-30 |  |
+| [`research_notes/literature/papers/INDEX.md`](../research_notes/literature/papers/INDEX.md) | Danh mục ghi chú bài báo | 2026-12-01 |  |
+| [`research_notes/literature/papers/TOPICS.md`](../research_notes/literature/papers/TOPICS.md) | Chủ đề → bài | 2026-12-01 |  |
 | [`research_notes/proposal/SIGDROP-PROPOSAL-vi.md`](../research_notes/proposal/SIGDROP-PROPOSAL-vi.md) | Đề cương nghiên cứu SigDrop (bản nháp) | 2026-11-06 |  |
 | [`uav-l2/docs/ENERGY-vi.md`](../uav-l2/docs/ENERGY-vi.md) | Mô hình năng lượng cho bảng "Ground transport on fixed CHORD passes" (CLAUDE.md §8 mục 227, phần 3) | 2026-10-30 |  |
 | [`uav-l2/docs/PIPELINE-vi.md`](../uav-l2/docs/PIPELINE-vi.md) | Luồng thực thi của mô phỏng ns-3 (một nhiệm vụ pha 1) | 2026-11-09 |  |

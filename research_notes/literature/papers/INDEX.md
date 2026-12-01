@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Danh mục ghi chú bài báo
 
@@ -18,6 +18,7 @@ Sinh tự động bởi `tools/papers/paper_index.py`; đừng sửa tay. Cách 
 | [isaacs2011-dtspn](isaacs2011-dtspn.md) | 2011 | American Control Conference (ACC), pp. 1704–1709 | 10.1109/ACC.2011.5991501 | ★★★ | dtspn, approx-bound, tsp-solver | Hai thuật toán cho Dubins TSP với lân cận (DTSPN): vùng rời nhau thì lấy một mẫu mỗi vùng cho hệ số xấp xỉ không phụ thuộc số vùng; vùng chồng nhau thì lấy mẫu rồi biến GTSP có nhóm chồng nhau sang ATSP (Noon–Bean), tour ngắn tới gần một nửa so với RCM. |
 | [leny2012-dtsp](leny2012-dtsp.md) | 2012 | IEEE TAC 57(1):265–270 (technical note) | 10.1109/TAC.2011.2166311 | ★★★ | dtsp, np-hard, approx-bound, tsp-solver | Chứng minh Dubins TSP (tour và path) NP-khó bằng phép quy từ TSP Euclid có phóng to; chỉ ra heuristic theo thứ tự Euclid kém tối ưu cỡ Ω(n); đề xuất thuật toán rời rạc hoá hướng qua GTSP → ATSP. |
 | [alhourani2014-lap](alhourani2014-lap.md) | 2014 | IEEE Wireless Communications Letters 3(6):569–572 | 10.1109/LWC.2014.2342736 | ★★★ | a2g-channel, uav-coverage | Mô hình suy hao không–đất trung bình = FSPL + η theo nhóm LoS/NLoS, xác suất LoS theo góc ngẩng xấp xỉ bằng hàm S P(LoS, θ) = 1/(1 + a·exp(−b(θ − a))) với a, b khớp theo tham số đô thị ITU (α, β, γ); bán kính phủ R(h) có cực đại, góc ngẩng tối ưu θ_OPT không phụ thuộc PL_max. |
+| [ding2016-forestlink](ding2016-forestlink.md) | 2016 | Sensors 16(7):987 | 10.3390/s16070987 | ★★★ | g2g-channel, testbed, deployment | Đo liên kết TelosB (CC2420, 2,4 GHz, ăng-ten ngoài 3 dBi, cao 1,2 m) ở ba khu rừng quanh Bắc Kinh: RSSI giảm theo khoảng cách nhưng |
 | [du2017-pando](du2017-pando.md) | 2017 | IEEE/ACM Trans. Networking 25(2), 2017 (bản accepted, đánh số trang 1–14; bản hội nghị SenSys 2015) | 10.1109/TNET.2016.2614707 | ★★★ | dissemination, coding, testbed | Pando phát luồng gói LT (fountain) liên tục qua cây pipeline dùng giao thoa xây dựng (Glossy) và đa kênh (PIP), giải mã xen trong khoảng rỗi CPU, dừng bằng phản hồi "im lặng" RSSI; đạt tin cậy 100 % và nhanh hơn Splash 3,5× (Indriya), nhanh hơn Deluge ~32,7×. |
 | [matolak2017-a2g](matolak2017-a2g.md) | 2017 | IEEE Trans. Vehicular Technology 66(8), 2017 (bản accepted VT-2016-00290.R2, 13 trang) | 10.1109/TVT.2017.2659651 | ★★★ | a2g-channel, testbed | Đo kênh A2G băng L (968 MHz) và C (5060 MHz) bằng máy bay S-3B ở 500–1000 m trên trạm mặt đất (anten 20 m) tại ngoại ô và cận đô thị: suy hao theo log-distance mũ 1,5–2,0, σ ≤ 3,2 dB, chênh 4,6 dB theo hướng bay; fading Rician K ≈ 12–14 dB (L), 27–29 dB (C); trễ RMS trung bình 10–60 ns, tối đa ~4 μs; mô hình TDL với tối đa 7 tia gián đoạn. |
 | [zeng2018-multicast](zeng2018-multicast.md) | 2018 | IEEE TWC 17(4):2233–2246 | 10.1109/TWC.2018.2790401 | ★★★ | uav-multicast, coding, a2g-channel, tsp-solver, ground-coop | UAV phát một file chung (RLNC) cho K trạm mặt đất; chặn dưới xác suất giải được đưa ràng buộc về "thời gian kết nối tối thiểu trong bán kính D", quỹ đạo tối ưu gồm các đoạn thẳng, waypoint chọn qua đặt trạm ảo (VBS) + TSP + tối ưu lồi, tốc độ qua LP. |

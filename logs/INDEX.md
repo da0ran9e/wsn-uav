@@ -99,3 +99,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-11-30_1540-p0-forest/` | pha 0 trên ba bản đồ rừng: AI cell khi AI node cần trời thoáng, phủ chặng theo cụm và toàn vùng (mục 448) |
 | `2026-12-01_0738-p0b-forest/` | pha 0 với AI node loại b trên ba bản đồ rừng, quét H, tải luồng nền; chọn H = 6 (mục 449) |
 | `2026-12-01_0754-report-figs/` | hình của báo cáo 30/11–01/12, mỗi bước một hình, bản không chữ và bản có nhãn (mục 449) |
+| `2026-12-01_1634-ding-note/` | ghi chú bài Ding 2016 (liên kết 802.15.4 trong rừng), thêm toàn văn vào sigdrop-fulltext (mục 450) |

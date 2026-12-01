@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Chủ đề → bài
 
@@ -139,6 +139,7 @@ Sinh tự động bởi `tools/papers/paper_index.py`. Mỗi dòng: bài, mức 
 ## `g2g-channel` · kênh giữa các node mặt đất: suy hao, shadowing, fading, ảnh hưởng của cây và độ cao ăng-ten
 
 - [azevedo2011-forest](azevedo2011-forest.md) ★★★ · Đo hơn 5 000 điểm ở khoảng 30 khu rừng đảo Madeira tại 870 MHz và 2,414 GHz, ăng-ten cao 3 m, rồi lập mô hình log-normal có số mũ và suy hao tham chiếu tuyến tính theo mật độ thực vật VD (số cây trên m² nhân đường kính thân trung bình tính bằng cm), σ = 4,4 dB ở 2,4 GHz.
+- [ding2016-forestlink](ding2016-forestlink.md) ★★★ · Đo liên kết TelosB (CC2420, 2,4 GHz, ăng-ten ngoài 3 dBi, cao 1,2 m) ở ba khu rừng quanh Bắc Kinh: RSSI giảm theo khoảng cách nhưng
 
 ## `trajectory-error` · lệch quỹ đạo, gió, bám đường
 
@@ -178,6 +179,7 @@ Sinh tự động bởi `tools/papers/paper_index.py`. Mỗi dòng: bài, mức 
 ## `testbed` · thực nghiệm phần cứng, testbed
 
 - [azevedo2011-forest](azevedo2011-forest.md) ★★★ · Đo hơn 5 000 điểm ở khoảng 30 khu rừng đảo Madeira tại 870 MHz và 2,414 GHz, ăng-ten cao 3 m, rồi lập mô hình log-normal có số mũ và suy hao tham chiếu tuyến tính theo mật độ thực vật VD (số cây trên m² nhân đường kính thân trung bình tính bằng cm), σ = 4,4 dB ở 2,4 GHz.
+- [ding2016-forestlink](ding2016-forestlink.md) ★★★ · Đo liên kết TelosB (CC2420, 2,4 GHz, ăng-ten ngoài 3 dBi, cao 1,2 m) ở ba khu rừng quanh Bắc Kinh: RSSI giảm theo khoảng cách nhưng
 - [du2017-pando](du2017-pando.md) ★★★ · Pando phát luồng gói LT (fountain) liên tục qua cây pipeline dùng giao thoa xây dựng (Glossy) và đa kênh (PIP), giải mã xen trong khoảng rỗi CPU, dừng bằng phản hồi "im lặng" RSSI; đạt tin cậy 100 % và nhanh hơn Splash 3,5× (Indriya), nhanh hơn Deluge ~32,7×.
 - [hui2004-deluge](hui2004-deluge.md) ★★★ · Deluge phổ biến đối tượng dữ liệu lớn (ảnh chương trình) tới mọi nút WSN đa chặng bằng quảng bá kiểu Trickle, chia trang để pipeline, NACK chọn lọc; đạt ~90 B/s (1/9 tốc độ radio) trên 75 nút, gói điều khiển 18 %, và cho mô hình thời gian E[T_obj] = min(dn, d+3(n−1))·(E[T_page]+D).
 - [matolak2017-a2g](matolak2017-a2g.md) ★★★ · Đo kênh A2G băng L (968 MHz) và C (5060 MHz) bằng máy bay S-3B ở 500–1000 m trên trạm mặt đất (anten 20 m) tại ngoại ô và cận đô thị: suy hao theo log-distance mũ 1,5–2,0, σ ≤ 3,2 dB, chênh 4,6 dB theo hướng bay; fading Rician K ≈ 12–14 dB (L), 27–29 dB (C); trễ RMS trung bình 10–60 ns, tối đa ~4 μs; mô hình TDL với tối đa 7 tia gián đoạn.
@@ -204,6 +206,7 @@ Sinh tự động bởi `tools/papers/paper_index.py`. Mỗi dòng: bài, mức 
 
 ## `deployment` · triển khai thật ngoài hiện trường: quy mô, mật độ, diện tích, chi phí vận hành
 
+- [ding2016-forestlink](ding2016-forestlink.md) ★★★ · Đo liên kết TelosB (CC2420, 2,4 GHz, ăng-ten ngoài 3 dBi, cao 1,2 m) ở ba khu rừng quanh Bắc Kinh: RSSI giảm theo khoảng cách nhưng
 - [arora2005-exscal](arora2005-exscal.md) ★★ · Triển khai 983 mote XSM (433 MHz) và 203 Stargate XSS (802.11b) trên 1 260 m × 288 m ở Florida tháng 12/2004 để phát hiện xâm nhập: lưới phân cấp, mỗi XSS quản 20–50 XSM trong 5–6 chặng, yield định tuyến đầu cuối 85,27 %.
 - [kissling2024-wildcam](kissling2024-wildcam.md) ★★ · Lắp 65 camera bẫy ảnh 4G chạy pin mặt trời trên 34 km² đụn cát ven biển Hà Lan (lưới 1 camera mỗi km², thêm tuyến khảo sát và cặp trong/ngoài rào), ảnh tự gửi về cổng dữ liệu rồi qua AI nhận loài; tổng chi phí 10 năm thấp hơn bẫy ảnh truyền thống 43 %.
 - [liu2013-greenorbs](liu2013-greenorbs.md) ★★ · Đo một mạng TelosB thu gom đa chặng (CTP) tới 330 node trong rừng suốt 29 ngày: dưới 10 % node nghẽn gánh 80 % lưu lượng và gây 61 % số gói mất, link vật lý ổn định nhưng tải cao thì yield rơi từ hơn 60 % xuống dưới 10 %, còn bảng định tuyến cố định cho yield ngang CTP động.

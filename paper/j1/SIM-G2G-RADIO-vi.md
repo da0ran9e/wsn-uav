@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu
 
@@ -44,7 +44,7 @@ với VD 1,4–1,8 nếu có 500–800 cây/ha [tính]. Mặc định VD = 1,5 c
 Suy hao lắp đặt ΔL. Azevedo đo với dipole và monopole tốt, cao 3 m. Hai số đo với phần cứng 802.15.4 thật trong rừng đều cho suy hao lớn
 hơn mô hình: GreenOrbs (TelosB phát 0 dBm, RSSI khoảng −90 dBm ở 50 m, [repo] `liu2013-greenorbs`) lớn hơn khoảng 8 dB so với VD = 2;
 Ding và cộng sự 2016 (Sensors 16(7):987, TelosB có ăng-ten ngoài 3 dBi, cao 1,2 m, rừng 0,17–0,25 cây/m²; khớp P = −50,8 − 22,8 log₁₀ d
-dBm tới 28 m ở 0 dBm, link gần như mất ngoài 48 m) lớn hơn 11–13 dB so với VD ≈ 3,4 [web, tính]. Lấy ΔL = 10 dB cộng vào PL(d₀), quét
+dBm tới 28 m ở 0 dBm, link gần như mất ngoài 48 m; [repo] `ding2016-forestlink`) lớn hơn 10–14 dB so với VD ≈ 3,4 [tính]. Lấy ΔL = 10 dB cộng vào PL(d₀), quét
 5–15 dB. Thiết bị giả định gắn ở độ cao 1–1,5 m (camera nhìn người), gần với độ cao của Ding. Độ chính xác RSSI của CC2420 là ±6 dB, nên
 ΔL chỉ là ước lượng thô.
 

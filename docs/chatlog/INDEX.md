@@ -454,3 +454,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 446 | 2026-11-30 | quy tắc làm việc · ghi chú Azevedo 2011; từ nay tài liệu người dùng gửi thì tự ghi chú | [2026-11](2026-11.md) |
 | 447 | 2026-11-30 | kế hoạch · làm tiếp; đồng ý đề xuất, trừ giữ R = 100 m: R theo kênh và mật độ node | [2026-11](2026-11.md) |
 | 448 | 2026-11-30 | kế hoạch · chưa chạy pha 1; hoàn thiện pha 0 với mô hình chuẩn chỉnh trước | [2026-11](2026-11.md) |
+| 449 | 2026-12-01 | kế hoạch · AI node loại b trước; H tự chỉnh; kiểm lại mã và logic; báo cáo chi tiết từ hôm qua kèm hình | [2026-12](2026-12.md) |

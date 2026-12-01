@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # J1 pha 0: mô hình giả lập
 
@@ -60,3 +60,18 @@ có đủ chỗ ở bờ; rừng kín thì chỗ trống tập trung ở vài n�
 - Với AI node chỉ chạy pin mặt trời, rừng kín không phủ được trong H = 5 chặng. Cần chọn loại AI node: loại chạy pin dùng chip AI tiết
   kiệm (bậc MCU trong [K9-PARAMS](K9-PARAMS-vi.md), ví dụ STM32N6) đặt được ở mọi cell, đổi lại đối sánh chậm hơn; hoặc nới H; hoặc
   trộn hai loại.
+
+## 5. AI node loại b và H (chatlog mục 449)
+
+Người dùng chọn loại b: AI node chạy pin, chip AI tiết kiệm, đặt được ở mọi cell. H là tham số tự chỉnh. Kết quả ở
+[log](../../logs/2026-12-01_0738-p0b-forest/README.md):
+
+| Khu | AI cell, H = 3 / 4 / 5 / 6 / 8 / 10 |
+|---|---|
+| Kẻ Gỗ | 57 / 39 / 32 / 22 / 14 / 13 |
+| Algonquin | 63 / 47 / 30 / 22 / 15 / 13 |
+| Bàu Sấu | 54 / 39 / 26 / 16 / 13 / 13 |
+
+Chọn H = 6 làm mặc định: ít AI cell hơn H = 5 khoảng 30–40 %, còn tải môi trường bận nhất gần như không đổi (0,76 % thời gian kênh ở ρ = 1,
+đạt trần của cụm từ H = 5). Node AI nhận hết luồng đó tốn khoảng 5 kJ một năm ở ρ = 1 và 25 kJ ở ρ = 5, nên H sẽ xem lại cùng mô hình
+năng lượng (bước 2) và số ρ của rừng.

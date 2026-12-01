@@ -16,8 +16,9 @@ environment variable SIGDROP_R (uav-l2/tools/g2g_forest.py chooses it from the c
   4 nodes: round(land area of the domain / spacing^2), each on a land pixel of a domain cell drawn uniformly (so never on water
     or wetland), jittered within the pixel; obs, cpu ~ U[0,1), comm ~ U(0,1] as map_gen;
   5 the BS 1 km south of the domain (restructure.bs_point);
-  6 sky.csv: each domain cell's share of pixels open to the sky (WorldCover open land, water or herbaceous wetland, or OSM water or
-    open wetland): where a solar-powered AI node can stand (the candidates of (P0), paper/j1/P0-INSIGHTS-vi.md M5).
+  6 sky.csv: each domain cell's share of pixels open to the sky (WorldCover open land, water or herbaceous wetland, OSM water, or
+    open OSM wetland that WorldCover does not call trees): where a solar-powered AI node can stand (the candidates of (P0),
+    paper/j1/P0-INSIGHTS-vi.md M5).
 Writes what mission.py's map stage writes (domain-cells.csv, clusters.csv, cK-cells.csv, cK-nodesin.csv, map.json; map.json also has
 R and the G2G channel of g2g_forest.channel: PL at 1 m with the installation loss, exponent, sigma, and the gateway-pair channel
 separation d_floor) and forest.json (site, box, the pieces left out, lake share, detour of multi-hop paths). --fig: the cells, no
@@ -27,7 +28,6 @@ import argparse, json, math, os, random
 from collections import deque
 import numpy as np
 
-import map_gen
 from map_gen import AREA, NB, R, cell_at, centre
 from partition import partition
 from restructure import bs_point
@@ -144,7 +144,7 @@ def build(map_dir, work, box=0.0, at="", spacing=35.0, seed=1, vd=1.5, dl=10.0, 
 
     # 5 files
     os.makedirs(work, exist_ok=True)
-    sky_px = (np.isin(lc, (20, 30, 40, 60, 100, 80, 90)) | ow | om) & aoi
+    sky_px = (np.isin(lc, (20, 30, 40, 60, 100, 80, 90)) | ow | (om & ~np.isin(lc, (10, 95)))) & aoi   # as the hole rule
     n_sky = np.bincount(inv, weights=sky_px.ravel(), minlength=len(uk))
     sky = {h: ns / na for h, na, ns in zip(hexes, n_aoi, n_sky) if h in domain}
     with open(f"{work}/sky.csv", "w") as f:

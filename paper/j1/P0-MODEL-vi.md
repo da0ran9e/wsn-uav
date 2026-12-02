@@ -22,7 +22,7 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 | Cặp gateway | một cặp cho mỗi cặp cell kề, kể cả qua biên cụm, chọn theo liên kết đo được | trong cụm: `deploy-bin`, `--gwSelect=quality`, `--probe`; qua biên cụm: `p0_deploy.py` | đưa cặp qua biên cụm vào tệp deploy |
 | Cụm | k-medoids theo số chặng qua cell đất, trần 2,08 km² | xong | — |
 | Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
-| AI cell, (P0) | AI node loại b đặt được ở mọi cell; gán cell cho AI cell trên cả vùng; H = 5 chặng (tham số tự chỉnh, P0-DEV bước 3), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `p0_ai.py`: phủ tối thiểu giải đúng bằng MILP rồi cân tải, không dùng đường bay; `cc_select.py` (K9 B3) còn dùng được qua `mission.py --k9select` | ràng buộc bộ nhớ B_a; mô hình năng lượng để chọn giữa H = 5 và 6 |
+| AI cell, (P0) | AI node loại b đặt được ở mọi cell; gán cell cho AI cell trên cả vùng; H = 5 chặng (tham số tự chỉnh, P0-DEV bước 3), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `p0_ai.py`: phủ tối thiểu giải đúng bằng MILP rồi cân tải, không dùng đường bay; `cc_select.py` (K9 B3) còn dùng được qua `mission.py --k9select` | ràng buộc bộ nhớ B_a và năng lượng trong (P0); H = 5 đã giữ theo mô hình năng lượng ([P0-DEV](P0-DEV-vi.md) mục 6) |
 | Luồng nền | ρ người mỗi giờ mỗi camera, 30 % node là camera, bản ghi 528 B | ρ của phố (20–200) | số cho rừng; tạm dùng 1 và 5 |
 | Năng lượng | ngân sách năm của từng thiết bị: ngủ, đồng bộ và nghe bản tin đánh thức, luồng nền, dựng pha 0, các nhiệm vụ; MAC theo lịch kiểu TSCH (mục 451) | `p0_energy.py` ([P0-DEV](P0-DEV-vi.md) mục 6): Python, trên đường đi đã lập và suy hao trung bình | kiểm trong ns-3 bằng mô hình năng lượng viết trong module của repo; xử lý và bộ nhớ của AI node |
 | Chi phí dựng pha 0 (K7, L5) | beacon đo liên kết, báo bảng liên kết về, phát vai, đường và lịch xuống node | chưa có | đếm khung theo mô hình; kiểm phần beacon trong ns-3 |
@@ -30,7 +30,8 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 ## 2. Thứ tự làm
 
 1. (P0) trên ba bản đồ rừng: xong với ứng viên trời thoáng (mục 4) và với AI node loại b (mục 5). Từ mục 450 pha 0 không dùng đường bay: tổ chức mạng và chọn AI cell ở [P0-DEV](P0-DEV-vi.md).
-2. Mô hình năng lượng pha 0 bằng Python: tuổi thọ pin theo vai (camera thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH).
+2. Mô hình năng lượng pha 0 bằng Python: tuổi thọ pin theo vai (camera thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH). Xong
+   ngày 02/12 ([P0-DEV](P0-DEV-vi.md) mục 6), còn kiểm trong ns-3.
 3. Quy tắc CL cho rừng và gateway một radio: sửa `deploy-bin`, `river-bin`, kiểm hồi quy như hôm nay.
 4. Chi phí dựng pha 0: mô hình đếm khung (L5), kiểm phần beacon trong ns-3 (K7).
 
@@ -81,4 +82,5 @@ Người dùng chọn loại b: AI node chạy pin, chip AI tiết kiệm, đặ
 Chọn H = 6 làm mặc định: ít AI cell hơn H = 5 khoảng 30–40 %, còn tải môi trường bận nhất gần như không đổi (0,76 % thời gian kênh ở ρ = 1,
 đạt trần của cụm từ H = 5). Riêng phần thu, AI node tốn tối đa khoảng 5 kJ một năm ở ρ = 1 và 25 kJ ở ρ = 5 (cả thời gian bận của môi
 trường đó ở dòng thu 6,9 mA); một node chuyển tiếp vừa thu vừa phát cả luồng đó tốn khoảng 10 kJ và 52 kJ (bảng `load.md` của log), so
-với khoảng 30–38 kJ của 2 pin AA lithium. H vì vậy sẽ xem lại cùng mô hình năng lượng (bước 2) và số ρ của rừng.
+với khoảng 30–38 kJ của 2 pin AA lithium. H vì vậy sẽ xem lại cùng mô hình năng lượng (bước 2) và số ρ của rừng. Đã xem lại ngày 02/12: giữ H = 5, vì với cùng tuổi thọ của thiết bị
+nóng nhất H = 5 chịu được ρ cao hơn H = 6 khoảng 30–45 % ([P0-DEV](P0-DEV-vi.md) mục 6).

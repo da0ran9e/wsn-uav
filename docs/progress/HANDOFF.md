@@ -4,6 +4,9 @@ updated: 2026-10-28
 ---
 # Handoff · 2026-10-22 (cập nhật 2026-10-29)
 
+Bắt đầu đọc từ [TIMELINE](TIMELINE-vi.md): công việc theo mốc thời gian, link sang báo cáo chi tiết (chatlog mục 451). File này giữ
+cách dựng môi trường, bẫy đã gặp và các cập nhật cũ.
+
 ## Cập nhật 2026-11-06 · tái tổ chức repo bước 1–8 xong (bước 9 gộp nhánh chờ người dùng)
 
 - Chỉ mục:

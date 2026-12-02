@@ -456,3 +456,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 448 | 2026-11-30 | kế hoạch · chưa chạy pha 1; hoàn thiện pha 0 với mô hình chuẩn chỉnh trước | [2026-11](2026-11.md) |
 | 449 | 2026-12-01 | kế hoạch · AI node loại b trước; H tự chỉnh; kiểm lại mã và logic; báo cáo chi tiết từ hôm qua kèm hình | [2026-12](2026-12.md) |
 | 450 | 2026-12-01 | kế hoạch · ghi chú Ding 2016; vì sao có tour trước pha 0; làm tiếp deploy và chọn AI node, báo cáo từng bước | [2026-12](2026-12.md) |
+| 451 | 2026-12-02 | kế hoạch · pha 0 một chiều, không dựa đường bay; mô hình năng lượng; quy tắc ns-3 gốc; file tổng hợp theo mốc thời gian | [2026-12](2026-12.md) |

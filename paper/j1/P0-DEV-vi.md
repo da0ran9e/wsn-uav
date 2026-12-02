@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450)
 
@@ -106,14 +106,67 @@ bản tin đánh thức đi từ CH ra cả cụm và đường báo cáo của 
 
 Vai mới mới có trong tệp của `p0_deploy.py`; `deploy-bin` và `river-bin` vẫn dùng vai cũ cho tới khi đưa vai mới vào tệp của deploy (mục 5).
 
-## 5. Việc tiếp theo và câu cần bạn quyết
+## 5. Tiền đề "kế hoạch pha 1 tính sẵn từ pha 0" đã chốt một chiều (mục 451)
 
-1. Mô hình năng lượng pha 0: tuổi thọ pin theo vai (thiết bị thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH), để chọn giữa
-   H = 5 và H = 6 và xem ρ nào còn chịu được.
+Bạn chọn cách một chiều: pha 0 quyết định không dựa vào đường bay, rồi trạm gốc tính sẵn kế hoạch bay từ kết quả pha 0 và không quay lại
+sửa pha 0. Đã sửa [STATEMENT](STATEMENT-vi.md) III.2 ý 10, V.1 ý 53 và V.2 ý 55–59: mục tiêu của (P0) thành số AI node, tải luồng nền là
+tiêu chí phụ, thời gian tìm người là mục tiêu của (P1); [PROBLEMS](PROBLEMS-vi.md) mục 6 ghi lại quyết định.
+
+## 6. Mô hình năng lượng pha 0: cần MAC theo lịch, và H = 5 chịu được ρ cao hơn H = 6 khoảng 30–45 % (02/12)
+
+`paper/j1/analysis/p0_energy.py` tính năng lượng một năm của từng thiết bị trên tổ chức mạng của bước 4 và tập AI cell của bước 3
+([log](../../logs/2026-12-02_1425-p0-energy/README.md)). Mô hình cũ ở [ENERGY](../../uav-l2/docs/ENERGY-vi.md) tính cho một nhiệm vụ pha 1
+từ bộ đếm trạng thái PHY của ns-3; mô hình này tính cho cả năm và theo từng vai, gồm:
+- luồng nền: mỗi thiết bị sinh 0,3ρ bản ghi mỗi giờ (30 % thiết bị là camera), bản ghi 528 B đi theo đường ETX nhỏ nhất trong cell và cặp
+  gateway giữa các cell tới AI node (CL của AI cell); mỗi chặng tỉ lệ nhận p tốn 1/p lần phát;
+- giữ đồng bộ và nghe bản tin đánh thức, ngủ (1 µA), dựng pha 0 12 lần một năm (60 s thức để đo liên kết mỗi lần), 12 nhiệm vụ pha 1 một
+  năm (năng lượng theo vai của M2), LoRa của CH.
+
+Radio là CC2652P ở 3 V: phát 22 mA, thu và nghe 6,9 mA [repo]. Có ba cách tổ chức MAC cho luồng nền, đều giữ được thiết bị trong tầm gọi:
+- theo lịch kiểu TSCH (IEEE 802.15.4, slot 10 ms theo khuôn mặc định của chuẩn [chung]): mỗi lần phát tốn một slot phát, bên nhận một slot
+  thu; trạm gốc cấp cho mỗi liên kết gấp đôi số slot cần, ít nhất một slot mỗi phút, và bên nhận vẫn nghe trong slot trống; đồng bộ và cờ
+  đánh thức đi trong beacon, mỗi thiết bị nghe một beacon của nút cha mỗi 30 s;
+- cửa sổ chung mỗi giờ như GreenOrbs [repo]: cả mạng cùng thức một cửa sổ đủ cho môi trường bận nhất, gấp đôi;
+- nghe định kỳ không đồng bộ kiểu ContikiMAC [chung]: mỗi thiết bị dò kênh 8 lần một giây, bên gửi lặp khung trung bình nửa chu kỳ.
+
+Kết quả ở H = 5, ρ = 1, tính tuổi thọ trên 2 pin AA lithium khoảng 30 kJ ([P0-MODEL](P0-MODEL-vi.md) mục 3):
+
+| MAC | Thiết bị thường (trung vị) | Thiết bị nóng nhất |
+|---|---|---|
+| theo lịch (TSCH) | 202 J/năm, khoảng 150 năm | 6,1 / 6,2 / 7,1 kJ/năm, 4,9 / 4,9 / 4,2 năm |
+| cửa sổ chung mỗi giờ | 8,1–10,1 kJ/năm, 3,0–3,7 năm | 10,1–12,8 kJ/năm, 2,3–3,0 năm |
+| nghe định kỳ (LPL) | 3,3 kJ/năm, 9 năm | 29–40 kJ/năm, 0,8–1,0 năm |
+
+Số ba khu theo thứ tự Kẻ Gỗ / Algonquin / Bàu Sấu. Cửa sổ chung bắt cả mạng thức theo nhu cầu của môi trường bận nhất (44–55 s mỗi giờ).
+LPL rẻ với thiết bị thường nhưng mỗi lần phát phải lặp khung khoảng 60 ms, nên gateway sát AI cell hết pin trong khoảng một năm. Mô hình
+vì vậy dùng MAC theo lịch, đúng với cách trạm gốc đã tính sẵn đường đi ở pha 0 (hình 7).
+
+![Hình 7. Tuổi thọ của thiết bị trung vị và thiết bị nóng nhất với ba cách tổ chức MAC, H = 5, ρ = 1](figures/p0e-mac-labelled.png)
+
+Với MAC theo lịch, thiết bị thường chỉ tốn khoảng 200 J một năm, phần lớn là ngủ và nghe beacon; pin của chúng do phần cảm biến quyết
+định, không phải radio. Năng lượng dồn vào AI node (4,7–5,3 kJ trung vị, tối đa 6,1–7,1 kJ) và gateway sát AI cell (tối đa 4,5–5,7 kJ),
+vì luồng nền của cả vùng giao cho một AI cell đổ về đó (hình 8, hình 9). CL và gateway ở xa AI cell gần như không tốn thêm.
+
+![Hình 8. Năng lượng một năm theo thành phần, thiết bị trung vị và nóng nhất của từng vai, Kẻ Gỗ](figures/p0e-roles-labelled.png)
+
+![Hình 9. Năng lượng một năm của từng thiết bị ở Kẻ Gỗ: thiết bị nóng tập trung quanh AI cell](figures/p0e-map-labelled.png)
+
+Năng lượng của thiết bị nóng nhất tăng gần tỉ lệ với ρ (hình 10). Giữ thiết bị nóng nhất sống ít nhất 2 năm trên 30 kJ thì ρ tối đa là
+2,8 / 2,8 / 2,3 với H = 5 và 2,0 / 1,9 / 1,7 với H = 6; sống 5 năm thì ρ tối đa 1,0 / 1,0 / 0,8 và 0,7 / 0,7 / 0,6. Tôi giữ H = 5: so với
+H = 6, H = 5 cần thêm 4–5 AI cell nhưng chịu được ρ cao hơn 30–45 %. Nếu AI node loại b có pin lớn hơn (nó đã là thiết bị riêng có chip
+AI), giới hạn chuyển sang gateway sát AI cell; khi đó có thể xoay vai gateway hoặc dùng nhiều cặp gateway cho cạnh cell sát AI cell.
+
+![Hình 10. Năng lượng một năm của thiết bị nóng nhất theo ρ, H = 5 và H = 6, MAC theo lịch](figures/p0e-rho-labelled.png)
+
+Giới hạn của mô hình: tính trên suy hao trung bình, không có shadowing hay biến động theo thời gian (Ding 2016 cho thấy liên kết trong rừng
+bất đối xứng và đổi theo phút); thời gian slot và chi phí khởi động radio lấy theo khuôn chuẩn, chưa đo trên CC2652P; chưa có năng lượng xử
+lý của AI node và bộ nhớ chứa bản ghi (ở ρ = 1 một AI node nhận khoảng 7 MB bản ghi mỗi ngày, cần giới hạn thời gian lưu cho ràng buộc
+B_a); số lần dựng pha 0 và số nhiệm vụ mỗi năm là giả định.
+
+## 7. Việc tiếp theo
+
+1. Kiểm mô hình năng lượng trong ns-3: mô hình năng lượng radio viết trong module của repo, đọc trạng thái PHY qua trace source của lr-wpan,
+   không sửa mã ns-3 gốc (quy tắc mục 451).
 2. Ghi vai mới vào tệp của deploy (`c<k>-nodes-s35.csv`, cặp gateway qua biên cụm) để pha 1 dùng; River vẫn chạy theo cụm, cụm nào có AI cell
    thì phát truy vấn tới AI cell đó.
-3. Gateway một radio (M4) và chi phí dựng pha 0 (L5, K7).
-
-Cần bạn quyết tiền đề "kế hoạch pha 1 tính sẵn từ pha 0" của mục 415. Tôi đề nghị giữ nhưng một chiều: pha 0 quyết định không dựa vào
-đường bay, rồi trạm gốc tính sẵn kế hoạch pha 1 từ kết quả pha 0, không quay lại sửa pha 0. Cách này giữ được cửa sổ thức (cell cần biết kế
-hoạch trước sự cố). Hai cách khác là giữ vòng lặp (P0)–(P1) như STATEMENT ý 53, hoặc bỏ hẳn, để kế hoạch bay tính khi có sự cố.
+3. Giảm tải cho gateway sát AI cell (xoay vai, nhiều cặp gateway); gateway một radio (M4); chi phí dựng pha 0 (L5, K7).

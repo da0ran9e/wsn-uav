@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Hình của paper/j1
 
@@ -162,3 +162,11 @@ updated: 2026-12-01
 | `p0d-deploy-labelled.png` | Như trên, có tiêu đề, trục và chú giải (hình của `paper/j1/P0-DEV-vi.md`) | như trên | như trên | 2026-12-01 | sau 510d7956 |
 | `p0d-deploy-map.png` | Kẻ Gỗ: cụm tô bốn màu nhạt, hồ xanh nhạt, CH cũ tam giác xám, CH mới tam giác cam, mũi tên từ cũ sang mới, cặp gateway qua biên cụm nét xanh dương; không chữ | `python3 paper/j1/analysis/fig_p0dev_1201.py SCRATCHPAD` | scratchpad forest/p0dep/p0b-kego-*.csv | 2026-12-01 | sau 510d7956 |
 | `p0d-deploy-map-labelled.png` | Như trên, có tiêu đề, trục và chú giải (hình của `paper/j1/P0-DEV-vi.md`) | như trên | như trên | 2026-12-01 | sau 510d7956 |
+| `p0e-roles.png` | Thanh ngang xếp chồng năng lượng một năm theo thành phần (ngủ, đồng bộ, luồng nền, dựng pha 0, nhiệm vụ) của thiết bị trung vị và nóng nhất từng vai, Kẻ Gỗ; không chữ | `python3 paper/j1/analysis/fig_p0energy_1202.py SCRATCHPAD` | p0_energy.py, H = 5, ρ = 1, MAC theo lịch | 2026-12-02 | sau a044b745 |
+| `p0e-roles-labelled.png` | Như trên, có tiêu đề, trục và chú giải (hình của `paper/j1/P0-DEV-vi.md` mục 6) | như trên | như trên | 2026-12-02 | sau a044b745 |
+| `p0e-mac.png` | Hai khung: tuổi thọ (trục log) của thiết bị trung vị và thiết bị nóng nhất với ba MAC, ba bản đồ, vạch 2 năm; không chữ | `python3 paper/j1/analysis/fig_p0energy_1202.py SCRATCHPAD` | p0_energy.py, H = 5, ρ = 1, pin 30 kJ | 2026-12-02 | sau a044b745 |
+| `p0e-mac-labelled.png` | Như trên, có tiêu đề, trục và chú giải (hình của `paper/j1/P0-DEV-vi.md` mục 6) | như trên | như trên | 2026-12-02 | sau a044b745 |
+| `p0e-rho.png` | Năng lượng một năm của thiết bị nóng nhất theo ρ (trục log), H = 5 nét liền và H = 6 nét đứt, ba bản đồ, vạch 2 năm và 5 năm; không chữ | `python3 paper/j1/analysis/fig_p0energy_1202.py SCRATCHPAD` | p0_energy.py, MAC theo lịch, ρ 0,2–10 | 2026-12-02 | sau a044b745 |
+| `p0e-rho-labelled.png` | Như trên, có tiêu đề, trục và chú giải (hình của `paper/j1/P0-DEV-vi.md` mục 6) | như trên | như trên | 2026-12-02 | sau a044b745 |
+| `p0e-map.png` | Kẻ Gỗ: từng thiết bị tô theo năng lượng một năm (ramp xanh dương, thang log), AI cell sao cam, hồ xám; không chữ | `python3 paper/j1/analysis/fig_p0energy_1202.py SCRATCHPAD` | p0_energy.py, H = 5, ρ = 1, MAC theo lịch | 2026-12-02 | sau a044b745 |
+| `p0e-map-labelled.png` | Như trên, có tiêu đề, trục và chú giải (hình của `paper/j1/P0-DEV-vi.md` mục 6) | như trên | như trên | 2026-12-02 | sau a044b745 |

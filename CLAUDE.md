@@ -124,6 +124,17 @@ tài liệu đã ghi chú trong repo trước: `research_notes/literature/papers
 ý nào lấy từ repo, ý nào từ internet. Gặp tài liệu mới nhiều thông tin hữu ích hay sát chủ đề thì nhắc người dùng thêm ghi
 chú cho nó (nêu tên, link, lý do), không tự ghi chú khi chưa được yêu cầu.
 
+**Báo cáo công việc (mục 451):** người dùng bắt đầu đọc từ `docs/progress/TIMELINE-vi.md`: mỗi đầu việc hay báo cáo một dòng
+theo mốc thời gian (mới nhất ở trên), gồm ngày, mục chatlog, việc, kết quả một câu, link sang báo cáo chi tiết và log. Mỗi lần báo cáo
+thì thêm hoặc sửa dòng ở đó. Hạn chế tạo file báo cáo mới: đầu việc đã có tài liệu thì ghi tiếp vào tài liệu đó (thêm mục), chỉ tạo file
+mới cho đầu việc mới.
+
+**Mã nguồn ns-3 gốc (mục 451):** không sửa mã nguồn ns-3 gốc (cây `/home/user/ns3-dev`, các module của ns-3) trừ khi đã xác định là
+bug và có báo cáo kỹ thuật đủ để tạo issue: phiên bản, cách tái hiện (chương trình tái hiện tối giản nếu làm được), kết quả mong đợi và
+thực tế, nguyên nhân trong mã, bản vá, kiểm thử. Bản vá và báo cáo để cạnh nhau trong `tools/ns3-patches/`. Mô hình mới (ví dụ năng
+lượng radio) viết trong module của repo, nối vào ns-3 qua API và trace source, không sửa lớp của ns-3. Gửi issue lên ns-3 cần người
+dùng đồng ý.
+
 **Trạng thái và kế hoạch:** đọc `docs/progress/HANDOFF.md` trước khi làm tiếp việc dở. Việc cho J1 chia hai nhánh lý
 thuyết và kỹ thuật trong `paper/j1/PLAN-TRACKS-vi.md`: nhận việc, báo cáo ngắn và đánh dấu xong ngay trong file đó. Kế hoạch tái tổ chức
 repo và ước lượng chi phí từng bước: `docs/REORG-GUIDE-vi.md`.
@@ -135,7 +146,7 @@ repo và ước lượng chi phí từng bước: `docs/REORG-GUIDE-vi.md`.
 | `uav-l2/` | lớp 2 + mô phỏng nhiệm vụ đang làm (CHORD, LM-Tour, River, các baseline); `tools/`, `docs/` | — |
 | `paper/` | tài liệu cho paper SigDrop (ICC), `icc-v5/` LaTeX | — |
 | `logs/` | log chạy chương trình theo `<ngày-giờ>-<tên>/`, mỗi thư mục một README; chỉ mục `logs/INDEX.md` (thêm một dòng mỗi thư mục mới) | — |
-| `docs/` | `chatlog/`, `progress/HANDOFF.md`, `EXPERIMENTS-INDEX.md` (mã thí nghiệm, số liệu trong paper), `DOCS-INDEX.md` (tài liệu theo trạng thái, sinh tự động), `REORG-GUIDE-vi.md`, insights | — |
+| `docs/` | `chatlog/`, `progress/TIMELINE-vi.md` (công việc theo mốc thời gian, chỗ bắt đầu đọc), `progress/HANDOFF.md`, `EXPERIMENTS-INDEX.md` (mã thí nghiệm, số liệu trong paper), `DOCS-INDEX.md` (tài liệu theo trạng thái, sinh tự động), `REORG-GUIDE-vi.md`, insights | — |
 | `uav-sar/` | thí nghiệm A2G-RUN, A2G-SWEEP, G2G-CHAIN (mục 1–8) | `uav-sar/CLAUDE.md` |
 | `uav-coop/`, `uav-coop2/` | cơ chế Manifest và River trên một cluster (mục 9–55); tài liệu đã đóng, nhưng mã ns-3 của chúng (`deploy`, `pass`, `river`) vẫn là binary của mô phỏng hiện tại | — |
 | `archive/` | `wsn-uav-legacy/` (mã wsn-uav cũ scenario 1–4, tài liệu và visualize cũ) | `archive/wsn-uav-legacy/models/CLAUDE.md` |

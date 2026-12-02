@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # J1 pha 0: mô hình giả lập
 
@@ -24,7 +24,7 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 | Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
 | AI cell, (P0) | AI node loại b đặt được ở mọi cell; gán cell cho AI cell trên cả vùng; H = 5 chặng (tham số tự chỉnh, P0-DEV bước 3), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `p0_ai.py`: phủ tối thiểu giải đúng bằng MILP rồi cân tải, không dùng đường bay; `cc_select.py` (K9 B3) còn dùng được qua `mission.py --k9select` | ràng buộc bộ nhớ B_a; mô hình năng lượng để chọn giữa H = 5 và 6 |
 | Luồng nền | ρ người mỗi giờ mỗi camera, 30 % node là camera, bản ghi 528 B | ρ của phố (20–200) | số cho rừng; tạm dùng 1 và 5 |
-| Năng lượng | ngân sách năm của từng thiết bị: chờ, nghe bản tin đánh thức LoRa, luồng nền, dựng pha 0, các nhiệm vụ (cửa sổ thức M2) | chưa có | mô hình năng lượng pha 0, rồi mô hình radio trong ns-3 (S3) |
+| Năng lượng | ngân sách năm của từng thiết bị: ngủ, đồng bộ và nghe bản tin đánh thức, luồng nền, dựng pha 0, các nhiệm vụ; MAC theo lịch kiểu TSCH (mục 451) | `p0_energy.py` ([P0-DEV](P0-DEV-vi.md) mục 6): Python, trên đường đi đã lập và suy hao trung bình | kiểm trong ns-3 bằng mô hình năng lượng viết trong module của repo; xử lý và bộ nhớ của AI node |
 | Chi phí dựng pha 0 (K7, L5) | beacon đo liên kết, báo bảng liên kết về, phát vai, đường và lịch xuống node | chưa có | đếm khung theo mô hình; kiểm phần beacon trong ns-3 |
 
 ## 2. Thứ tự làm

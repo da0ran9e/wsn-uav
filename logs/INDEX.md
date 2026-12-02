@@ -101,3 +101,5 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-01_0754-report-figs/` | hình của báo cáo 30/11–01/12, mỗi bước một hình, bản không chữ và bản có nhãn (mục 449) |
 | `2026-12-01_1634-ding-note/` | ghi chú bài Ding 2016 (liên kết 802.15.4 trong rừng), thêm toàn văn vào sigdrop-fulltext (mục 450) |
 | `2026-12-01_1642-p0-dev/` | pha 0 không dùng đường bay: --phase0 không lập tour, chọn AI cell gán cả vùng (MILP), deploy Python (CL, CH tâm cụm, cặp gateway qua biên cụm) (mục 450) |
+| `2026-12-02_1425-p0-energy/` | mô hình năng lượng pha 0: năng lượng năm của từng thiết bị, ba MAC, H = 5 và 6, ρ 0,2–10 (mục 451) |
+| `2026-12-02_1430-lrwpan-report/` | chương trình tái hiện tối giản lỗi lr-wpan trên ns-3.49, có và không có bản vá; báo cáo kỹ thuật cho issue (mục 451) |

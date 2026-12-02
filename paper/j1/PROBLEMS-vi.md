@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 # J1 · Ba bài toán cốt lõi, phiên bản rừng (v2, đang bàn)
 
@@ -113,6 +113,10 @@ Khác bản đô thị: $w_k$ xuất hiện ở cả ba bài, vì tiên nghiệm
 ghi.
 
 ## 6. Câu cần bạn quyết
+
+**Chốt (chatlog mục 451):** pha 0 quyết định không dựa vào đường bay; trạm gốc tính sẵn kế hoạch pha 1 từ kết quả pha 0 và không
+quay lại sửa pha 0, thay cách giải lặp (P0)–(P1) bên dưới. Mục tiêu của (P0) vì vậy là số AI node, không còn là thời gian tìm người
+([STATEMENT](STATEMENT-vi.md) V.2).
 
 **Tạm chốt (chatlog mục 415):** người dùng tạm đồng ý các đề xuất: cách B làm mục tiêu chính (makespan là độ đo phụ); kế hoạch pha 1
 tính sẵn từ pha 0; (P0) và (P1) tách khi phát biểu, giải lặp khi làm thuật toán; năng lượng đưa vào (P1), còn (P0) để mở; (P2) chỉ

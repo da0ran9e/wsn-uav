@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-27
+updated: 2026-12-02
 ---
 # J1 · Bản nháp phần đặt vấn đề, theo từng ý (v2, rừng)
 
@@ -101,11 +101,13 @@ Nguyên tắc chọn ký hiệu:
 8. Trạm gốc dựng tổ chức mạng một lần: CL của mỗi cell, cặp gateway của mỗi $e\in\mathcal E$, cụm $\mathcal K$. **có**
 9. Trạm gốc chọn tập AI cell $\mathcal A$ và giao mỗi cell $c$ cho một AI cell $a$ ($x_{ca}=1$). Thiết bị của $c$ gửi bản ghi những
    người chúng phát hiện về $a$ với tốc độ $\lambda_c$. **có** (giao theo cell: **đề xuất**)
-10. Không có thông tin vị trí nên vùng nhiệm vụ luôn là cả $\mathcal C$. Trạm gốc tính sẵn một kế hoạch pha 1 gồm:
+10. Không có thông tin vị trí nên vùng nhiệm vụ luôn là cả $\mathcal C$. Sau khi tổ chức mạng và tập AI cell đã chốt (ý 8–9), trạm
+    gốc tính sẵn một kế hoạch pha 1 gồm:
     - đường bay $\mathbf q(t)$, $t\in[0,T_{\mathrm f}]$;
     - kế hoạch mặt đất $f$.
 
-    Phần kế hoạch của mỗi cell được lưu tại cell đó. **đề xuất** (tạm chốt mục 415)
+    Kế hoạch này không quay lại sửa quyết định của pha 0. Phần kế hoạch của mỗi cell được lưu tại cell đó. **có** (mục 415, một chiều
+    theo mục 451)
 11. Kế hoạch tính lại khi thiết bị hỏng, thêm hay bớt. **đề xuất**
 
 ### III.3 Người cần tìm
@@ -247,7 +249,8 @@ Nguyên tắc chọn ký hiệu:
     - (P2) chạy theo báo cáo, còn (P0) và (P1) chạy trước sự cố.
 
     **có**
-53. (P0) và (P1) phát biểu tách, còn thuật toán thì giải lặp giữa hai bài. **đề xuất** (tạm chốt mục 415)
+53. (P0) và (P1) phát biểu tách và giải một chiều: (P0) giải trước, chỉ dựa trên dữ liệu pha 0, rồi (P1) giải với kết quả (P0) cố
+    định; không quay lại sửa (P0). **có** (mục 451, thay cách giải lặp tạm chốt ở mục 415)
 54. Trọng số $w_a$ nối ba bài. Báo cáo quyết định là báo cáo về lần ghi muộn nhất; với tiên nghiệm đều và người đi không xa, xác suất
     báo cáo đó đến từ AI cell $a$ xấp xỉ phần vùng giao cho $a$: $w_a\approx\frac1{\lvert\mathcal C\rvert}\sum_cx_{ca}$. **đề xuất**
     (xấp xỉ, cần kiểm khi người đi xa)
@@ -259,8 +262,8 @@ Nguyên tắc chọn ký hiệu:
     - tập thiết bị làm được AI node $\mathcal N^{\mathrm{AI}}$;
     - tốc độ luồng nền $\lambda_c$ và dung lượng bản ghi $b_c$ của mỗi cell.
 
-    Chọn những thiết bị làm AI node và giao mỗi cell cho một AI cell sao cho ước lượng phân vị 90 % của thời gian tìm người là nhỏ
-    nhất. Điều kiện:
+    Chọn những thiết bị làm AI node và giao mỗi cell cho một AI cell sao cho số AI node ít nhất; trong các lời giải có cùng số AI
+    node, chọn lời giải có môi trường bận nhất nhẹ nhất. Điều kiện:
     - mỗi cell giao cho đúng một AI cell đang mở;
     - cell cách AI cell của nó không quá $H$ chặng;
     - tổng bản ghi giao cho một AI cell không vượt bộ nhớ $B_a$ của nó;
@@ -268,19 +271,20 @@ Nguyên tắc chọn ký hiệu:
 
     **đề xuất**
 56. **Dạng toán.**
-    $$\min_{x,y}\ \hat T^\star_{90}(\mathcal A(y))\quad\text{s.t.}\quad \sum_ax_{ca}=1;\ \ x_{ca}\le\sum_{n\in\mathcal N_a}y_n;\ \
+    $$\min_{x,y}\ \sum_ny_n\quad\text{s.t.}\quad \sum_ax_{ca}=1;\ \ x_{ca}\le\sum_{n\in\mathcal N_a}y_n;\ \
     h(c,a)\,x_{ca}\le H;\ \ \sum_cb_cx_{ca}\le B_a;\ \ \sum_{c,a}\lambda_c\,\alpha_m(c,a)\,x_{ca}\,\tau\le\phi\ \ \forall m.$$
     Ở đây $\alpha_m(c,a)$ là số khung trên môi trường $m$ cho mỗi byte đi từ $c$ tới $a$, và $h(c,a)$ là số chặng cell. **đề xuất**
-57. **Mục tiêu.** $\hat T^\star_{90}$ là ước lượng cho một nhiệm vụ trên cả vùng, gồm hai phần:
-    - phần pha 1 từ surrogate River, tính theo trọng số $w_a$;
-    - phần pha 2 tăng theo $\lvert\mathcal A\rvert$, vì nhiều AI cell thì nhiều báo nhầm.
-
-    **mở** (dạng chính xác)
+57. **Mục tiêu.** Pha 0 không dựa vào đường bay (mục 451), nên (P0) không lấy thời gian tìm người làm mục tiêu; thời gian đó là mục
+    tiêu của (P1) với tập AI cell đã cho. (P0) lấy số AI node, tức chi phí thiết bị và cũng là phần pha 2 tăng theo
+    $\lvert\mathcal A\rvert$ vì nhiều AI cell thì nhiều báo nhầm; tải luồng nền là tiêu chí phụ, và năng lượng của thiết bị chuyển
+    tiếp sẽ thành ràng buộc khi có mô hình năng lượng. **đề xuất** (mục 450–451; trước đó mục tiêu là $\hat T^\star_{90}$ qua surrogate
+    River)
 58. **Lớp bài.** Bỏ ràng buộc nghẽn và lấy mục tiêu số AI node thì được SSCFLP với chi phí mở bằng nhau (Bakker 2025); ràng buộc
     chặng là bán kính phủ. Ràng buộc nghẽn là chỗ khác: tải phụ thuộc đường đi chung. **có**
 59. **Vì sao khó.**
     - Biến nhị phân.
-    - Mục tiêu không có dạng đóng: nó phụ thuộc lời giải của (P1), vốn là bài NP-khó.
+    - Ràng buộc nghẽn không tách được theo từng cặp cell và AI cell: tải của một môi trường phụ thuộc mọi luồng đi qua nó, tức phụ
+      thuộc cả tập AI cell lẫn cách giao.
 
     **đề xuất**
 

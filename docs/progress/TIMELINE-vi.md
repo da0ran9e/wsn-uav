@@ -1,0 +1,55 @@
+---
+status: current
+updated: 2026-12-02
+---
+# Công việc theo mốc thời gian
+
+Chỗ bắt đầu đọc (chatlog mục 451). Mỗi dòng một đầu việc hay báo cáo, mới nhất ở trên, kèm kết quả ngắn và link sang báo cáo chi
+tiết. Lời gốc của bạn ở [chatlog](../chatlog/INDEX.md), log chạy chương trình ở [logs/INDEX](../../logs/INDEX.md), mọi tài liệu theo
+trạng thái ở [DOCS-INDEX](../DOCS-INDEX.md), mã thí nghiệm và số của paper ICC ở [EXPERIMENTS-INDEX](../EXPERIMENTS-INDEX.md), cách dựng
+môi trường và bẫy đã gặp ở [HANDOFF](HANDOFF.md).
+
+## Đang làm
+
+J1 bản rừng, pha 0 (trước mọi sự cố): tổ chức mạng, chọn AI node và năng lượng, không dựa vào đường bay. Tài liệu chính là
+[P0-DEV](../../paper/j1/P0-DEV-vi.md) (các bước phát triển) và [P0-MODEL](../../paper/j1/P0-MODEL-vi.md) (mô hình từng thành phần).
+Pha 1 trên bản đồ rừng chưa chạy.
+
+## Tháng 12/2026
+
+| Ngày | Mục | Việc | Kết quả | Chi tiết |
+|---|---|---|---|---|
+| 02/12 | 451 | Mô hình năng lượng pha 0 | cần MAC theo lịch kiểu TSCH; thiết bị thường khoảng 200 J/năm, AI node và gateway sát AI cell 4,5–7 kJ/năm ở ρ = 1; giữ H = 5 | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 6, [log](../../logs/2026-12-02_1425-p0-energy/README.md) |
+| 02/12 | 451 | Báo cáo kỹ thuật lỗi lr-wpan của ns-3, đủ để tạo issue | chưa gửi, chờ bạn đồng ý | [báo cáo](../../tools/ns3-patches/lr-wpan-phy-rx-cancel-REPORT.md) |
+| 02/12 | 451 | Chốt pha 0 một chiều; quy tắc mã nguồn ns-3 gốc; file tổng hợp này | pha 0 không dựa vào đường bay, kế hoạch bay tính sau và không quay lại sửa pha 0 | [STATEMENT](../../paper/j1/STATEMENT-vi.md) III.2, V.1–V.2; CLAUDE.md mục 6 |
+| 01/12 | 450 | Tách pha 0 khỏi đường bay: chọn AI cell gán cả vùng, deploy bằng Python | ít AI cell hơn khoảng một phần ba; mặc định H = 5; CH về tâm cụm; thêm cặp gateway qua biên cụm | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 1–5, [log](../../logs/2026-12-01_1642-p0-dev/README.md) |
+| 01/12 | 450 | Ghi chú bài Ding 2016 (liên kết 802.15.4 trong rừng) | nguồn chính của suy hao lắp đặt 10 dB | [ghi chú](../../research_notes/literature/papers/ding2016-forestlink.md) |
+| 01/12 | 449 | Báo cáo chi tiết 30/11–01/12, AI node loại b, soát mã | 17 hình; số AI cell theo H | [REPORT-2026-12-01](../../paper/j1/REPORT-2026-12-01-vi.md), [log](../../logs/2026-12-01_0738-p0b-forest/README.md) |
+
+## Tháng 11/2026
+
+| Ngày | Mục | Việc | Chi tiết |
+|---|---|---|---|
+| 30/11 | 441–448 | Toàn văn vào repo riêng; kế hoạch giả lập bản rừng; S0 (dựng lại ns-3.46, tìm lỗi lr-wpan); kênh rừng Azevedo; radio tham chiếu; khảo sát rừng có hồ; năm cơ chế pha 0; R theo kênh và mật độ; bản đồ rừng; mô hình pha 0 | [REPORT-2026-12-01](../../paper/j1/REPORT-2026-12-01-vi.md) (tổng hợp cả ngày), [SIM-PLAN](../../paper/j1/SIM-PLAN-vi.md), [SIM-G2G-RADIO](../../paper/j1/SIM-G2G-RADIO-vi.md), [P0-INSIGHTS](../../paper/j1/P0-INSIGHTS-vi.md) |
+| 27–29/11 | 414–440 | Phát biểu ba bài toán, đoạn phát biểu ngắn, cây vấn đề | [STATEMENT](../../paper/j1/STATEMENT-vi.md), [PROBLEMS](../../paper/j1/PROBLEMS-vi.md), [PROBLEM-TREE](../../paper/j1/PROBLEM-TREE-vi.md) |
+| 26/11 | 405–413 | Chuyển sang kịch bản rừng, khảo sát địa hình 8 khu rừng, dàn ý và bản nháp J1 v2 | [CONTEXT](../../paper/j1/CONTEXT-vi.md), [maps-forest](../../paper/j1/maps-forest/INDEX.md), [OUTLINE](../../paper/j1/OUTLINE-vi.md), [draft-v2](../../paper/j1/draft-v2/README-vi.md) |
+| 24–25/11 | 399–404 | Ba bài toán cốt lõi; mẫu phát biểu từ 7 bài tiêu biểu; repo riêng chứa toàn văn | [PROBLEMS](../../paper/j1/PROBLEMS-vi.md), [FORMULATION-EXAMPLES](../../paper/j1/FORMULATION-EXAMPLES-vi.md) |
+| 17–23/11 | 326–398 | Bối cảnh J1 bản đô thị; K9: đặt AI node và dữ liệu node thường gửi; bản đồ đô thị từ OSM; bản thảo J1 v1 | [K9-REPORT](../../paper/j1/K9-REPORT-vi.md), [PLAN-K9-DATA](../../paper/j1/PLAN-K9-DATA-vi.md), [K9-PARAMS](../../paper/j1/K9-PARAMS-vi.md), [draft-v1](../../paper/j1/draft-v1/README-vi.md) |
+| 14/11 | 316–325 | Quy tắc viết tiếng Việt; kế hoạch J1 chia hai nhánh lý thuyết và kỹ thuật | [docs/style](../style/patterns.md), [PLAN-TRACKS](../../paper/j1/PLAN-TRACKS-vi.md) |
+| 12–13/11 | 305–315 | Tìm tài liệu cho kế hoạch sau ICC; phương pháp ghi chú bài báo; ghi chú các PDF trong Drive | [LIT-SYNTHESIS](../../research_notes/literature/LIT-SYNTHESIS-2026-11-12-vi.md), [METHOD](../../research_notes/literature/METHOD-vi.md), [ghi chú bài báo](../../research_notes/literature/papers/INDEX.md) |
+| 09–10/11 | 297–304 | Luồng thực thi ns-3 của một nhiệm vụ; ND1 tuần 1 (mô hình, sổ thử nghiệm) | [PIPELINE](../../uav-l2/docs/PIPELINE-vi.md), [MODEL](../../paper/j1/MODEL-vi.md), [ND1-TRIAL](../../paper/j1/ND1-TRIAL-vi.md) |
+| 06–08/11 | 276–296 | Đề cương nghiên cứu SigDrop sau ICC, kế hoạch journal | [SIGDROP-PROPOSAL](../../research_notes/proposal/SIGDROP-PROPOSAL-vi.md) |
+| 04–06/11 | 265–275 | Nộp paper ICC (v5.3); tái tổ chức repo | [paper/icc-v5](../../paper/icc-v5/), [REORG-GUIDE](../REORG-GUIDE-vi.md) |
+| 01/11 | 259–264 | Takeover cho River khi đường bay lệch | [SIM-REPORT takeover](../../paper/SIM-REPORT-2026-11-01-takeover-vi.md) |
+
+## Tháng 10/2026 (paper ICC SigDrop)
+
+| Ngày | Mục | Việc | Chi tiết |
+|---|---|---|---|
+| 30–31/10 | 215–258 | Vận chuyển mặt đất trên pass CHORD cố định (River, kéo trực tiếp, Deluge); sai số quỹ đạo do gió; năng lượng một nhiệm vụ | [SIM-REPORT-2026-10-31](../../paper/SIM-REPORT-2026-10-31-vi.md), [ENERGY](../../uav-l2/docs/ENERGY-vi.md) |
+| 27–29/10 | 186–214 | Chiến dịch 4 (CHORD, LM-Tour, DTSP-N + River, FC + DTSP-N), technical report | [TECHREPORT](../../paper/TECHREPORT-vi.md), [EXPERIMENTS](../../paper/EXPERIMENTS-vi.md) |
+| 25–26/10 | 160–185 | Chiến dịch CHORD, baseline FC và các baseline khác, LM-Tour, bản nháp ICC v5 | [LMTOUR](../../paper/LMTOUR-vi.md), [RESULTS](../../uav-l2/docs/RESULTS-vi.md) |
+| 19–24/10 | 91–159 | Lớp 1 (nhận dạng tại critical cell); MEANDER, CHORD-T, chốt propose; báo cáo kỹ thuật lớp 2, lớp 3; bảng tham số | [L1-STATEMENT](../../paper/L1-STATEMENT-vi.md), [PROPOSE-ITER](../../uav-l2/docs/PROPOSE-ITER-vi.md), [L3-TECHREPORT](../../paper/L3-TECHREPORT-vi.md), [PARAMS](../../paper/PARAMS-vi.md) |
+| 13–18/10 | 56–90 | Lớp 2: đường bay trong miền không lồi, chia cụm, giả lập trọn nhiệm vụ; khung paper | [MISSION](../../uav-l2/docs/MISSION-vi.md), [FLIGHTLINE](../../uav-l2/docs/FLIGHTLINE-vi.md) |
+| 08–13/10 | 33–55 | River, Axe, Bank, critical cell trên một cluster; cài trong ns-3 | [L3](../../uav-coop2/docs/L3-vi.md), [RIVER-NS3](../../uav-coop2/docs/RIVER-NS3-vi.md) |
+| 05–08/10 | 1–32 | A2G-RUN, A2G-SWEEP, G2G-CHAIN; lưới lục giác, CH và CL, định tuyến, Manifest | [uav-sar](../../uav-sar/README.md), [DEPLOY](../../uav-coop/docs/DEPLOY-vi.md), [MANIFEST](../../uav-coop/docs/MANIFEST-vi.md) |

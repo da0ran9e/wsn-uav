@@ -321,6 +321,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   một chiều, không dựa vào đường bay, kế hoạch bay tính sau và không quay lại sửa pha 0 (mục 451, thay tiền đề "lặp P0–P1" của mục 415);
   mô hình năng lượng đầy đủ, mở rộng được nhiều mức chi tiết, module ns-3 `wsn-energy` (mục 451–452, `paper/j1/ENERGY-MODEL-vi.md`).
 - Mục 453: thêm phần tóm tắt này.
+- Mục 454: bàn chia mỗi pha theo layer. Pha 1: nhận dạng, đường bay, hợp tác mặt đất (theo lớp 1, 2, 3 cũ). Đề xuất pha 0: tổ chức
+  mạng, bố trí nhận dạng, vận hành nền (chưa chốt).
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).

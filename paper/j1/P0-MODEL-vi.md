@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # J1 pha 0: mô hình giả lập
 
@@ -24,14 +24,14 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 | Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
 | AI cell, (P0) | AI node loại b đặt được ở mọi cell; gán cell cho AI cell trên cả vùng; H = 5 chặng (tham số tự chỉnh, P0-DEV bước 3), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `p0_ai.py`: phủ tối thiểu giải đúng bằng MILP rồi cân tải, không dùng đường bay; `cc_select.py` (K9 B3) còn dùng được qua `mission.py --k9select` | ràng buộc bộ nhớ B_a và năng lượng trong (P0); H = 5 đã giữ theo mô hình năng lượng ([P0-DEV](P0-DEV-vi.md) mục 6) |
 | Luồng nền | ρ người mỗi giờ mỗi camera, 30 % node là camera, bản ghi 528 B | ρ của phố (20–200) | số cho rừng; tạm dùng 1 và 5 |
-| Năng lượng | ngân sách năm của từng thiết bị: ngủ, đồng bộ và nghe bản tin đánh thức, luồng nền, dựng pha 0, các nhiệm vụ; MAC theo lịch kiểu TSCH (mục 451) | `p0_energy.py` ([P0-DEV](P0-DEV-vi.md) mục 6): Python, trên đường đi đã lập và suy hao trung bình | kiểm trong ns-3 bằng mô hình năng lượng viết trong module của repo; xử lý và bộ nhớ của AI node |
+| Năng lượng | năng lượng năm của từng thiết bị theo bộ phận (radio, MCU, nền, camera và chip AI, LoRa, thẻ nhớ, pin) và hoạt động (vận hành nền, dựng pha 0, nhiệm vụ); MAC theo lịch kiểu TSCH (mục 451–452) | [ENERGY-MODEL](ENERGY-MODEL-vi.md): mức 0 `p0_tsch.py`, mức 1 module ns-3 `wsn-energy`, cộng năm `energy_year.py` | số đo phần nhìn của camera; nhiệm vụ trên bản đồ rừng; dựng pha 0 trong ns-3; mô hình pin có đường xả |
 | Chi phí dựng pha 0 (K7, L5) | beacon đo liên kết, báo bảng liên kết về, phát vai, đường và lịch xuống node | chưa có | đếm khung theo mô hình; kiểm phần beacon trong ns-3 |
 
 ## 2. Thứ tự làm
 
 1. (P0) trên ba bản đồ rừng: xong với ứng viên trời thoáng (mục 4) và với AI node loại b (mục 5). Từ mục 450 pha 0 không dùng đường bay: tổ chức mạng và chọn AI cell ở [P0-DEV](P0-DEV-vi.md).
 2. Mô hình năng lượng pha 0 bằng Python: tuổi thọ pin theo vai (camera thường, node chuyển tiếp luồng nền, CL, gateway, AI node, CH). Xong
-   ngày 02/12 ([P0-DEV](P0-DEV-vi.md) mục 6), còn kiểm trong ns-3.
+   ngày 02/12 ([P0-DEV](P0-DEV-vi.md) mục 6); bản đầy đủ có mức 1 trong ns-3 ngày 03/12 ([ENERGY-MODEL](ENERGY-MODEL-vi.md)).
 3. Quy tắc CL cho rừng và gateway một radio: sửa `deploy-bin`, `river-bin`, kiểm hồi quy như hôm nay.
 4. Chi phí dựng pha 0: mô hình đếm khung (L5), kiểm phần beacon trong ns-3 (K7).
 

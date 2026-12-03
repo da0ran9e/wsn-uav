@@ -1,0 +1,19 @@
+{
+ "map": "p0b-bausau",
+ "H": 5,
+ "rho": 1.0,
+ "plan_on": "static",
+ "seed": 1,
+ "devices": 21211,
+ "cameras": 6430,
+ "sinks": 15,
+ "cells": 107952,
+ "link_cells": 29968,
+ "max_depth": 15,
+ "max_load_fps": 0.2833333333333333,
+ "max_cells_tx": 36,
+ "max_cells_rx": 141,
+ "max_cells_device": 143,
+ "median_J": 318.9273259782211,
+ "max_J": 20954.736354912
+}

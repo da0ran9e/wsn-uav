@@ -1,0 +1,85 @@
+# Parameters of the full energy model (paper/j1/ENERGY-MODEL-vi.md, chatlog 452). One source for p0_tsch.py (plan and
+# level-0 expectation), the command line of wsn-energy-bg (level 1) and energy_year.py (the year).
+# Each entry: value, unit, label, source. Labels: web (looked up 2026-12-03), repo (a note or result already in this repo),
+# chuan (the IEEE 802.15.4 standard), uoc (an estimate of ours, no source yet; a sweep range is given where it matters).
+
+battery:
+  usable_J: {value: 30000, unit: J, label: repo, source: "P0-MODEL section 3: two AA lithium cells, about 30 kJ usable"}
+  nominal_J: {value: 36720, unit: J, label: web, source: "Energizer L91 (Li/FeS2) 3400 mAh at 1.5 V, two in series (ATEX certificate); usable is lower: cut-off voltage, cold"}
+  voltage_V: {value: 3.0, unit: V, label: web, source: "two Li/FeS2 cells in series; CC2652P currents are given at VDDS 3.0 V"}
+  self_discharge_per_year: {value: 0.01, unit: 1/yr, label: uoc, source: "L91 shelf life 15-25 years at 21 C depending on the datasheet version"}
+
+radio:   # TI CC2652P, datasheet SWRS195C (VDDS 3.0 V, DC/DC, 25 C, 2440 MHz)
+  i_rx_A: {value: 6.9e-3, unit: A, label: web, source: "section 7.6, radio receive current (no 802.15.4-specific figure is given)"}
+  i_tx_A: {value: 22.0e-3, unit: A, label: web, source: "section 7.6, high-power PA in 10 dBm configuration, +10 dBm (EVM, VDDR 1.67 V)"}
+  i_txidle_A: {value: 6.9e-3, unit: A, label: uoc, source: "TX_ON with nothing on the air: synthesizer on, PA idle; taken as the receive current"}
+  i_startup_A: {value: 6.9e-3, unit: A, label: uoc, source: "synthesizer start for macTsRxTx (192 us) before RX; taken as the receive current"}
+  tx_power_dBm: {value: 10, unit: dBm, label: repo, source: "params.yaml R7, SIM-G2G-RADIO section 4"}
+  sens_dBm: {value: -100, unit: dBm, label: web, source: "section 7.12: 802.15.4 sensitivity -100 dBm at 1 % PER"}
+
+soc:     # the CC2652P's own MCU (Cortex-M4F)
+  p_standby_W: {value: 3.27e-6, unit: W, label: web, source: "section 7.5: standby 1.09 uA with XOSC_LF (a crystal keeps the slot timing), x 3.0 V"}
+  p_active_W: {value: 1.017e-2, unit: W, label: web, source: "section 7.5: active, CoreMark at 48 MHz, 3.39 mA x 3.0 V"}
+  cpu_tx_s: {value: 1.0e-3, unit: s, label: uoc, source: "MCU awake per sending cell (prepare the radio, handle the ACK); slot breakdown of Vilajosana 2014 (p. 484-485)"}
+  cpu_rx_s: {value: 0.6e-3, unit: s, label: uoc, source: "MCU awake per listening cell"}
+  cpu_check_s: {value: 0.1e-3, unit: s, label: uoc, source: "MCU awake per TX cell with nothing to send (wake from standby 160 us, section 7.14.2)"}
+
+board:
+  p_floor_camera_W: {value: 7.2e-6, unit: W, label: web, source: "PIR Panasonic EKMB (1 uA type) standby 1.9 uA, plus 0.5 uA regulators (uoc), x 3.0 V"}
+  p_floor_sensor_W: {value: 4.5e-6, unit: W, label: uoc, source: "a sensor device: 1 uA sensor plus 0.5 uA regulators, x 3.0 V"}
+
+vision:  # a camera device: image sensor and an MCU-class AI chip, off between triggers
+  camera_share: {value: 0.3, unit: '', label: repo, source: "K9-PARAMS section 5 (0.1 / 0.3 / 1)"}
+  p_on_W: {value: 0.3, unit: W, label: uoc, source: "STM32N6 about 9.4 mJ per YOLOv8n-256 inference of about 29 ms, i.e. about 0.32 W (repo: l1-edge-recognition/edge_devices.md); image sensor under 2 mW (Himax HM01B0, web). Sweep 0.1-1 W"}
+  t_person_s: {value: 3.0, unit: s, label: uoc, source: "wake, detect over a few frames, extract one re-ID vector, sleep. Sweep 1-10 s"}
+  t_false_s: {value: 1.0, unit: s, label: uoc, source: "wake, detect, find nobody, sleep"}
+  false_per_h: {value: 2.0, unit: 1/h, label: uoc, source: "PIR triggers by animals, wind and sun; forest camera traps trigger often. Sweep 0-20"}
+  record_B: {value: 528, unit: B, label: repo, source: "K9-PARAMS section 2, D3: 512-D INT8 re-ID vector and 16 B of time and place"}
+
+traffic:
+  rho_per_h: {value: 1.0, unit: 1/h, label: repo, source: "P0-MODEL: people per hour past a camera in the forest, 1 and 5 for now"}
+
+lora:    # the CH's LoRa radio (Semtech SX1262)
+  p_sleep_W: {value: 1.8e-6, unit: W, label: uoc, source: "sleep with configuration kept, about 0.6 uA, x 3.0 V"}
+  p_cad_W: {value: 1.38e-2, unit: W, label: web, source: "Semtech SX1262 product page: RX 4.6 mA, x 3.0 V"}
+  t_cad_s: {value: 0.010, unit: s, label: uoc, source: "one channel-activity check of a few symbols at SF7-SF9"}
+  cad_period_s: {value: 10, unit: s, label: uoc, source: "the BS can reach a CH within 10 s (p0_energy.py)"}
+
+store:   # the AI node's storage card, powered only to write
+  p_write_W: {value: 0.2, unit: W, label: uoc, source: "SD card writing, about 60 mA at 3.3 V"}
+  rate_Bps: {value: 2.0e+6, unit: B/s, label: uoc, source: "SD card sequential write"}
+  init_s: {value: 0.25, unit: s, label: uoc, source: "power-up and initialisation of the card per flush"}
+  flush_period_s: {value: 3600, unit: s, label: uoc, source: "records kept in RAM and written once an hour"}
+
+mac:     # TSCH-like scheduled MAC (IEEE 802.15.4 TSCH, reduced)
+  slot_us: {value: 10000, unit: us, label: chuan, source: "default TSCH timeslot template, 2.4 GHz"}
+  tx_offset_us: {value: 2120, unit: us, label: chuan, source: "macTsTxOffset"}
+  rx_offset_us: {value: 1020, unit: us, label: chuan, source: "macTsRxOffset"}
+  rx_wait_us: {value: 2200, unit: us, label: chuan, source: "macTsRxWait (guard)"}
+  rx_ack_delay_us: {value: 800, unit: us, label: chuan, source: "macTsRxAckDelay"}
+  ack_wait_us: {value: 400, unit: us, label: chuan, source: "macTsAckWait"}
+  tx_ack_delay_us: {value: 1000, unit: us, label: chuan, source: "macTsTxAckDelay"}
+  rx_tx_us: {value: 192, unit: us, label: chuan, source: "macTsRxTx, aTurnaroundTime 12 symbols"}
+  frame_len: {value: 6000, unit: slots, label: uoc, source: "slotframe of 60 s: every link has at least one cell a minute (p0_energy.py --tmin)"}
+  eb_per_frame: {value: 2, unit: '', label: uoc, source: "a beacon every 30 s: TSCH needs a sync within about 43 s at 2.6 ms guard and 60 ppm (Vilajosana 2014, p. 487)"}
+  alloc: {value: 2.0, unit: '', label: uoc, source: "cells per link: twice the attempts the planned load needs (p0_energy.py --alloc)"}
+  max_retries: {value: 7, unit: '', label: uoc, source: "retransmissions of a data frame (the default of Contiki-NG's TSCH)"}
+  queue_cap: {value: 64, unit: frames, label: uoc, source: "frames a device holds for its parent"}
+  payload_B: {value: 99, unit: B, label: repo, source: "params.yaml R5: record bytes per frame"}
+  mac_overhead_B: {value: 11, unit: B, label: chuan, source: "frame control, sequence, PAN id, two short addresses, FCS"}
+  ack_B: {value: 12, unit: B, label: uoc, source: "enhanced ACK with time correction (Vilajosana 2014, p. 487: 12 B)"}
+  eb_B: {value: 50, unit: B, label: uoc, source: "enhanced beacon, 26-127 B depending on its IEs (Vilajosana 2014, p. 487)"}
+  reuse_m: {value: 500, unit: m, label: uoc, source: "a cell's slot and channel offset are not reused within this distance of its two ends"}
+
+channel:
+  coherence_s: {value: 0.1, unit: s, label: repo, source: "Rayleigh blocks of 100 ms (P0-MODEL)"}
+  rician_K: {value: 0.0, unit: '', label: repo, source: "Rayleigh"}
+  max_loss_dB: {value: 130, unit: dB, label: uoc, source: "a listener beyond 130 dB of loss (-120 dBm at +10 dBm) is not reached"}
+
+year:
+  setups_per_year: {value: 12, unit: 1/yr, label: uoc, source: "phase 0 redone once a month"}
+  probe_s: {value: 60, unit: s, label: uoc, source: "awake per setup to measure links (p0_energy.py --probe)"}
+  missions_per_year: {value: 12, unit: 1/yr, label: uoc, source: "searches a year"}
+  mission_CL_J: {value: 2.97, unit: J, label: repo, source: "P0-INSIGHTS M2 policy C, k8 urban: CL, AI node, CH"}
+  mission_gateway_J: {value: 3.76, unit: J, label: repo, source: "same, gateway"}
+  mission_other_J: {value: 1.64, unit: J, label: repo, source: "same, other devices"}

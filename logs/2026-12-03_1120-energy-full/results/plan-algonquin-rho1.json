@@ -1,0 +1,19 @@
+{
+ "map": "p0b-algonquin",
+ "H": 5,
+ "rho": 1.0,
+ "plan_on": "static",
+ "seed": 1,
+ "devices": 20420,
+ "cameras": 6178,
+ "sinks": 17,
+ "cells": 102132,
+ "link_cells": 27944,
+ "max_depth": 15,
+ "max_load_fps": 0.2816666666666666,
+ "max_cells_tx": 37,
+ "max_cells_rx": 130,
+ "max_cells_device": 132,
+ "median_J": 318.93676235385976,
+ "max_J": 19196.203595424002
+}

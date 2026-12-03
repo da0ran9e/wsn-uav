@@ -1,0 +1,19 @@
+{
+ "map": "p0b-kego",
+ "H": 5,
+ "rho": 1.0,
+ "plan_on": "static",
+ "seed": 1,
+ "devices": 20587,
+ "cameras": 6237,
+ "sinks": 19,
+ "cells": 102616,
+ "link_cells": 28002,
+ "max_depth": 14,
+ "max_load_fps": 0.28166666666666657,
+ "max_cells_tx": 51,
+ "max_cells_rx": 119,
+ "max_cells_device": 121,
+ "median_J": 318.93534532855574,
+ "max_J": 19706.48096784
+}

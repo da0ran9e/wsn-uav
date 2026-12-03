@@ -103,3 +103,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-01_1642-p0-dev/` | pha 0 không dùng đường bay: --phase0 không lập tour, chọn AI cell gán cả vùng (MILP), deploy Python (CL, CH tâm cụm, cặp gateway qua biên cụm) (mục 450) |
 | `2026-12-02_1425-p0-energy/` | mô hình năng lượng pha 0: năng lượng năm của từng thiết bị, ba MAC, H = 5 và 6, ρ 0,2–10 (mục 451) |
 | `2026-12-02_1430-lrwpan-report/` | chương trình tái hiện tối giản lỗi lr-wpan trên ns-3.49, có và không có bản vá; báo cáo kỹ thuật cho issue (mục 451) |
+| `2026-12-03_1120-energy-full/` | mô hình năng lượng đầy đủ: build module ns-3 wsn-energy, lịch pha 0 trên liên kết đo được, mức 1 một giờ cho ba bản đồ ở ρ = 1 và Kẻ Gỗ ở ρ = 5, cộng năm, hình (mục 452) |

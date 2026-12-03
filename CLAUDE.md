@@ -148,6 +148,7 @@ repo và ước lượng chi phí từng bước: `docs/REORG-GUIDE-vi.md`.
 | `logs/` | log chạy chương trình theo `<ngày-giờ>-<tên>/`, mỗi thư mục một README; chỉ mục `logs/INDEX.md` (thêm một dòng mỗi thư mục mới) | — |
 | `docs/` | `chatlog/`, `progress/TIMELINE-vi.md` (công việc theo mốc thời gian, chỗ bắt đầu đọc), `progress/HANDOFF.md`, `EXPERIMENTS-INDEX.md` (mã thí nghiệm, số liệu trong paper), `DOCS-INDEX.md` (tài liệu theo trạng thái, sinh tự động), `REORG-GUIDE-vi.md`, insights | — |
 | `uav-sar/` | thí nghiệm A2G-RUN, A2G-SWEEP, G2G-CHAIN (mục 1–8) | `uav-sar/CLAUDE.md` |
+| `wsn-energy/` | module ns-3 của mô hình năng lượng đầy đủ (MAC theo lịch kiểu TSCH, năng lượng từng bộ phận, kênh rừng); symlink vào `ns3-dev/src`, dựng bằng `tools/ns3-setup.sh`; tài liệu `paper/j1/ENERGY-MODEL-vi.md` | — |
 | `uav-coop/`, `uav-coop2/` | cơ chế Manifest và River trên một cluster (mục 9–55); tài liệu đã đóng, nhưng mã ns-3 của chúng (`deploy`, `pass`, `river`) vẫn là binary của mô phỏng hiện tại | — |
 | `archive/` | `wsn-uav-legacy/` (mã wsn-uav cũ scenario 1–4, tài liệu và visualize cũ) | `archive/wsn-uav-legacy/models/CLAUDE.md` |
 | `paper/archive/` | bản nháp paper đã bị thay thế | — |

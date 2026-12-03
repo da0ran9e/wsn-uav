@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450)
 
@@ -166,7 +166,7 @@ B_a); số lần dựng pha 0 và số nhiệm vụ mỗi năm là giả định
 ## 7. Việc tiếp theo
 
 1. Kiểm mô hình năng lượng trong ns-3: mô hình năng lượng radio viết trong module của repo, đọc trạng thái PHY qua trace source của lr-wpan,
-   không sửa mã ns-3 gốc (quy tắc mục 451).
+   không sửa mã ns-3 gốc (quy tắc mục 451). Xong ngày 03/12 thành mô hình đầy đủ: [ENERGY-MODEL](ENERGY-MODEL-vi.md).
 2. Ghi vai mới vào tệp của deploy (`c<k>-nodes-s35.csv`, cặp gateway qua biên cụm) để pha 1 dùng; River vẫn chạy theo cụm, cụm nào có AI cell
    thì phát truy vấn tới AI cell đó.
 3. Giảm tải cho gateway sát AI cell (xoay vai, nhiều cặp gateway); gateway một radio (M4); chi phí dựng pha 0 (L5, K7).

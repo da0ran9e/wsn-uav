@@ -135,6 +135,10 @@ thực tế, nguyên nhân trong mã, bản vá, kiểm thử. Bản vá và bá
 lượng radio) viết trong module của repo, nối vào ns-3 qua API và trace source, không sửa lớp của ns-3. Gửi issue lên ns-3 cần người
 dùng đồng ý.
 
+**Tóm tắt ngữ cảnh (mục 453):** mục 9 cuối file là bản tóm tắt ngữ cảnh trò chuyện, đọc trước khi làm việc. Khi một tin nhắn
+mở hướng nghiên cứu mới, đổi nhánh tư duy, chốt một quyết định quan trọng hay đặt quy tắc mới, thêm một dòng vào mục 9 (kèm số mục
+chatlog) trong cùng commit với chatlog. Quyết định cũ bị thay thì sửa dòng cũ, ghi "thay bởi mục N", không xoá.
+
 **Trạng thái và kế hoạch:** đọc `docs/progress/HANDOFF.md` trước khi làm tiếp việc dở. Việc cho J1 chia hai nhánh lý
 thuyết và kỹ thuật trong `paper/j1/PLAN-TRACKS-vi.md`: nhận việc, báo cáo ngắn và đánh dấu xong ngay trong file đó. Kế hoạch tái tổ chức
 repo và ước lượng chi phí từng bước: `docs/REORG-GUIDE-vi.md`.
@@ -263,6 +267,66 @@ Rút từ tám lần viết lại một đoạn phát biểu bài toán (chatlog
   qua, nên không thiết bị nào nhận đủ dữ liệu trực tiếp từ UAV. Phần còn thiếu phải được mạng mặt đất chuyển tiếp. Khó khăn
   chính là phải đồng thời chọn đường bay và phương án chuyển tiếp dưới mặt đất, sao cho các thiết bị đích nhận đủ dữ liệu
   trong thời gian ngắn nhất."
+
+## 9. Tóm tắt ngữ cảnh nghiên cứu (mục 453)
+
+Bản gốc là `docs/chatlog/`; phần này chỉ giữ những gì cần nhớ. Lời mới hơn thắng lời cũ. Việc đang làm và báo cáo:
+`docs/progress/TIMELINE-vi.md`.
+
+### Đề tài
+SigDrop: tìm người mất tích bằng mạng thiết bị mặt đất năng lượng thấp (802.15.4) làm cảm biến và UAV làm phương tiện chở truy vấn.
+UAV cánh bằng phát truy vấn (bộ ảnh khoảng 400 KB) một lượt; mạng mặt đất chuyển phần còn thiếu tới các AI node theo kế hoạch tính
+trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh. Bài ICC đã nộp (mục 265); đang làm bài journal J1, kịch bản rừng.
+
+### Quy tắc đã chốt (ngoài các mục 6–8)
+- Chỉ dùng ảnh không chữ cho người dùng, bản có nhãn lưu riêng (mục 63, 131).
+- Không sửa đề xuất `research_notes/proposal/SIGDROP-PROPOSAL-vi.md` từ việc thử nghiệm; thử nghiệm ghi file riêng (mục 303).
+- PDF và toàn văn bài báo không commit vào repo này (repo công khai); toàn văn và bản dịch chỉ để ở repo riêng `da0ran9e/sigdrop-fulltext`,
+  không chép nội dung sang đây (mục 311, 401–403, 442–443).
+- Ghi chú ngay mọi bài báo người dùng gửi, không cần hỏi (mục 446).
+- Bản đồ cấm bay chính thức (cambay.mod.gov.vn) là dữ liệu mật, không dùng làm dữ liệu.
+- Không đưa email hay thông tin cá nhân của người dùng ra dịch vụ ngoài.
+- Phiên phụ chỉ để hỏi khái niệm thì không ghi chatlog, không sửa repo (mục 415).
+- Phiên cloud phụ phải đóng hẳn khi xong để không tốn hạn mức (mục 210).
+- Không sửa mã nguồn ns-3 gốc trừ bug có báo cáo đủ để tạo issue; gửi issue cần người dùng đồng ý (mục 451; báo cáo lr-wpan đang chờ,
+  mục 452).
+- Báo cáo công việc ghi vào `docs/progress/TIMELINE-vi.md`, hạn chế tạo file báo cáo mới (mục 451).
+- Viết đoạn phát biểu bài toán theo mục 8, phần "Đoạn phát biểu bài toán" (mục 426).
+
+### Các hướng đã đi qua (theo thời gian)
+- Mục 1–8: `uav-sar`, thử A2G và G2G trên dải node.
+- Mục 9–32: `uav-coop`, lưới lục giác R = 100 m, CL/CH, Manifest, chia sẻ trong cell. Đóng ở mục 33.
+- Mục 33–55: `uav-coop2`, cơ chế River/Axe/Bank/Circle theo cell, tính trước tại trạm gốc; ns-3 với MAC 802.15.4 đầy đủ, 7 màu kênh.
+- Mục 56–169: `uav-l2`, miền có hồ, chia cụm k-medoids ≤ 80 cell, chọn đường bay qua CH (CHORD), thử MEANDER/SWATH (gác ở mục 159);
+  baseline FC (fountain code), DN.
+- Mục 83–114: lớp 1, nhận dạng tại node (re-ID mở, ưu tiên không bỏ sót, điểm theo manh mối có trọng số).
+- Mục 170–264: paper ICC, LM-Tour (đường bay theo bộ dự đoán học từ ns-3), chiến dịch nhiều seed, so Deluge, sai số quỹ đạo, takeover.
+- Mục 265–315: nộp ICC; tái tổ chức repo; đề cương sau ICC (pha 0, fountain code, takeover không oracle, định lý); ghi chú tài liệu.
+- Mục 316–325: quy tắc viết tiếng Việt; J1 chia hai nhánh lý thuyết và kỹ thuật (`paper/j1/PLAN-TRACKS-vi.md`).
+- Mục 326–407: bối cảnh J1 bản đô thị (mạng dùng chung kiểu Sidewalk), K9 đặt AI node, bản đồ OSM, ba bài toán cốt lõi, mẫu phát biểu
+  từ 7 bài. Đóng gói ở `paper/j1/archive/urban-v1/` (mục 408).
+- Mục 408–413: chuyển J1 sang rừng quốc gia, khu bảo tồn; mật độ thật thấp hơn giả định nhiều, coi mật độ cao là giả định cho tương lai
+  (mục 409); giữ 802.15.4 2,4 GHz (mục 410); rừng đất thấp làm kịch bản chính, vườn núi để mở rộng (mục 411). Sau bối cảnh phải dựng dàn
+  ý trước rồi mới viết bản nháp (mục 413).
+- Mục 414–416: tiên nghiệm đều, không có điểm thấy cuối (mục 414); người đi qua nhiều cell, c\* là vị trí hiện tại, vết cũ cũng cho
+  điểm cao (mục 416); bộ ký hiệu mới (`paper/j1/STATEMENT-vi.md`). Câu mở: truy vấn ảnh hay vector khi mạng chung chủ
+  (`paper/j1/CONTEXT-vi.md` mục 8); trần 80 cell là thiết kế, lý giải bằng quãng bay của một bản truy vấn (mục 9 của CONTEXT).
+- Mục 417–440: bài toán tổng quát và cây vấn đề: ba trụ cột V1 bố trí điểm xử lý (P0), V2 phân phối dữ liệu từ nguồn di động (P1,
+  trung tâm), V3 tìm kiếm theo thông tin đến dần (P2); tầng trung gian mô hình, quyết định, thích nghi (`paper/j1/PROBLEM-TREE-vi.md`,
+  sơ đồ `paper/j1/figures/problem-tree.drawio`).
+- Mục 443–448: kế hoạch giả lập bản rừng (`paper/j1/SIM-PLAN-vi.md`); dựng lại ns-3.46, vá lỗi lr-wpan; bản đồ rừng thật có hồ, đầm
+  (Kẻ Gỗ, Algonquin, đối chứng Bàu Sấu); R chung cả mạng, chọn theo chất lượng kênh và mật độ, không cố giữ 100 m (mục 444–447); kênh G2G
+  rừng theo Azevedo 2011; pha 2 để sau; chưa chạy pha 1, hoàn thiện pha 0 trước (mục 448).
+- Mục 449–452: AI node loại b (chạy pin, chip AI tiết kiệm, đặt được ở mọi cell), H là tham số tự chỉnh (mặc định 5) (mục 449); pha 0
+  một chiều, không dựa vào đường bay, kế hoạch bay tính sau và không quay lại sửa pha 0 (mục 451, thay tiền đề "lặp P0–P1" của mục 415);
+  mô hình năng lượng đầy đủ, mở rộng được nhiều mức chi tiết, module ns-3 `wsn-energy` (mục 451–452, `paper/j1/ENERGY-MODEL-vi.md`).
+- Mục 453: thêm phần tóm tắt này.
+
+### Quyết định hiện hành của J1 (bản rừng)
+- Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).
+- (P1) tối thiểu phân vị có trọng số $C_{90}$ của thời điểm hoàn tất, trọng số $w_a$ là phần vùng giao cho AI cell $a$ (mục 415).
+- Năng lượng là ràng buộc của (P1); (P0) để mở (mục 415), mô hình năng lượng pha 0 đang làm (mục 451–452).
+- Một UAV ở pha 1; rừng phẳng hoặc thoải; chỉ xét nhiệm vụ có ít nhất một thiết bị thấy người (mục 411, 415).
 
 ---
 

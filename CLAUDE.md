@@ -332,6 +332,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   (rải giãn cách gần đều, cell tự dựng bằng thuật toán phân tán, CH chọn từ ứng viên năng lực cao); chi tiết chốt ở mục 460.
 - Mục 461–463: mô tả lại hai thuật toán (dựng cell, chọn CH), sửa hai việc nhỏ, cải tiến nhẹ trong giới hạn dưới 1 triệu token; bước
   tiếp theo của việc kiểm lại là phần chọn AI node (mục 463).
+- Mục 464: chọn AI cell sau khi đã dựng đủ lưới cell và cụm, mạng đã chạy một thời gian để trạm gốc có đủ dữ liệu (cặp CGW, ETX đo
+  được); AI cell trùng cell tâm thì AI node kiêm CH và CL; H giữ theo chặng cell; mô hình tải dùng ETX của từng cell thay hằng số.
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).
@@ -346,6 +348,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   Chi tiết (mục 460): hai lớp thiết bị, 5 % node mạnh (pin, MCU, LoRa) là ứng viên CH; CL là node năng lực cao nhất trong số node có ETX
   trung bình trong cell không quá 10 % so với node tốt nhất; trạm gốc chọn CH bằng k-medoids có sức chứa, tâm ở cell có ứng viên, cụm
   liền, số cell mỗi cụm gần bằng nhau.
+- Chọn AI node (mục 464): trạm gốc chọn AI cell sau khi lưới cell và cụm đã dựng và mạng đã chạy một thời gian, trên dữ liệu đo được;
+  H tính theo chặng cell; AI node kiêm CH khi AI cell trùng cell tâm cụm.
 
 ---
 

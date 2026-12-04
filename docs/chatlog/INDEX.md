@@ -469,3 +469,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 461 | 2026-12-04 | yêu cầu · mô tả lại thuật toán dựng cấu trúc cell và thuật toán chọn CH cân bằng tải | [2026-12](2026-12.md) |
 | 462 | 2026-12-04 | yêu cầu · sửa hai việc nhỏ: chọn CH dừng khi bộ tâm lặp lại; bảng định tuyến xuất chặng tới CGW | [2026-12](2026-12.md) |
 | 463 | 2026-12-04 | kế hoạch · cải tiến nhẹ hai thuật toán (dưới 1 triệu token), trình bày lại, rồi kiểm phần chọn AI node | [2026-12](2026-12.md) |
+| 464 | 2026-12-04 | quyết định · chọn AI cell sau khi dựng đủ cell và cụm, mạng chạy một thời gian, trạm gốc đủ dữ liệu; AI node kiêm CH khi trùng cell tâm; H theo chặng cell; tải theo ETX từng cell | [2026-12](2026-12.md) |

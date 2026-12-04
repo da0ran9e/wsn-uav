@@ -1,6 +1,6 @@
 """(P0) without the flight (chatlog 450): choose the AI cells from phase-0 data only, for AI nodes of type (b) (any cell).
 
-    python3 p0_ai.py WORK OUT_DIR [--H 3,4,5,6,8,10] [--rho 1,5] [--fcam 0.3] [--umax 0.1] [--limit 300]
+    python3 p0_ai.py WORK OUT_DIR [--H 3,4,5,6,8,10] [--rho 1,5] [--fcam 0.3] [--umax 0.1] [--limit 300] [--cells DIR]
 
 WORK: a forest mission folder after `mission.py --forest ... --phase0` (map.json, domain-cells.csv, clusters.csv,
 c<k>-nodesin.csv); nothing of the tour or of River is read.
@@ -17,7 +17,15 @@ then, keeping the number, swaps of one AI cell for another that lower the busies
 devices). Load model of bg_load.py (K9 B1): a cell's records follow the straightest shortest cell path to its AI cell,
 HE frames per packet at both end cells, HT in the cells between, one on every gateway pair; TAU seconds per frame.
 Busy share of a medium at rho people/h per camera: busy per unit rate x fcam x rho / 3600 x 528 B.
-Writes OUT_DIR/p0ai-<map>.csv (one row per variant and H) and ai-<map>-<variant>-H<H>.csv (q,r of the AI cells).
+With --cells (chatlog 464), the base station chooses once the cells and clusters are built and the network has run for a
+while, on what it has measured: DIR is the output of p0_cells.py for this map. The cell graph is then the CGW pairs that exist
+(adjacent pairs without one are left out), and the load model takes the ETX of the routing tables instead of HE and HT: a
+cell's own records cost the mean ETX from its nodes to the CGW toward the next cell (to the CL in the AI cell), a flow
+crossing a cell the ETX between the CGW it enters by and the CGW it leaves by, a flow reaching the AI cell the ETX from the
+entry CGW to the CL (the AI node, placed near the middle of the cell, holds the CL role), a gateway pair the ETX of its link.
+An AI cell that is also the centre cell of a cluster gets its AI node as CH too (chatlog 464); the outputs mark those cells.
+Writes OUT_DIR/p0ai-<map>.csv (one row per variant and H) and ai-<map>-<variant>-H<H>.csv (q,r of the AI cells; with --cells
+also ch, 1 where the AI node is the CH).
 """
 import argparse, collections, csv, glob, json, math, os, sys, time
 
@@ -36,7 +44,7 @@ SIZE = 528
 
 
 class Domain:
-    def __init__(s, W):
+    def __init__(s, W, cells=None):
         ch = json.load(open(f"{W}/map.json"))["channel"]
         s.rl = G.link_range(ch["pl0"], ch["n"])
         s.cl = {(int(r["q"]), int(r["r"])): int(r["cluster"]) for r in csv.DictReader(open(f"{W}/clusters.csv"))}
@@ -57,6 +65,64 @@ class Domain:
                 if g in s.idx:
                     s.edges.append((s.idx[h], s.idx[g]))
                     s.weak += np.min(np.linalg.norm(P[:, None] - np.array(pos[g])[None], axis=2)) > s.rl
+        s.src, s.ch = None, set()
+        if cells:
+            s.measured(cells, os.path.basename(W.rstrip("/")))
+
+    def measured(s, C, name):
+        """Chatlog 464: the graph of the CGW pairs that exist and the ETX inside every cell, from p0_cells.py's output C."""
+        N = len(s.cells)
+        s.dir = np.full((N, N), -1, int)   # dir[i, j]: the direction (index in NB) of the adjacent cell j seen from cell i
+        for h, i in s.idx.items():
+            for k, d in enumerate(NB):
+                g = (h[0] + d[0], h[1] + d[1])
+                if g in s.idx:
+                    s.dir[i, s.idx[g]] = k
+        s.gw = np.full((N, 6), np.nan)   # ETX of the CGW link toward each direction
+        gw, edges = {}, []
+        for r in csv.DictReader(open(f"{C}/{name}-cgw.csv")):
+            a, b = (int(r["qA"]), int(r["rA"])), (int(r["qB"]), int(r["rB"]))
+            if a in s.idx and b in s.idx:
+                i, j = s.idx[a], s.idx[b]
+                edges.append((i, j))
+                gw[(i, j)], gw[(j, i)] = int(r["gwA"]), int(r["gwB"])
+                s.gw[i, s.dir[i, j]] = s.gw[j, s.dir[j, i]] = 1 / float(r["quality"])
+        s.weak, s.edges = len(s.edges) - len(edges), edges   # weak: adjacent pairs without a CGW
+        s.src = np.full((N, 6), np.nan)     # mean ETX from the nodes of a cell to its CGW toward each direction
+        s.tr = np.full((N, 6, 6), np.nan)   # ETX from the CGW toward one direction to the CGW toward another
+        s.dst = np.full((N, 6), np.nan)     # ETX from the CGW toward a direction to the CL
+        s.own = np.zeros(N)                 # mean ETX from the nodes of a cell to its CL
+        serves = collections.defaultdict(list)   # CGW node: [(its cell, the direction it serves)]
+        for (i, j), g in gw.items():
+            serves[g].append((i, s.dir[i, j]))
+        acc_src, acc_own = collections.defaultdict(list), collections.defaultdict(list)
+        for r in csv.DictReader(open(f"{C}/{name}-routes.csv")):
+            h = (int(r["q"]), int(r["r"]))
+            if h not in s.idx:
+                continue
+            i, j, e = s.idx[h], int(r["node"]), float(r["etx"])
+            if r["role"] == "CL":
+                acc_own[i].append(e)
+                for i2, k in serves.get(j, ()):
+                    if i2 == i:
+                        s.dst[i, k] = e
+            else:
+                t = (int(r["toward_q"]), int(r["toward_r"]))
+                if t not in s.idx:
+                    continue
+                k_out = s.dir[i, s.idx[t]]
+                acc_src[(i, k_out)].append(e)
+                for i2, k_in in serves.get(j, ()):
+                    if i2 == i:
+                        s.tr[i, k_in, k_out] = e
+        for (i, k), v in acc_src.items():
+            s.src[i, k] = np.mean(v)
+        for i, v in acc_own.items():
+            s.own[i] = np.mean(v)
+        has = np.isfinite(s.gw)
+        assert (np.isfinite(s.src) == has).all() and (np.isfinite(s.dst) == has).all(), "a CGW without its routes"
+        assert (np.isfinite(s.tr) == (has[:, :, None] & has[:, None, :])).all(), "two CGWs of a cell without a route"
+        s.ch = {s.idx[(int(r["q"]), int(r["r"]))] for r in csv.DictReader(open(f"{C}/{name}-ch.csv"))}
 
     def graph(s, members=None):
         """Hop matrix and straightest next-hop table over all cells, or over the cells `members` only."""
@@ -83,6 +149,7 @@ class Domain:
         key = D[S][:, cells] + np.linalg.norm(s.xy[S][:, None] - s.xy[cells][None], axis=2) * 1e-6
         a = S[np.argmin(key, axis=0)]
         cellfr, ek, ev, into = np.zeros(N), [], [], []
+        etx = s.src is not None   # measured costs (chatlog 464), else HE and HT
         for t in S:   # the flows toward t form a tree along nxt[t]; add them up level by level, farthest first
             src = cells[a == t]
             own = np.zeros(N); own[src] = s.n[src] / PKT
@@ -90,10 +157,20 @@ class Domain:
             into.append(s.n[src].sum())
             for L in range(int(D[t, src].max()), 0, -1):
                 x = np.flatnonzero((D[t] == L) & (f > 0))
-                np.add.at(f, nxt[t, x], f[x])
-                ek.append(np.minimum(x, nxt[t, x]) * N + np.maximum(x, nxt[t, x])); ev.append(f[x])
-            cellfr += HE * own + HT * (f - own)
-            cellfr[t] += (HE - HT) * (f[t] - own[t])   # the AI cell is an end cell for every flow it takes in
+                p = nxt[t, x]
+                np.add.at(f, p, f[x])   # f[x] is complete: the cells farther out were added at the levels before
+                ek.append(np.minimum(x, p) * N + np.maximum(x, p)); ev.append(f[x] * (s.gw[x, s.dir[x, p]] if etx else 1.0))
+                if etx:
+                    np.add.at(cellfr, x, own[x] * s.src[x, s.dir[x, p]])
+                    end = p == t
+                    np.add.at(cellfr, p[end], f[x[end]] * s.dst[p[end], s.dir[p[end], x[end]]])
+                    pm, xm = p[~end], x[~end]
+                    np.add.at(cellfr, pm, f[xm] * s.tr[pm, s.dir[pm, xm], s.dir[pm, nxt[t, pm]]])
+            if etx:
+                cellfr[t] += own[t] * s.own[t]
+            else:
+                cellfr += HE * own + HT * (f - own)
+                cellfr[t] += (HE - HT) * (f[t] - own[t])   # the AI cell is an end cell for every flow it takes in
         ek, ev = np.concatenate(ek) if ek else np.zeros(0, int), np.concatenate(ev) if ev else np.zeros(0)
         edge = np.bincount(np.unique(ek, return_inverse=True)[1], weights=ev) if len(ek) else np.zeros(1)
         d = D[a, cells]
@@ -142,13 +219,14 @@ def main():
     ap.add_argument("--fcam", type=float, default=0.3)
     ap.add_argument("--umax", type=float, default=0.1)
     ap.add_argument("--limit", type=float, default=300.0, help="time limit of one MILP, s")
+    ap.add_argument("--cells", default="", help="p0_cells.py output for this map: choose on what was measured (chatlog 464)")
     A = ap.parse_args()
     W = A.work.rstrip("/")
     name = os.path.basename(W)
     os.makedirs(A.out, exist_ok=True)
-    dom = Domain(W)
-    print(f"{name}: {len(dom.cells)} cells, {int(dom.n.sum())} devices, {len(dom.edges)} cell links, {dom.weak} weak "
-          f"(closest devices farther apart than R_L = {dom.rl:.0f} m)")
+    dom = Domain(W, A.cells)
+    print(f"{name}: {len(dom.cells)} cells, {int(dom.n.sum())} devices, {len(dom.edges)} cell links, {dom.weak} " +
+          ("adjacent pairs without a CGW" if A.cells else f"weak (closest devices farther apart than R_L = {dom.rl:.0f} m)"))
     Dg, ng = dom.graph()
     clusters = collections.defaultdict(list)
     for h, i in dom.idx.items():
@@ -178,9 +256,13 @@ def main():
             rows.append(dict(variant=v, H=H, ai=len(S), status=st, busy_unit=r[0], busy_unit_before=u0, far=r[1],
                              devices_into_busiest=int(r[2]), mean_hops=r[3] / dom.n.sum(),
                              **{f"busy_rho{rho:g}": share[rho] for rho in rhos},
-                             ok_umax=all(x <= A.umax for x in share.values())))
+                             ok_umax=all(x <= A.umax for x in share.values()),
+                             **({"ai_on_ch": len(set(S) & dom.ch)} if A.cells else {})))
             with open(f"{A.out}/ai-{name}-{v}-H{H}.csv", "w") as f:
-                f.write("q,r\n" + "".join(f"{dom.cells[i][0]},{dom.cells[i][1]}\n" for i in sorted(S)))
+                if A.cells:
+                    f.write("q,r,ch\n" + "".join(f"{dom.cells[i][0]},{dom.cells[i][1]},{int(i in dom.ch)}\n" for i in sorted(S)))
+                else:
+                    f.write("q,r\n" + "".join(f"{dom.cells[i][0]},{dom.cells[i][1]}\n" for i in sorted(S)))
         print(f"H {H}: global {len(res['global'][0])} AI cells, per cluster {len(res['cluster'][0])} "
               f"({time.time() - t0:.0f} s)")
     with open(f"{A.out}/p0ai-{name}.csv", "w") as f:

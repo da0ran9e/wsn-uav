@@ -423,14 +423,52 @@ khung mỗi gói và đường đứt là 1,5 khung mỗi gói của mô hình t
 1. Chọn AI cell lúc nào, trên đồ thị nào. Nếu AI node được mang tới cell sau khi mạng đã dựng cell (cùng lúc trạm gốc chọn CH), trạm gốc
    dùng được đồ thị cặp CGW có thật; sửa nhỏ trong `p0_ai.py` là hết phủ hụt ở 100/km². Nếu AI node được rải cùng lượt với node thường theo
    kế hoạch tính trước từ bản đồ thì chưa có liên kết đo được, và cần chừa biên, ví dụ phủ trong H − 1 chặng quanh các cặp cell kề dễ thiếu
-   CGW. Tôi đề xuất cách đầu.
+   CGW. Tôi đề xuất cách đầu. Đã chốt ở mục 464: chọn sau khi đã dựng cell và cụm, trên dữ liệu đo (mục 3.4).
 2. Vai khi AI cell trùng cell tâm. Có ba cách: (a) cấm đặt AI cell ở cell tâm, thêm một ràng buộc vào bài phủ, gần như không tốn thêm AI cell
    với cách cả vùng; (b) AI node làm CL, CH vẫn là node mạnh riêng, bỏ phần gộp của mục 463 ở cell đó; (c) AI node kiêm luôn CH, vì nó đã
-   có LoRa để báo kết quả đối sánh. Tôi đề xuất (c) nếu LoRa của AI node đủ tầm về trạm gốc, không thì (a).
+   có LoRa để báo kết quả đối sánh. Tôi đề xuất (c) nếu LoRa của AI node đủ tầm về trạm gốc, không thì (a). Đã chốt (c) ở mục 464.
 3. Hằng số tải. Thay 1,5 và 1,7 bằng ETX lấy từ bảng định tuyến của từng cell: ở cell trung chuyển là ETX giữa CGW vào và CGW ra, ở cell
-   nguồn là từ node tới CGW ra, ở cell đích là từ CGW vào tới AI node. Việc này cần nối `p0_ai.py` với đầu ra của `p0_cells.py`, chưa làm.
+   nguồn là từ node tới CGW ra, ở cell đích là từ CGW vào tới AI node. Việc này cần nối `p0_ai.py` với đầu ra của `p0_cells.py`. Đã làm
+   theo mục 464 (mục 3.4).
 4. Nghĩa của H. H tính bằng chặng cell, nên khi R đổi theo mật độ, cùng H = 5 ứng với 0,9 km và khoảng 13 lần truyền cho một bản ghi đi xa
    nhất ở 816/km², nhưng 2,5 km và khoảng 20 lần truyền ở 100/km². Nếu H là giới hạn trễ hay năng lượng của mỗi bản ghi thì nên tính theo
-   ETX hay số chặng node; nếu H chỉ là tham số chỉnh thì giữ nguyên.
+   ETX hay số chặng node; nếu H chỉ là tham số chỉnh thì giữ nguyên. Mục 464 giữ H theo chặng cell.
 5. Vị trí AI node trong cell. AI node được đặt có chủ đích nên đặt được gần giữa cell; khi đó quy tắc bầu CL (năng lực cao nhất trong số
-   node gần giữa) tự chọn nó. Cần chốt AI node được ép làm CL hay để quy tắc chung chọn.
+   node gần giữa) tự chọn nó. Cần chốt AI node được ép làm CL hay để quy tắc chung chọn. Hiện giữ như P0-MODEL: AI node đặt gần giữa cell
+   và làm CL của AI cell.
+
+### 3.4 Chọn AI cell trên dữ liệu đo (mục 464)
+
+Bạn chốt ở mục 464: trạm gốc chọn AI cell sau khi lưới cell và cụm đã dựng xong và mạng đã chạy một thời gian, nên trạm gốc có dữ liệu đo
+được; AI cell trùng cell tâm cụm thì AI node kiêm CH và CL; H giữ theo chặng cell; mô hình tải dùng ETX của từng cell. Tôi hiểu "tập ứng viên
+cho AI node" là tập AI cell trạm gốc chọn ra, và mọi cell có thiết bị vẫn là ứng viên vì AI node loại b đặt được ở mọi cell. Lưu lượng của mỗi
+cell vẫn tính từ số thiết bị, chưa dùng lưu lượng đo ([log](../../logs/2026-12-04_1611-ai-measured/README.md)).
+
+`p0_ai.py --cells DIR` đọc đầu ra của `p0_cells.py` cho bản đồ đó:
+
+- Đồ thị cell chỉ gồm các cặp CGW có thật.
+- Bản ghi của một cell tốn ETX trung bình từ node tới CGW hướng về cell kế tiếp. Luồng đi qua một cell tốn ETX giữa CGW vào và CGW ra. Luồng
+  tới AI cell tốn ETX từ CGW vào tới CL, vì AI node đặt gần giữa cell và giữ vai CL. Bản ghi của chính AI cell tốn ETX trung bình từ node tới
+  CL. Mỗi cặp gateway tốn ETX của liên kết CGW.
+- Tệp kết quả đánh dấu AI cell trùng cell tâm (cột `ch`); AI node ở đó là CH.
+
+Không có `--cells` thì `p0_ai.py` chạy như cũ và ghi lại đúng từng byte kết quả trước, vì `p0_energy.py` và `p0_tsch.py` còn dùng cách cũ.
+Bảng dưới so ở H = 5, mỗi ô ghi ba giá trị Kẻ Gỗ, Algonquin, Bàu Sấu; "trước" là cách cũ, "sau" là `--cells`.
+
+| Mật độ (node/km²) | AI cell cả vùng, trước → sau | Bận kênh ở ρ = 5 (%), trước → sau | AI cell trùng cell tâm | AI cell theo cụm, trước → sau | Cell phủ hụt trên đồ thị CGW, trước → sau |
+|---|---|---|---|---|---|
+| 816 | 19, 18, 15 → không đổi | 2,8, 2,8, 3,9 → 2,1, 2,2, 2,8 | 0, 1, 0 | 29, 28, 22 → không đổi | 0 → 0 |
+| 400 | 12, 10, 9 → không đổi | 2,0, 2,7, 2,7 → 1,7, 2,2, 2,3 | 0, 0, 0 | 17, 19, 16 → không đổi | 0 → 0 |
+| 200 | 6, 7, 5 → không đổi | 2,6, 1,7, 2,4 → 2,6, 1,8, 2,3 | 0, 1, 0 | 13, 13, 13 → không đổi | 0 → 0 |
+| 100 | 3, 4, 3 → 4, 4, 3 | 2,1, 1,6, 2,2 → 1,5, 2,1, 3,1 | 0, 0, 0 | 15, 14, 14 → 17, 14, 14 | 1, 7, 0 → 0 |
+
+Trên đồ thị CGW có thật, H = 5 giờ phủ đủ ở cả 12 bản đồ. Số AI cell chỉ đổi ở Kẻ Gỗ 100/km², nơi 13 cặp cell kề không có CGW: cả vùng cần 4
+thay vì 3. Bận kênh giảm ở 816 và 400/km² vì hằng số cũ bi quan, gần như giữ ở 200/km², và tăng ở Algonquin, Bàu Sấu 100/km² (2,1 và 3,1 %),
+vẫn xa ngưỡng 10 %. AI cell trùng cell tâm chỉ có 0–1 ở mỗi bản đồ; ở đó AI node làm CH và CL, node mạnh từng giữ CH trở về vai node mạnh
+thường.
+
+Phát hiện mới: ở Kẻ Gỗ 100/km², cụm 10 và cụm 15 mỗi cụm đứt thành hai mảnh trên đồ thị CGW, vì thuật toán chọn CH (mục 8.6 của
+[P0-DEV](P0-DEV-vi.md), thuật toán 2) chia cụm theo cell kề hình học. Đó là lý do cách theo cụm cần 17 thay vì 15 AI cell. Hai cụm này cũng
+phải đi ra ngoài cụm để gom về CH. Trạm gốc chọn CH sau khi cell đã dựng, nên có thể chạy thuật toán 2 trên đồ thị CGW. Muốn vậy phải đổi thứ
+tự các bước mô phỏng: rải node, dựng cell (bước 1–5 của thuật toán 1), chọn CH trên đồ thị CGW, rồi bước 6–7. Việc này chờ bạn quyết.
+

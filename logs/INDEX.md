@@ -113,3 +113,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-04_1523-small-fixes/` | sửa hai việc nhỏ: chọn CH dừng khi bộ tâm lặp lại, bảng định tuyến xuất chặng tới từng CGW; dựng lại 24 bản đồ, kiểm (mục 462) |
 | `2026-12-04_1538-algo-improve/` | cải tiến nhẹ dựng cell và chọn CH: tiên nghiệm kênh cho ETX, phát lại theo vùng phủ, gộp CH với CL, nâng cụm nhỏ; dựng lại 24 bản đồ, đo trên 12 bản đồ (mục 463) |
 | `2026-12-04_1558-ai-review/` | kiểm phần chọn AI node trên cấu trúc cell mới: p0_ai.py nguyên trạng trên 12 bản đồ, đồ thị CGW có thật, ETX trong cell so với hằng số tải, vai trong AI cell (mục 463) |
+| `2026-12-04_1611-ai-measured/` | chọn AI cell trên dữ liệu đo theo mục 464: p0_ai.py --cells (cặp CGW có thật, ETX từng cell), so trước và sau trên 12 bản đồ, cụm đứt trên đồ thị CGW |

@@ -79,6 +79,8 @@ gửi bản ghi sang AI cell của cụm khác (hình 4), nên tổ chức mạn
 
 ![Hình 4. AI cell gán cả vùng, H = 5, trên ba bản đồ; nét đen là biên cụm](figures/p0d-ai-map-labelled.png)
 
+Từ mục 464, `p0_ai.py --cells` chọn AI cell trên dữ liệu đo của cấu trúc cell mới (cặp CGW có thật, ETX từng cell); kết quả ở [REVIEW](REVIEW-vi.md) mục 3.4.
+
 ## 4. Deploy không dùng đường bay đưa CH về tâm cụm và nối các cụm; quy tắc CL mới lợi ít
 
 `paper/j1/analysis/p0_deploy.py` dựng lại tổ chức mạng pha 0 từ thiết bị và kênh của bản đồ, rồi so với vai của `deploy-bin`. Liên kết lập

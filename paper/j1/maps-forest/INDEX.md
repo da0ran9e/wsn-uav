@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 # Bản đồ mẫu rừng và khu bảo tồn (J1 bối cảnh v2, chatlog mục 410)
 
@@ -72,3 +72,9 @@ Nhận xét:
 - WorldCover và OSM bù cho nhau: hồ chứa lớn (Trị An, Kẻ Gỗ) là quan hệ OSM lớn bị cắt ở biên cửa sổ nên OSM bỏ sót; các bàu ở Bàu Sấu
   và nhiều bãi đầm ở Kaziranga thì WorldCover xếp vào đồng cỏ.
 - Đề xuất cho S1: Kẻ Gỗ và Algonquin, đối chứng là Bàu Sấu ([P0-INSIGHTS](../P0-INSIGHTS-vi.md) mục 5).
+
+## Cửa sổ 20 km cho miền theo lưu vực con (chatlog mục 457)
+
+[kego-w20](kego-w20/summary.md) và [algonquin-w20](algonquin-w20/summary.md) cùng tâm với kego và algonquin, cửa sổ 20 km để lưu vực
+con quanh hồ không bị biên cửa sổ cắt. Hai thư mục này và bausau có thêm `dem.npz` (độ cao lưới 25 m) và `domain.npz` (miền nhiệm vụ của
+`uav-l2/tools/forest_domain.py`, dùng qua `forest_map.py --domain`). Xem [REVIEW](../REVIEW-vi.md) mục 1.5.

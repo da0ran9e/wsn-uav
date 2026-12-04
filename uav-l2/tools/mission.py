@@ -2,6 +2,7 @@
 
     python3 tools/mission.py --clusters 4 --seed 4 --work WORK --bin BIN [--jobs 3]
     SIGDROP_R=105 python3 tools/mission.py --forest ../paper/j1/maps-forest/kego --box 6 --work WORK --bin BIN [--vd 1.5 --dl 10]
+    SIGDROP_R=105 python3 tools/mission.py --forest ../paper/j1/maps-forest/kego-w20 --domain --work WORK --bin BIN
 
 Stages (each writes into WORK; a stage whose outputs exist is skipped, so a run can be resumed):
   1 map       map_gen domain with lakes, grown to 80 x CLUSTERS cells, nodes one per 35 m x 35 m (--forest: a real forest
@@ -91,7 +92,7 @@ def stage_map(a, W_):
         return
     if a.forest:
         from forest_map import build
-        build(a.forest, W_, a.box, a.at, 35.0, a.seed, a.vd, a.dl, getattr(a, "bs", "south"))
+        build(a.forest, W_, a.box, a.at, 35.0, a.seed, a.vd, a.dl, getattr(a, "bs", "south"), use_domain=getattr(a, "domain", False))
         return
     g = domain(a.clusters, a.seed, getattr(a, "shape", ""))
     gaps = {h: "lake" for h in g["lake_set"]} | {h: "river" for h in g["river"]}
@@ -479,6 +480,8 @@ def main():
                     "of a generated map; the cell radius is SIGDROP_R (forest_map.py)")
     ap.add_argument("--box", type=float, default=6.0, help="--forest: box side, km (0: the whole window)")
     ap.add_argument("--at", default="", help="--forest: box centre X,Y km from the window centre (default: chosen)")
+    ap.add_argument("--domain", action="store_true", help="--forest: the terrain-bounded domain of forest_domain.py "
+                    "(MAP_DIR/domain.npz) instead of a box (chatlog 457)")
     ap.add_argument("--vd", type=float, default=1.5, help="--forest: vegetation density of the G2G channel (g2g_forest.py)")
     ap.add_argument("--dl", type=float, default=10.0, help="--forest: installation loss of the G2G channel, dB")
     ap.add_argument("--probe", type=int, default=0, help="river-bin --probe: plan links from K beacons per node (0: known)")

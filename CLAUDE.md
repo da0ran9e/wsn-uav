@@ -327,13 +327,15 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   mạng, bố trí nhận dạng, vận hành nền (chưa chốt).
 - Mục 455–456: kiểm lại từng phần trước khi làm tiếp, bước 1 là bản đồ (`paper/j1/REVIEW-vi.md`). Miền nhiệm vụ phải không lồi theo
   ranh giới thật, địa lý hay địa hình, thay cho hộp vuông đang cắt (mục 456); bản thử ghép lưu vực con trong khu bảo tồn, chờ chọn cách.
+- Mục 457: chốt cách lấy miền theo lưu vực con, khoảng 25 km² đất, ưu tiên hồ rõ rệt; có vài bản đồ hợp lý thì sang bước rải mạng cảm biến.
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).
 - (P1) tối thiểu phân vị có trọng số $C_{90}$ của thời điểm hoàn tất, trọng số $w_a$ là phần vùng giao cho AI cell $a$ (mục 415).
 - Năng lượng là ràng buộc của (P1); (P0) để mở (mục 415), mô hình năng lượng pha 0 đang làm (mục 451–452).
 - Một UAV ở pha 1; rừng phẳng hoặc thoải; chỉ xét nhiệm vụ có ít nhất một thiết bị thấy người (mục 411, 415).
-- Miền nhiệm vụ: không lồi, biên theo ranh giới địa lý hay địa hình thật, hồ và đầm là lỗ (mục 456); cách lấy miền chưa chốt.
+- Miền nhiệm vụ: không lồi, biên theo ranh giới địa lý hay địa hình thật, hồ và đầm là lỗ (mục 456); ghép lưu vực con theo địa hình
+  trong khu bảo tồn, khoảng 25 km² đất, ưu tiên miền có hồ lớn rõ rệt hơn nhiều hồ nhỏ rải rác (mục 457).
 
 ---
 

@@ -158,3 +158,87 @@ Các điểm của mục 1.3 sau khi đổi miền:
 - Điểm 3 (địa hình chưa vào kênh) và điểm 5 (cách rải thiết bị) chưa đổi; điểm 5 là bước 2.
 
 Chưa chạy lại deploy, chọn AI node, lịch và năng lượng trên ba bản đồ mới, vì bước 2 có thể đổi cách rải thiết bị.
+
+## 2. Rải mạng cảm biến (04/12, mục 457)
+
+Log: [logs/2026-12-04_0559-review-deploy](../../logs/2026-12-04_0559-review-deploy/README.md). Mã soát: [`review_deploy_1204.py`](analysis/review_deploy_1204.py), chạy trên ba bản đồ của mục 1.5.
+
+### 2.1 Cách rải hiện nay
+
+| Thành phần | Mô hình | Ở đâu |
+|---|---|---|
+| Số thiết bị | 816 thiết bị/km² đất (một thiết bị mỗi ô 35 × 35 m), giả định hướng tới tương lai (mục 409) | `forest_map.py` bước 4 |
+| Vị trí | mỗi thiết bị rơi vào một điểm ảnh đất 10 m chọn ngẫu nhiên đều, lệch ngẫu nhiên trong điểm ảnh; không xét địa hình, đường mòn, suối | như trên |
+| Loại | 30 % có camera (K9-PARAMS mục 5), rút ngẫu nhiên lúc lập kế hoạch; còn lại là cảm biến chuyển tiếp; gắn cao 1–1,5 m, CC2652P +10 dBm, suy hao lắp đặt 10 dB | `p0_tsch.py`, [ENERGY-MODEL](ENERGY-MODEL-vi.md), `g2g_forest.py` |
+| AI node | loại b: chạy pin, chip AI bậc MCU, đặt được ở mọi cell; trạm gốc chọn AI cell với H = 5 | `p0_ai.py`, [P0-DEV](P0-DEV-vi.md) |
+| CL, CH, cặp gateway | CL theo ETX, CH ở cell tâm cụm, một cặp gateway cho mỗi hai cell kề | `p0_deploy.py` |
+| LoRa | CH có thêm LoRa (SX1262) nói thẳng với trạm gốc; trạm gốc phát bản tin đánh thức qua LoRa | [STATEMENT](STATEMENT-vi.md) III.1 ý 5, III.4 |
+| Trạm gốc | mô tả: trạm kiểm lâm bìa rừng có LoRa gateway (STATEMENT III.1 ý 7); mã: 1 km phía nam hộp bao của miền | `restructure.bs_point` |
+
+### 2.2 Số kiểm trên ba bản đồ mới
+
+| Kiểm | Kẻ Gỗ | Algonquin | Bàu Sấu |
+|---|---|---|---|
+| Thiết bị mỗi km² cell đất | 792 | 787 | 816 |
+| Khoảng cách tới thiết bị gần nhất: p5, trung vị, p95 | 4,6 / 16,5 / 35 m | 4,7 / 16,6 / 34,7 m | 4,5 / 16,4 / 34,4 m |
+| Thiết bị có láng giềng trong 5 m | 5,9 % | 5,9 % | 6,3 % |
+| Thiết bị mỗi cell: nhỏ nhất, trung vị, lớn nhất; hệ số biến thiên | 8, 23, 39; 0,23 | 8, 22, 37; 0,23 | 11, 23, 38; 0,21 |
+| Khe: khoảng cách từ điểm đất tới thiết bị gần nhất, p99 và lớn nhất | 44 và 80 m | 43 và 94 m | 43 và 105 m |
+| Láng giềng trong R_L = 106 m: trung vị, nhỏ nhất | 27, 2 | 27, 3 | 28, 4 |
+| Camera mỗi km²; đất trong 12 m của một camera | 240; 10,5 % | 238; 10,5 % | 247; 10,6 % |
+| Suối tính từ độ cao (lưu vực từ 0,5 km²); đường mòn OSM, trong miền | 14,2 km; 0 km | 6,6 km; 3,8 km | 24,0 km; 12,1 km |
+| Đất trong 50 m của suối; của đường mòn | 6,9 %; 0 % | 3,3 %; 1,4 % | 11,4 %; 4,2 % |
+| CH ở tâm cụm tới trạm gốc hiện tại: nhỏ nhất, trung vị, lớn nhất | 1,95 / 4,4 / 6,7 km | 2,7 / 5,4 / 7,5 km | 2,3 / 4,1 / 7,0 km |
+| CH trong 2,05 km của trạm gốc hiện tại; nếu trạm gốc đặt trong miền ở chỗ gần mọi CH nhất | 1 trên 13; 4 (xa nhất 3,1 km) | 0; 7 (3,1 km) | 0; 7 (3,1 km) |
+
+Tầm 12 m là tầm hồng ngoại thụ động (PIR) phát hiện người trong ExScal ([ghi chú arora2005](../../research_notes/literature/papers/arora2005-exscal.md)),
+tính cả vòng tròn nên 10,5 % là cận trên. Mốc 0,86 và 2,05 km là tầm LoRa (433 và 868 MHz) đo trong rừng rất rậm và rừng thưa hơn,
+theo tóm tắt của [Ojo và cộng sự 2021](https://doi.org/10.3390/fi13050115) (từ internet; trang bài chặn tải tự động nên chưa đọc toàn văn,
+chưa rõ độ cao ăng-ten và băng tần ứng với từng số).
+
+![Hình 6. Thiết bị trong ô 1 km nhiều đất nhất của mỗi bản đồ](figures/rv5-deploy-zoom.png)
+
+Hình 6, từ trái sang phải Kẻ Gỗ, Algonquin, Bàu Sấu, mỗi ô 1 × 1 km: chấm xám là thiết bị chuyển tiếp, chấm cam là camera, viền xám là
+cell, chuỗi ô vuông xanh dương là suối tính từ độ cao, đường chấm nâu là đường mòn OSM (chỉ ô Bàu Sấu có).
+
+![Hình 7. CH và tầm LoRa quanh trạm gốc](figures/rv6-lora-reach.png)
+
+Hình 7, từ trái sang phải Kẻ Gỗ, Algonquin, Bàu Sấu: cell đất xanh nhạt, hồ xám, chấm là CH ở tâm cụm (xanh ngọc nếu trong 2,05 km
+của trạm gốc, đen nếu xa hơn), tam giác đen là trạm gốc hiện tại, vòng liền 0,86 km và vòng đứt 2,05 km quanh nó, tam giác trắng là chỗ
+đặt trạm gốc trong miền gần mọi CH nhất.
+
+### 2.3 Điểm cần sửa hoặc cần bạn quyết
+
+1. Rải ngẫu nhiên đều tạo cụm và khe: 6 % thiết bị có láng giềng trong 5 m, có chỗ cách thiết bị gần nhất 80–105 m, cell có từ 8 tới 39
+   thiết bị. Liên kết thì không thiếu (trung vị 27 láng giềng trong R_L). Triển khai thật đặt theo vị trí định trước: ExScal đặt lưới đều,
+   đánh dấu bằng máy toàn đạc, và ghi rằng lệch 5 m vẫn đủ phủ và kết nối; GreenOrbs đặt "đều trên thực địa" (repo,
+   [arora2005](../../research_notes/literature/papers/arora2005-exscal.md), [liu2013](../../research_notes/literature/papers/liu2013-greenorbs.md)).
+   Phương án: (a) giữ ngẫu nhiên đều; (b) lưới đều 35 m có lệch ngẫu nhiên vài mét, bỏ điểm rơi xuống nước; (c) mỗi cell một số thiết bị
+   cố định đặt đều trong cell. Tôi nghiêng về (b): gần cách người ta lắp thật, mật độ giữ nguyên, khe và cụm biến mất.
+2. Camera rải như mọi thiết bị nên chỉ khoảng 10 % đất nằm trong tầm 12 m của một camera. Người đi ngang một cell (dây cung trung bình
+   143 m) đi qua tầm của trung bình 0,4–0,8 camera (camera nhìn một quạt 60° hay cả vòng), tức $p^{\mathrm d}$ của STATEMENT IV.8 ý 44
+   vào khoảng 0,3–0,55 nếu camera nào trong tầm cũng chụp và nhận ra người; con số thật thấp hơn. Theo Koester, người lạc trong hoang dã,
+   nhất là người bị thương, thường được tìm thấy gần một tuyến có thể đi theo như suối, đường mòn, đường (internet, lời Koester trong bài
+   [Longreads 2024](https://longreads.com/2024/02/16/the-burgeoning-science-of-search-and-rescue/), chưa có số cho người đi bộ đường dài);
+   repo có số cho người mất trí: 38 % tìm thấy ở suối và rãnh ([koester1992](../../research_notes/literature/papers/koester1992-alzprofiles.md)).
+   Trong ba miền, dải 50 m quanh suối
+   và đường mòn chỉ chiếm 3–15 % đất. Phương án: (a) camera đều như nay; (b) dồn một phần camera vào dải quanh suối và đường mòn, phần
+   còn lại đều; (c) giữ đều nhưng tăng tỉ lệ camera. Tiên nghiệm vị trí vẫn đều (mục 414) trong cả ba; (b) cần thêm giả định người hay đi
+   theo tuyến, tức chạm vào mô hình di chuyển đang mở (IV.8 ý 43).
+3. LoRa từ CH tới trạm gốc không đủ tầm. CH cách trạm gốc hiện tại 2–7,5 km, trong khi LoRa đo với nút sát đất trong rừng chỉ đạt 0,86 km
+   (rừng rậm) tới 2,05 km (rừng thưa), một nghiên cứu khác của nhóm KU Leuven khoảng 1 km trong rừng (internet,
+   [arXiv 1909.08300](https://arxiv.org/pdf/1909.08300), theo đoạn trích tìm kiếm);
+   repo chỉ có case study của Semtech ghi 400–500 m ([SIM-G2G-RADIO](SIM-G2G-RADIO-vi.md) mục 3). Chỉ 1 trong 39 CH nằm trong 2,05 km.
+   Đặt trạm gốc ngay trong miền thì CH xa nhất vẫn cách 3,1 km. Phương án: (a) gateway LoRa của trạm gốc đặt trên cột cao hay đỉnh đồi
+   (repo chưa có số đo cho gateway cao trong rừng, nên đây là giả định cần ghi rõ); (b) thêm vài trạm chuyển tiếp LoRa chạy pin mặt trời ở
+   chỗ trống trong miền, như bờ hồ; (c) CH chuyển tiếp LoRa cho nhau; (d) bản tin đi qua mạng 802.15.4 từ CH gần trạm gốc nhất, chậm và
+   tốn năng lượng hơn.
+4. Vị trí trạm gốc: quy ước 1 km phía nam hộp bao không gắn với chỗ thật nào. STATEMENT đặt nó ở trạm kiểm lâm bìa rừng. OSM ghi 3,4 km
+   đường xe bên trong khu bảo tồn trong cửa sổ Kẻ Gỗ, không có ở Algonquin và Bàu Sấu; đường và trạm kiểm lâm ngay ngoài ranh giới thì tôi
+   chưa tra. Phương án:
+   (i) giữ quy ước; (ii) điểm thật gần miền nhất: cuối đường xe, trạm kiểm lâm, bến thuyền; (iii) chỗ trống ven hồ trong miền. Vị trí trạm
+   gốc đổi cả quãng bay của UAV lẫn câu hỏi LoRa ở điểm 3.
+5. Thuộc tính obs, cpu, comm của mỗi thiết bị là phần còn lại của bộ sinh bản đồ cũ, chỉ `deploy-bin` dùng để chọn CL; `p0_deploy.py`
+   đã chọn CL theo ETX. Khi ghi vai mới vào tệp deploy cho pha 1 thì bỏ được.
+
+Chưa chạy lại deploy, AI node, lịch và năng lượng; chờ bạn chọn ở điểm 1–4.

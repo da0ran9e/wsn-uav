@@ -4,7 +4,7 @@ Sinh bằng `python3 tools/build_index.py` từ phần đầu (front matter) c�
 Thí nghiệm: `docs/EXPERIMENTS-INDEX.md`. Log: `logs/INDEX.md`. Chat log: `docs/chatlog/INDEX.md`.
 Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (xem bản đồ trong `CLAUDE.md`).
 
-## Hiện hành (66): nguồn số liệu và mô tả đang dùng
+## Hiện hành (68): nguồn số liệu và mô tả đang dùng
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -39,7 +39,8 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/draft-v1/README-vi.md`](../paper/j1/draft-v1/README-vi.md) | Bản thảo journal v1 (J1): hướng dẫn đánh giá | 2026-11-20 |  |
 | [`paper/j1/draft-v1/REQUEST-vi.md`](../paper/j1/draft-v1/REQUEST-vi.md) | Yêu cầu của người dùng cho bản thảo journal v1 | 2026-11-16 |  |
 | [`paper/j1/draft-v2/README-vi.md`](../paper/j1/draft-v2/README-vi.md) | Bản thảo journal v2 (J1), kịch bản rừng: hướng dẫn đọc | 2026-11-26 |  |
-| [`paper/j1/maps-forest/INDEX.md`](../paper/j1/maps-forest/INDEX.md) | Bản đồ mẫu rừng và khu bảo tồn (J1 bối cảnh v2, chatlog mục 410) | 2026-11-30 |  |
+| [`paper/j1/maps-forest/INDEX.md`](../paper/j1/maps-forest/INDEX.md) | Bản đồ mẫu rừng và khu bảo tồn (J1 bối cảnh v2, chatlog mục 410) | 2026-12-04 |  |
+| [`paper/j1/maps-forest/algonquin-w20/summary.md`](../paper/j1/maps-forest/algonquin-w20/summary.md) | algonquin-w20: cửa sổ 20 × 20 km | 2026-12-04 |  |
 | [`paper/j1/maps-forest/algonquin/summary.md`](../paper/j1/maps-forest/algonquin/summary.md) | algonquin: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/babe/summary.md`](../paper/j1/maps-forest/babe/summary.md) | babe: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/bachma/summary.md`](../paper/j1/maps-forest/bachma/summary.md) | bachma: cửa sổ 10 × 10 km | 2026-11-26 |  |
@@ -53,6 +54,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/maps-forest/hoanglien/summary.md`](../paper/j1/maps-forest/hoanglien/summary.md) | hoanglien: cửa sổ 10 × 10 km | 2026-11-26 |  |
 | [`paper/j1/maps-forest/hossa/summary.md`](../paper/j1/maps-forest/hossa/summary.md) | hossa: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/kaziranga/summary.md`](../paper/j1/maps-forest/kaziranga/summary.md) | kaziranga: cửa sổ 10 × 10 km | 2026-11-30 |  |
+| [`paper/j1/maps-forest/kego-w20/summary.md`](../paper/j1/maps-forest/kego-w20/summary.md) | kego-w20: cửa sổ 20 × 20 km | 2026-12-04 |  |
 | [`paper/j1/maps-forest/kego/summary.md`](../paper/j1/maps-forest/kego/summary.md) | kego: cửa sổ 10 × 10 km | 2026-11-30 |  |
 | [`paper/j1/maps-forest/kinabalu/summary.md`](../paper/j1/maps-forest/kinabalu/summary.md) | kinabalu: cửa sổ 10 × 10 km | 2026-11-26 |  |
 | [`paper/j1/maps-forest/muritz/summary.md`](../paper/j1/maps-forest/muritz/summary.md) | muritz: cửa sổ 10 × 10 km | 2026-11-30 |  |

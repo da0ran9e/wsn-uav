@@ -106,3 +106,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-03_1120-energy-full/` | mô hình năng lượng đầy đủ: build module ns-3 wsn-energy, lịch pha 0 trên liên kết đo được, mức 1 một giờ cho ba bản đồ ở ρ = 1 và Kẻ Gỗ ở ρ = 5, cộng năm, hình (mục 452) |
 | `2026-12-04_0432-review-maps/` | soát ba bản đồ rừng (dựng lại giống từng byte, thiết bị, cụm, độ vòng các vị trí hộp) và bản thử miền theo lưu vực con (mục 455–456) |
 | `2026-12-04_0534-forest-domain/` | ba bản đồ rừng trên miền theo lưu vực con: cửa sổ 20 km cho Kẻ Gỗ và Algonquin, chọn miền theo hồ rõ rệt và độ vòng, kiểm và hình (mục 457) |
+| `2026-12-04_0559-review-deploy/` | kiểm lại bước 2, rải mạng cảm biến: khoảng cách giữa thiết bị, khe, camera, suối và đường mòn, CH tới trạm gốc so với tầm LoRa trong rừng (mục 457) |

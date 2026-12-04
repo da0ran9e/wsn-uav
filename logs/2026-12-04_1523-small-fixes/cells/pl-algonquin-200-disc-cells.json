@@ -1,0 +1,66 @@
+{
+ "map": "pl-algonquin-200-disc",
+ "R": 200.0,
+ "nodes": 4982,
+ "cells": 254,
+ "hello": 8,
+ "usable": 0.25,
+ "near": 0.1,
+ "cells_match_coordinates": true,
+ "split_cells": 0,
+ "links": {
+  "tried": 75066,
+  "usable": 62723,
+  "inner_usable": 38356
+ },
+ "cl": {
+  "strong_share": 0.217,
+  "to_centroid_m": {
+   "median": 64.5,
+   "p90": 112.3
+  },
+  "mean_etx_ratio_max": 1.1,
+  "cells_with_strong": 171
+ },
+ "hops_to_cl": {
+  "max": 2,
+  "share_direct": 0.8177,
+  "unreached": 0
+ },
+ "hops_to_cgw": {
+  "max": 3,
+  "share_direct": 0.5857,
+  "unreached": 0
+ },
+ "cgw": {
+  "adjacent_pairs": 643,
+  "with_cgw": 642,
+  "quality_median": 1.0,
+  "quality_p10": 1.0,
+  "metres_median": 63.7,
+  "per_cell_max": 6
+ },
+ "frames": {
+  "hello": 39856,
+  "link_state": 99436,
+  "per_node": 28.0,
+  "advert_bytes_median": 62.0,
+  "table_entries": 30365
+ },
+ "ch": {
+  "clusters": 13,
+  "sizes": [
+   18,
+   20
+  ],
+  "connected": true,
+  "all_strong": true,
+  "all_in_cluster": true,
+  "strongest_of_cell": true,
+  "also_cl": 6,
+  "bs_km": [
+   2.45,
+   7.42
+  ]
+ }
+}

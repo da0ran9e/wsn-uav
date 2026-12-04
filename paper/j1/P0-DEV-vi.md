@@ -244,6 +244,7 @@ kênh ns-3 rút với cùng seed) và fading Rayleigh theo từng khung.
 | CL là node mạnh | 34 / 37 / 35 % | 24 / 28 / 23 % | 17 / 22 / 17 % | 20 / 18 / 21 % |
 | CL cách trọng tâm node của cell, trung vị | 44 / 42 / 43 m | 49 / 50 / 51 m | 66 / 65 / 60 m | 94 / 98 / 92 m |
 | Chặng tới CL: nhiều nhất; phần đi thẳng | 2; 98 % | 2; 94–95 % | 2; 82–83 % | 3; 61–63 % |
+| Chặng tới CGW: nhiều nhất; phần đi thẳng (mục 462) | 2; 91 % | 2; 78–79 % | 3; 58–59 % | 3–4; 39–40 % |
 | Cặp cell kề có CGW | đủ | đủ | 637/642, 642/643, 655/655 | 305/317, 294/297, 307/307 |
 | Độ dài liên kết CGW, trung vị | 29 m | 43 m | 62–64 m | 96–101 m |
 | Khung mỗi node: chào + trạng thái liên kết | 33 / 33 / 35 | 28 / 28 / 29 | 28 / 28 / 29 | 30 / 30 / 32 |
@@ -312,8 +313,10 @@ Chi phí: mỗi node phát k beacon. Mỗi bản tin được n_c node của cel
 tin vừa một khung; trên 12 bản đồ đo được 28–35 khung mỗi node. Phần tính là đường ngắn nhất trên đồ thị 20–25 node, vừa sức một MCU.
 
 Tính chất và giả định: kết quả xác định, giống nhau ở mọi node của cell, hai cell kề chọn cùng một cặp CGW, không cần trạm gốc. Mô phỏng
-coi việc lan bản tin trong cell là không mất, và chưa mô hình xung đột kênh lúc chào. Bảng định tuyến mới xuất ra chặng tới CL; chặng tới CGW
-có sẵn trong cùng phép tính đường ngắn nhất nhưng chưa ghi ra tệp.
+coi việc lan bản tin trong cell là không mất, và chưa mô hình xung đột kênh lúc chào. Từ mục 462 bảng định tuyến xuất đủ một dòng tới CL và
+một dòng tới mỗi CGW của cell, kèm cell kề mà CGW đó dẫn sang ([log](../../logs/2026-12-04_1523-small-fixes/README.md)). Ở cả 12 bản đồ mọi node tới được CL và mọi CGW
+của cell mình; đường tới CGW dài nhất 2 chặng ở 816 và 400 node/km², 3 chặng ở 200, 3–4 chặng ở 100; ở 816/km² mỗi node giữ trung bình
+6,4 dòng.
 
 #### Thuật toán 2: chọn CH cân bằng tải (tập trung, chạy ở trạm gốc)
 
@@ -332,15 +335,17 @@ chia diện tích cell; seed. Đầu ra: cụm của từng cell và CH của t�
    cụm cho bị đứt đôi. Không còn cell nào như vậy thì dừng.
 5. Tâm mới: trong mỗi cụm, tâm mới là cell ứng viên có tổng số chặng (đi trong cụm) tới các cell của cụm nhỏ nhất; cụm không có cell ứng viên
    thì giữ tâm cũ.
-6. Lặp bước 2–5 tới khi tâm không đổi, tối đa 100 vòng.
+6. Lặp bước 2–5 tới khi tâm không đổi, hoặc tới khi bộ tâm quay về một bộ đã gặp (tâm dao động); khi đó giữ các cụm và bộ tâm của vòng
+   đang xét (mục 462). Trần 100 vòng.
 7. CH của mỗi cụm là node mạnh có năng lực cao nhất trong cell tâm; hoà thì lấy id nhỏ hơn.
 
 Tính chất: cụm nào cũng liền, tâm và CH luôn nằm trong cụm của mình. Bước 4 làm xong thì không cụm nào quá cap cell, nên cụm nhỏ nhất có ít
 nhất n − (K − 1) cap cell. Cận dưới này chỉ chặt khi K · cap gần bằng n: Kẻ Gỗ ở 816/km² có n = 895, K = 13, cap = 69 nên mọi cụm có 67–69
 cell; ở 100/km² cận chỉ còn 2 cell, còn thực đo là 5–9. Chạy lại trên 12 bản đồ gần đều ([log](../../logs/2026-12-04_1503-algo-desc/README.md))
 cho đúng các cụm trong tệp. Không cụm nào vượt cap, tâm luôn ở cell ứng viên, và 11 bản đồ hội tụ sau 3–14 vòng. Riêng Bàu Sấu ở 200/km² tâm
-dao động giữa vài trạng thái, thuật toán dừng ở trần 100 vòng; kết quả vẫn hợp lệ (17–19 cell, cap 19). Có thể dừng ngay khi một bộ tâm
-lặp lại, nhưng chưa sửa.
+dao động, thuật toán chạy tới trần 100 vòng. Sau khi thêm điều kiện dừng khi bộ tâm lặp lại (mục 462), cả 12 bản đồ dừng sau 3–14 vòng; Bàu Sấu
+200/km² dừng ở vòng 4. Cụm của bản đồ đó giữ nguyên, chỉ tâm của cụm 4 dời sang cell kề, nên CH của cụm này đổi. Bản cũ dừng ở vòng 100 lại
+trả về bộ tâm của vòng sau, không phải bộ tâm đã dựng ra các cụm; bản mới trả về đúng bộ tâm ấy.
 
 Giới hạn: tải tính bằng số cell, chưa tính số node hay lưu lượng; khoảng cách tính theo số chặng, chưa theo chất lượng liên kết; chưa xét
 khoảng cách LoRa từ CH tới trạm gốc; CH chỉ trùng CL của cell tâm ở 0–7 trên 13 cụm, vì hai thuật toán chạy độc lập với nhau.

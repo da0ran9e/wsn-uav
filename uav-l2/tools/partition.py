@@ -12,7 +12,7 @@ crossed). k = ceil(cells / cap). Capacitated k-medoids on that distance:
      cluster is over the cap, load is pushed along a chain of touching clusters to one with room: at each
      link one border cell moves to the next cluster, never one whose loss would split its cluster;
   4  medoid of each cluster = its cell with the least total distance to the others; repeat 2-4 until the
-     medoids no longer move.
+     medoids no longer move, or come back to a set seen before (they cycle; the current clusters are kept).
 With cand (chatlog 459-460), medoids may only sit on those cells (the cells holding a CH candidate) and k is given.
 Writes DOMAIN-clusters-capC.csv (q, r, cluster) per cap and FIGS/partition.png.
 """
@@ -115,6 +115,7 @@ def partition(land, cap, rng, cand=None, k=None):
         far = max(pool, key=lambda h: (min(dist[m][h] for m in med), h))
         med.append(far)
         dist[far] = bfs(far, land)
+    seen = {tuple(med)}
     for it in range(1, 101):
         owner, size = {}, [0] * k
         heap = [(0, i, m) for i, m in enumerate(med)]
@@ -147,8 +148,9 @@ def partition(land, cap, rng, cand=None, k=None):
             sub = set(mine)
             opts = [h for h in mine if h in ok] or [med[i]]
             new.append(min(opts, key=lambda c: (sum(bfs(c, sub).values()) if c in sub else math.inf, c)))
-        if new == med:
+        if new == med or tuple(new) in seen:   # settled, or cycling (chatlog 462)
             break
+        seen.add(tuple(new))
         med = new
         for m in med:
             if m not in dist:

@@ -125,7 +125,7 @@ def main():
     R = mj["R"]
     name = os.path.basename(W)
     crow = {(int(r["q"]), int(r["r"])): r for r in csv.DictReader(open(f"{FW}/cells/{name}-cells.csv"))}
-    routes = {int(r["node"]): int(r["next_to_cl"]) for r in csv.DictReader(open(f"{FW}/cells/{name}-routes.csv"))}
+    routes = {int(r["node"]): int(r["next"]) for r in csv.DictReader(open(f"{FW}/cells/{name}-routes.csv")) if r["role"] == "CL"}
     cgw = list(csv.DictReader(open(f"{FW}/cells/{name}-cgw.csv")))
     cands = [h for h, r in crow.items() if int(r["strong"]) > 0 and int(r["cl_strong"]) == 1 and all((h[0] + d[0], h[1] + d[1]) in crow for d in NB)]
     h0 = sorted(cands, key=lambda h: (abs(int(crow[h]["nodes"]) - 23), h))[0]

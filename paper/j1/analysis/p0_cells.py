@@ -19,10 +19,12 @@ the static shadowing of each node pair (the draws of the ns-3 channel for --seed
   5 CGW: toward each adjacent cell, the usable link of best quality between a node of each cell, ties (with a few beacons most
     short links score 1) to the shorter link (the nodes know their coordinates), then the higher sum of capabilities, then the
     lower ids; both cells hold the same links, qualities and positions, so both choose the same pair;
-  6 routing table: every node's next hop toward the CL and toward each CGW of its cell, on least-ETX paths inside the cell.
+  6 routing table: every node's next hop, hop count and ETX toward the CL and toward each CGW of its cell (one row per CGW and
+    the adjacent cell it serves), on least-ETX paths inside the cell.
 Also checks the CHs that forest_map.py chose at the base station (ch.csv): strong, in the medoid cell of their cluster, the
 cluster sizes, connected clusters. Writes OUT_DIR/<map>-cells.csv (per cell), <map>-cgw.csv (per adjacent cell pair),
-<map>-routes.csv (per node), <map>-cells.json (summary: frames by step, checks).
+<map>-routes.csv (the routing tables: node, q, r, role CL or CGW, dest, toward_q, toward_r (the cell the CGW leads to; the node's
+own cell for the CL), next (-1 at the destination), hops, etx), <map>-cells.json (summary: frames by step, checks).
 """
 import argparse, collections, csv, glob, json, math, os, sys
 
@@ -115,7 +117,7 @@ def main():
     for (a, b), s_, u, q in zip(P, same, use, qual):
         if s_ and u:
             link[cell[a]].append((a, b, 1 / q))
-    crow, routes, CL, split = [], {}, {}, 0
+    crow, views, CL, split = [], {}, {}, 0
     for h, J in sorted(by.items()):
         idx = {j: i for i, j in enumerate(J)}
         M = np.zeros((len(J), len(J)))
@@ -130,13 +132,8 @@ def main():
         near = [i for i in pool if mean[i] <= (1 + A.near) * lo]
         c = max(near, key=lambda i: (cap[J[i]], -J[i]))
         CL[h] = J[c]
+        views[h] = (J, idx, E, pred)
         split += int(not full.all())
-        for i, j in enumerate(J):
-            hop, k = 0, i
-            while k != c and pred[c, k] >= 0:
-                k = pred[c, k]
-                hop += 1
-            routes[j] = (J[pred[c, i]] if i != c and pred[c, i] >= 0 else -1, hop if (i == c or pred[c, i] >= 0) else -1)
         g = xy[J].mean(axis=0)
         crow.append(dict(q=h[0], r=h[1], cluster=own[h], nodes=len(J), strong=int((cap[J] > 0.5).sum()), cl=J[c],
                          cl_strong=int(cap[J[c]] > 0.5), cl_mean_etx=round(float(mean[c]), 4), best_mean_etx=round(float(lo), 4),
@@ -157,11 +154,24 @@ def main():
             best = min(cand[hp])
             grow.append(dict(qA=hp[0][0], rA=hp[0][1], qB=hp[1][0], rB=hp[1][1], gwA=best[5], gwB=best[6],
                              quality=round(best[7], 3), metres=round(float(best[8]), 1), inter=int(own[hp[0]] != own[hp[1]])))
-    cgw_nodes = collections.defaultdict(set)
+    cgw_nodes = collections.defaultdict(set)   # (CGW node, the adjacent cell it leads to)
     for g_ in grow:
-        cgw_nodes[(g_["qA"], g_["rA"])].add(g_["gwA"])
-        cgw_nodes[(g_["qB"], g_["rB"])].add(g_["gwB"])
-    table = sum(len(by[h]) * (1 + len(cgw_nodes[h])) for h in by)   # entries: toward the CL and toward each CGW
+        cgw_nodes[(g_["qA"], g_["rA"])].add((g_["gwA"], (g_["qB"], g_["rB"])))
+        cgw_nodes[(g_["qB"], g_["rB"])].add((g_["gwB"], (g_["qA"], g_["rA"])))
+
+    # 6 routing tables: toward the CL and toward each CGW, from the least-ETX paths of step 4
+    trow = []
+    for h, (J, idx, E, pred) in sorted(views.items()):
+        for dst, role, tw in [(CL[h], "CL", h)] + [(g_, "CGW", t) for g_, t in sorted(cgw_nodes[h])]:
+            c = idx[dst]
+            for i, j in enumerate(J):
+                hop, k = 0, i
+                while k != c and pred[c, k] >= 0:
+                    k = pred[c, k]
+                    hop += 1
+                ok = k == c
+                trow.append((j, h, role, dst, tw, J[pred[c, i]] if i != c and ok else -1, hop if ok else -1,
+                             float(E[i, c]) if ok else float("inf")))
 
     # the CHs of the base station (forest_map.py ch.csv)
     chs = list(csv.DictReader(open(f"{W}/ch.csv")))
@@ -189,10 +199,11 @@ def main():
     with open(f"{A.out}/{name}-cgw.csv", "w") as f:
         w = csv.DictWriter(f, fieldnames=list(grow[0])); w.writeheader(); w.writerows(grow)
     with open(f"{A.out}/{name}-routes.csv", "w") as f:
-        f.write("node,q,r,cap,next_to_cl,hops_to_cl\n")
-        for j in range(N):
-            f.write(f"{j},{cell[j][0]},{cell[j][1]},{cap[j]:.4f},{routes[j][0]},{routes[j][1]}\n")
-    hops = np.array([routes[j][1] for j in range(N)])
+        f.write("node,q,r,role,dest,toward_q,toward_r,next,hops,etx\n")
+        for j, h, role, dst, tw, nxt, hop, etx in trow:
+            f.write(f"{j},{h[0]},{h[1]},{role},{dst},{tw[0]},{tw[1]},{nxt},{hop},{etx:.4f}\n")
+    hops = np.array([t[6] for t in trow if t[2] == "CL"])
+    hg = np.array([t[6] for t in trow if t[2] == "CGW"])
     cd = np.array([r["cl_to_centroid_m"] for r in crow])
     summ = dict(map=name, R=R, nodes=N, cells=len(by), hello=A.hello, usable=A.usable, near=A.near,
                 cells_match_coordinates=True, split_cells=split,
@@ -203,12 +214,14 @@ def main():
                         cells_with_strong=int(sum(r["strong"] > 0 for r in crow))),
                 hops_to_cl=dict(max=int(hops.max()), share_direct=round(float((hops == 1).sum() / max(1, (hops >= 1).sum())), 4),
                                 unreached=int((hops < 0).sum())),
+                hops_to_cgw=dict(max=int(hg.max()), share_direct=round(float((hg == 1).sum() / max(1, (hg >= 1).sum())), 4),
+                                 unreached=int((hg < 0).sum())),
                 cgw=dict(adjacent_pairs=len(pairs), with_cgw=len(grow), quality_median=round(float(np.median([g_["quality"] for g_ in grow])), 3),
                          quality_p10=round(float(np.percentile([g_["quality"] for g_ in grow], 10)), 3),
                          metres_median=round(float(np.median([g_["metres"] for g_ in grow])), 1),
                          per_cell_max=max(len(v) for v in cgw_nodes.values())),
                 frames=dict(hello=N * A.hello, link_state=int(lsa_tx), per_node=round((N * A.hello + lsa_tx) / N, 1),
-                            advert_bytes_median=float(np.median(adv_bytes)), table_entries=int(table)),
+                            advert_bytes_median=float(np.median(adv_bytes)), table_entries=len(trow)),
                 ch=dict(clusters=len(chs), sizes=[min(sizes.values()), max(sizes.values())],
                         connected=all(connected({h for h in own if own[h] == k}) for k in sizes),
                         all_strong=all(r["strong"] for r in ch_rows), all_in_cluster=all(r["in_cluster"] for r in ch_rows),

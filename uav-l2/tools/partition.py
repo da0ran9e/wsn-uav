@@ -13,6 +13,7 @@ crossed). k = ceil(cells / cap). Capacitated k-medoids on that distance:
      link one border cell moves to the next cluster, never one whose loss would split its cluster;
   4  medoid of each cluster = its cell with the least total distance to the others; repeat 2-4 until the
      medoids no longer move.
+With cand (chatlog 459-460), medoids may only sit on those cells (the cells holding a CH candidate) and k is given.
 Writes DOMAIN-clusters-capC.csv (q, r, cluster) per cap and FIGS/partition.png.
 """
 import argparse, csv, heapq, math, os, random
@@ -103,13 +104,15 @@ def rebalance(owner, size, cap, land):
     return moves
 
 
-def partition(land, cap, rng):
+def partition(land, cap, rng, cand=None, k=None):
     cells = sorted(land)
-    k = math.ceil(len(cells) / cap)
-    med = [rng.choice(cells)]
+    k = k or math.ceil(len(cells) / cap)
+    pool = sorted(set(cand) & set(land)) if cand is not None else cells   # cells a medoid may sit on
+    ok = set(pool)
+    med = [rng.choice(pool)]
     dist = {med[0]: bfs(med[0], land)}
     while len(med) < k:   # farthest point
-        far = max(cells, key=lambda h: (min(dist[m][h] for m in med), h))
+        far = max(pool, key=lambda h: (min(dist[m][h] for m in med), h))
         med.append(far)
         dist[far] = bfs(far, land)
     for it in range(1, 101):
@@ -142,7 +145,8 @@ def partition(land, cap, rng):
         for i in range(k):
             mine = [h for h in cells if owner[h] == i]
             sub = set(mine)
-            new.append(min(mine, key=lambda c: (sum(bfs(c, sub).values()), c)))
+            opts = [h for h in mine if h in ok] or [med[i]]
+            new.append(min(opts, key=lambda c: (sum(bfs(c, sub).values()) if c in sub else math.inf, c)))
         if new == med:
             break
         med = new

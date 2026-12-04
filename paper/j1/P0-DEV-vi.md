@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450)
 
@@ -170,3 +170,116 @@ B_a); số lần dựng pha 0 và số nhiệm vụ mỗi năm là giả định
 2. Ghi vai mới vào tệp của deploy (`c<k>-nodes-s35.csv`, cặp gateway qua biên cụm) để pha 1 dùng; River vẫn chạy theo cụm, cụm nào có AI cell
    thì phát truy vấn tới AI cell đó.
 3. Giảm tải cho gateway sát AI cell (xoay vai, nhiều cặp gateway); gateway một radio (M4); chi phí dựng pha 0 (L5, K7).
+
+## 8. Rải mạng và dựng cell theo mục 459–460 (04/12)
+
+Bạn đặt lại bước rải node (chatlog mục 459) và chọn ba chi tiết (mục 460): năng lực hai lớp thiết bị, CL là node năng lực cao nhất trong số
+node gần giữa cell, CH do trạm gốc chọn với số cell mỗi cụm gần bằng nhau. Log: [logs/2026-12-04_1105-deploy-new](../../logs/2026-12-04_1105-deploy-new/README.md).
+Mã: `uav-l2/tools/forest_map.py` (`--place disc`, `--strong`, `--clusters`), `uav-l2/tools/partition.py` (tâm cụm chỉ ở cell có ứng
+viên), [`p0_place.py`](analysis/p0_place.py) (kiểm mesh), [`p0_cells.py`](analysis/p0_cells.py) (dựng cell phân tán),
+[`fig_deploy_1204.py`](analysis/fig_deploy_1204.py) (hình). Chế độ cũ của `forest_map.py` vẫn dựng lại đúng từng byte cả ba bản đồ hộp và
+ba bản đồ miền mới. Số dưới đây ghi theo thứ tự Kẻ Gỗ / Algonquin / Bàu Sấu.
+
+### 8.1 Bước 1: rải giãn cách gần đều, có vá để mesh không vỡ
+
+Số node N bằng diện tích đất của các cell miền chia cho s², với s = 1000/√ρ là khoảng cách danh định ở mật độ ρ node/km². Mỗi node vẫn
+rút đều trên điểm ảnh đất như trước, nhưng lượt nào cách một node đã đặt dưới 0,7 s thì rút lại (rải Poisson-disc theo kiểu đặt lần lượt).
+Rải xong thì kiểm mesh trên liên kết tin cậy, tức liên kết có tỉ lệ nhận gói từ 0,9 ở suy hao trung bình (tới 106 m). Ở cell có node bị
+tách khỏi phần còn lại của cell, hoặc ở cell không nối được cell nào, chương trình đặt thêm một node chuyển tiếp lên điểm ảnh đất của cell
+gần trung điểm của cặp node gần nhất hai bên, miễn là node đó tới được cả hai. Nếu nước ngăn quá rộng, không điểm ảnh nào làm được việc
+đó, thì bỏ phần node bị cô lập. Mỗi node mang một chỉ số năng lực: 5 % là node mạnh, chỉ số trong (0,5; 1]; còn lại là node thường,
+chỉ số trong (0; 0,5]; lớp và chỉ số rút độc lập với vị trí.
+
+Mesh được coi là nguyên khi đủ ba điều: mọi node liền một đồ thị qua liên kết tin cậy; node của mỗi cell liền nhau qua node cùng cell;
+đồ thị cell qua các cặp cell kề có liên kết là liền. Cặp cell kề không có liên kết, chẳng hạn hai bờ một mặt nước, được coi như một lỗ.
+Bốn mức mật độ dùng R theo quy tắc của mục 445–447 (R lấy số lớn hơn giữa tầm tin cậy và bán kính chứa trung bình 21 node).
+
+| Mật độ, s, R | Ngẫu nhiên đều: chỗ vỡ (mảnh thừa + cell bị chia) | Gần đều: node chuyển tiếp thêm; node bỏ | Mesh nguyên, gần đều |
+|---|---|---|---|
+| 816/km², 35 m, 105 m | 0 / 2 / 0 | 0 / 1 / 0; 0 | cả ba |
+| 400/km², 50 m, 140 m | 19 / 16 / 8 | 1 / 1 / 0; 0 | cả ba |
+| 200/km², 70,7 m, 200 m | 126 / 127 / 122 | 8 / 9 / 4; 21 / 0 / 0 | cả ba |
+| 100/km², 100 m, 285 m | 437 / 394 / 365 | 322 / 293 / 286 (khoảng 11 % số node); 48 / 8 / 0 | cả ba |
+
+Ở 816/km², khoảng cách tới node gần nhất của cách rải gần đều thấp nhất 24,5 m, trung vị 27,4 m; rải ngẫu nhiên đều là 0,1–0,2 m và
+16,6 m. Hệ số biến thiên của số node mỗi cell giảm từ 0,21–0,23 xuống 0,09–0,12. Ở 100/km², khoảng cách danh định bằng tầm tin cậy nên
+phải thêm khoảng 11 % node chuyển tiếp; ở mức này mesh còn nguyên chủ yếu nhờ bước vá. Mức thấp nhất mà rải gần đều tự giữ được mesh,
+gần như không cần vá, là 200/km².
+
+![Hình 11. Rải ngẫu nhiên đều và rải gần đều ở 816 và 200 node/km²](figures/n5-place-levels.png)
+
+Hình 11, cùng một ô 600 m ở Kẻ Gỗ. Hàng trên rải ngẫu nhiên đều, hàng dưới rải gần đều; cột trái 816 node/km² (R = 105 m), cột phải
+200 node/km² (R = 200 m). Chấm xám là node thường, thoi cam là node mạnh, viền xám là cell; ô này không có node chuyển tiếp nào.
+
+![Hình 12. Mesh ở bốn mức mật độ](figures/n6-mesh-levels.png)
+
+Hình 12. Trái: số chỗ vỡ của cách rải ngẫu nhiên đều ở 816, 400, 200, 100 node/km² (từ trái sang). Phải: số node chuyển tiếp cách rải
+gần đều phải thêm trên 1000 node. Cam là Kẻ Gỗ, xanh dương là Algonquin, xanh lá là Bàu Sấu. Trục dọc tuyến tính từ 0 tới 1, logarit
+từ 1 trở lên.
+
+### 8.2 Bước 2: node tự biết cell của mình
+
+Mỗi node có tọa độ và biết lưới chung (R, hướng, gốc), nên tự tính được cell (q, r). Ở cả 12 bản đồ gần đều, cell mỗi node tự tính trùng
+cell trong tệp bản đồ.
+
+### 8.3 Bước 3: node cùng cell dựng CL, các CGW và bảng định tuyến bằng một thuật toán chung
+
+Mọi node chạy cùng một thuật toán, kênh lấy theo bản đồ: suy hao trung bình, che khuất tĩnh riêng cho từng cặp node (đúng các giá trị
+kênh ns-3 rút với cùng seed) và fading Rayleigh theo từng khung.
+1. Chào: mỗi node phát 8 beacon. Beacon mang số beacon node phát đã nghe được từ từng láng giềng, nên hai đầu liên kết đều biết cả hai
+   chiều. Chất lượng liên kết là tỉ lệ nhận của chiều kém hơn, dùng được khi từ 0,25; chi phí ETX bằng nghịch đảo chất lượng.
+2. Trạng thái liên kết: trong cell, mỗi node phát một bản tin gồm năng lực, các liên kết dùng được trong cell và liên kết tốt nhất sang
+   từng cell kề. Mỗi node của cell phát lại mỗi bản tin một lần, nên mọi node trong cell có cùng một bức tranh của cell (coi việc lan bản
+   tin là tin cậy).
+3. CL: trên bức tranh đó, tính đường ít ETX nhất trong cell. CL là node năng lực cao nhất trong số node có ETX trung bình tới các node khác
+   không quá 10 % so với node tốt nhất (mục 460); hoà thì lấy id nhỏ hơn.
+4. CGW: với mỗi cell kề, lấy liên kết dùng được có chất lượng cao nhất giữa một node của mỗi cell; hoà thì lấy liên kết ngắn hơn (node biết
+   tọa độ), rồi tổng năng lực lớn hơn, rồi id nhỏ hơn. Hai cell thấy cùng một tập liên kết với cùng chất lượng và tọa độ, nên chọn trùng
+   một cặp.
+5. Bảng định tuyến: mỗi node giữ chặng kế tiếp tới CL và tới từng CGW của cell, theo đường ít ETX nhất trong cell.
+
+| Kiểm | 816/km² | 400/km² | 200/km² | 100/km² |
+|---|---|---|---|---|
+| Cell không liền trên liên kết dùng được | 0 | 0 | 0 | 0 |
+| CL là node mạnh | 34 / 37 / 35 % | 24 / 28 / 23 % | 17 / 22 / 17 % | 20 / 18 / 21 % |
+| CL cách trọng tâm node của cell, trung vị | 44 / 42 / 43 m | 49 / 50 / 51 m | 66 / 65 / 60 m | 94 / 98 / 92 m |
+| Chặng tới CL: nhiều nhất; phần đi thẳng | 2; 98 % | 2; 94–95 % | 2; 82–83 % | 3; 61–63 % |
+| Cặp cell kề có CGW | đủ | đủ | 637/642, 642/643, 655/655 | 305/317, 294/297, 307/307 |
+| Độ dài liên kết CGW, trung vị | 29 m | 43 m | 62–64 m | 96–101 m |
+| Khung mỗi node: chào + trạng thái liên kết | 33 / 33 / 35 | 28 / 28 / 29 | 28 / 28 / 29 | 30 / 30 / 32 |
+
+Cặp cell kề thiếu CGW đều là cặp không có liên kết, thường do nước, và đồ thị cell vẫn liền (mục 8.1). Bản tin trạng thái liên kết dài
+trung vị 50–92 byte, vừa một khung. Với 8 beacon, phần lớn liên kết ngắn đạt 8 trên 8, nên ETX trung bình của nhiều node trong cell nằm
+trong 10 % so với node tốt nhất. Tập "node gần giữa" vì vậy rộng: CL cách trọng tâm trung vị 43 m ở 816/km², so với 16 m khi chọn thuần
+theo ETX và 63 m khi chọn thuần theo năng lực (REVIEW mục 2.4).
+
+![Hình 13. Một cell dựng bằng thuật toán phân tán](figures/n7-cell-build.png)
+
+Hình 13, một cell của Kẻ Gỗ ở 816 node/km² và sáu cell kề. Viền đen đậm là cell đang xét, viền xám là cell kề. Chấm xám là node của cell,
+chấm xám nhạt là node của cell kề. Nét đen nối mỗi node với chặng kế tiếp tới CL, vòng đen là CL (ở đây là một node mạnh, thoi cam). Vuông
+xanh là CGW, nét xanh là liên kết CGW sang cell kề.
+
+### 8.4 Bước 4: trạm gốc chọn CH trong tập ứng viên
+
+Ứng viên là các node mạnh; chúng báo id, tọa độ và năng lực về trạm gốc. Trạm gốc lấy số cụm K bằng số cell chia trần 2,08 km² làm tròn
+lên (13 ở ba mức đầu, 14–15 ở 100/km²) hoặc theo tham số, đặt sức chứa mỗi cụm bằng số cell chia K làm tròn lên, rồi chạy k-medoids có
+sức chứa trên đồ thị cell như `partition.py`. Khác ở chỗ tâm cụm chỉ được đặt ở cell có ứng viên (61–72 % số cell). CH là ứng viên năng lực
+cao nhất của cell tâm.
+
+Ở mọi bản đồ, cụm nào cũng liền, mọi CH là node mạnh và là ứng viên mạnh nhất của cell tâm. Số cell mỗi cụm ở 816/km² là 67–69 / 68–70 /
+62–69, ở 400/km² là 35–39 / 33–40 / 35–39, ở 200/km² là 16–20 / 18–20 / 17–19, ở 100/km² là 6–9 / 8–9 / 5–9. CH đồng thời là CL của cell
+mình ở 0–7 trên 13 cụm. CH cách trạm gốc 1,3–7,5 km, vẫn là vấn đề LoRa ở [REVIEW](REVIEW-vi.md) mục 2.3 điểm 3.
+
+![Hình 14. Trạm gốc chọn CH](figures/n8-ch-select.png)
+
+Hình 14, Kẻ Gỗ ở 816 node/km². Trái: cell cam nhạt có ít nhất một ứng viên CH, cell xanh lá nhạt không có, ô xám là hồ, viền đen là ranh
+giới cụm, sao đen là CH, tam giác là trạm gốc. Phải: số cell của 13 cụm xếp tăng dần, vạch cam là sức chứa 69 cell.
+
+### 8.5 Điểm cần bạn xem
+
+1. Ngưỡng 10 % trên ETX đo bằng 8 beacon cho tập "node gần giữa" khá rộng, CL cách trọng tâm khoảng 43 m. Muốn CL sát giữa hơn thì hạ ngưỡng
+   hoặc tăng số beacon, đổi lại tốn thêm khung chào.
+2. CH là ứng viên mạnh nhất của cell tâm nhưng chỉ trùng CL của cell đó ở vài cụm. Có thể ép CL của cell tâm là chính CH, để một node giữ
+   cả hai vai.
+3. Ở 100/km² cần thêm khoảng 11 % node chuyển tiếp, nên mức thấp nhất dùng được với tầm tin cậy 106 m là khoảng 200/km².
+4. Các bước sau (chọn AI node, lịch, năng lượng) chưa chuyển sang vai mới; LoRa từ CH về trạm gốc vẫn chờ bạn chọn.

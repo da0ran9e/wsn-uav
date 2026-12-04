@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # J1 pha 0: mô hình giả lập
 
@@ -15,11 +15,11 @@ và phép thử nhanh của từng cơ chế ở [P0-INSIGHTS](P0-INSIGHTS-vi.md
 |---|---|---|---|
 | Vùng, cell | cửa sổ rừng thật; lỗ là nước và đầm lầy cỏ (WorldCover, OSM); R đều cả bản đồ, R = max(R_L, R_ρ) | xong: `forest_map.py`, `g2g_forest.py`; ba bản đồ R = 105 m | — |
 | Kênh mặt đất | Azevedo VD 1,5 cộng suy hao lắp đặt 10 dB, σ 4,4 dB, Rayleigh khối 100 ms | xong: cờ `--g2g*` của `river-bin` | quét VD 1–3, suy hao lắp đặt 5–15 dB |
-| Thiết bị | camera hoặc cảm biến gắn 1–1,5 m, CC2652P +10 dBm, một radio 2,4 GHz, pin; AI node loại b: chạy pin, thêm chip AI tiết kiệm bậc MCU (mục 449); CH thêm LoRa | mọi node giống nhau, coi như cắm điện; gateway có radio thứ hai cho mỗi cặp | M4 (gateway một radio); lớp thiết bị và pin |
+| Thiết bị | camera hoặc cảm biến gắn 1–1,5 m, CC2652P +10 dBm, một radio 2,4 GHz, pin; AI node loại b: chạy pin, thêm chip AI tiết kiệm bậc MCU (mục 449); CH thêm LoRa; rải giãn cách gần đều có vá mesh, hai lớp năng lực, 5 % node mạnh (pin, MCU, LoRa) là ứng viên CH (mục 459–460) | mọi node giống nhau, coi như cắm điện; gateway có radio thứ hai cho mỗi cặp; rải mới: `forest_map.py --place disc --strong` ([P0-DEV](P0-DEV-vi.md) mục 8) | M4 (gateway một radio); lớp thiết bị và pin |
 | Biết chất lượng liên kết | mỗi node phát k beacon; trạm gốc lập kế hoạch trên ước lượng | `--probe=k` trong `river-bin` (mặc định vẫn là biết trước) | tính số beacon vào chi phí pha 0 |
-| CL | AI node là CL của AI cell (truy vấn tới thẳng chỗ đối sánh); cell khác chọn node có tổng ETX tới các node trong cell nhỏ nhất | `deploy-bin`: node có obs × cpu × comm lớn nhất; quy tắc ETX có trong `p0_deploy.py` ([P0-DEV](P0-DEV-vi.md) bước 4) | ghi vai mới vào tệp deploy cho pha 1 |
-| CH | node có LoRa ở cell tâm cụm (độ lệch tâm theo chặng nhỏ nhất), không dựa vào đường bay (mục 450) | `deploy-bin`: node mạnh nhất cách biên 300 m (chỗ cho đường bay qua CH); tâm cụm có trong `p0_deploy.py` | như CL |
-| Cặp gateway | một cặp cho mỗi cặp cell kề, kể cả qua biên cụm, chọn theo liên kết đo được | trong cụm: `deploy-bin`, `--gwSelect=quality`, `--probe`; qua biên cụm: `p0_deploy.py` | đưa cặp qua biên cụm vào tệp deploy |
+| CL | AI node là CL của AI cell (truy vấn tới thẳng chỗ đối sánh); cell khác: node năng lực cao nhất trong số node có ETX trung bình không quá 10 % so với node tốt nhất, do node trong cell tự chọn bằng thuật toán phân tán (mục 459–460, thay quy tắc ETX thuần) | `deploy-bin`: node có obs × cpu × comm lớn nhất; quy tắc ETX có trong `p0_deploy.py` ([P0-DEV](P0-DEV-vi.md) bước 4); quy tắc mục 460: `p0_cells.py` (P0-DEV mục 8) | ghi vai mới vào tệp deploy cho pha 1 |
+| CH | trạm gốc chọn trong tập node mạnh: k-medoids có sức chứa trên đồ thị cell, tâm chỉ ở cell có ứng viên, số cell mỗi cụm gần bằng nhau; CH là ứng viên mạnh nhất của cell tâm (mục 459–460, thay quy tắc tâm cụm của mục 450); không dựa vào đường bay | `deploy-bin`: node mạnh nhất cách biên 300 m (chỗ cho đường bay qua CH); tâm cụm có trong `p0_deploy.py`; quy tắc mục 460: `forest_map.py --strong` (`ch.csv`) | như CL |
+| Cặp gateway | một cặp cho mỗi cặp cell kề, kể cả qua biên cụm, chọn theo liên kết đo được; từ mục 459 hai cell tự chọn chung một cặp theo chất lượng đo bằng beacon, hoà thì lấy liên kết ngắn hơn | trong cụm: `deploy-bin`, `--gwSelect=quality`, `--probe`; qua biên cụm: `p0_deploy.py`; quy tắc mục 459: `p0_cells.py` | đưa cặp qua biên cụm vào tệp deploy |
 | Cụm | k-medoids theo số chặng qua cell đất, trần 2,08 km² | xong | — |
 | Kênh radio | 7 màu cho cell, cặp gateway cùng kênh cách nhau tới khoảng cách nền nhiễu | xong (`--pairSep`) | M4 |
 | AI cell, (P0) | AI node loại b đặt được ở mọi cell; gán cell cho AI cell trên cả vùng; H = 5 chặng (tham số tự chỉnh, P0-DEV bước 3), luồng nền chiếm tối đa φ = 10 % thời gian kênh | `p0_ai.py`: phủ tối thiểu giải đúng bằng MILP rồi cân tải, không dùng đường bay; `cc_select.py` (K9 B3) còn dùng được qua `mission.py --k9select` | ràng buộc bộ nhớ B_a và năng lượng trong (P0); H = 5 đã giữ theo mô hình năng lượng ([P0-DEV](P0-DEV-vi.md) mục 6) |

@@ -464,3 +464,5 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 456 | 2026-12-04 | quy tắc, kế hoạch · hình không chữ, lưu mọi hình kèm mô tả; miền nhiệm vụ không lồi theo ranh giới địa lý hay địa hình thật thay cho hình vuông | [2026-12](2026-12.md) |
 | 457 | 2026-12-04 | quyết định · miền theo lưu vực con (A), khoảng 25 km² đất, ưu tiên hồ rõ rệt hơn nhiều hồ nhỏ; sau đó rải mạng cảm biến | [2026-12](2026-12.md) |
 | 458 | 2026-12-04 | kế hoạch · kiểm lại cơ chế rải node và chọn CH, mô tả từng bước | [2026-12](2026-12.md) |
+| 459 | 2026-12-04 | quyết định, thiết kế · rải node ngẫu nhiên giãn cách gần đều, nhiều mức mật độ không vỡ mesh, chỉ số năng lực; node tự biết cell; CL, CGW, bảng định tuyến bằng thuật toán phân tán; ứng viên CH năng lực vượt hẳn, chọn CH theo số hay cỡ cụm, cân bằng tải | [2026-12](2026-12.md) |
+| 460 | 2026-12-04 | quyết định · năng lực hai lớp (5 % node mạnh là ứng viên CH); CL năng lực cao nhất trong số node gần giữa cell; CH do trạm gốc chọn, cân theo số cell | [2026-12](2026-12.md) |

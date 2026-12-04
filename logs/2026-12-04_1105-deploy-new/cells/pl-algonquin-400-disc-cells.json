@@ -1,0 +1,61 @@
+{
+ "map": "pl-algonquin-400-disc",
+ "R": 140.0,
+ "nodes": 9920,
+ "cells": 510,
+ "hello": 8,
+ "usable": 0.25,
+ "near": 0.1,
+ "cells_match_coordinates": true,
+ "split_cells": 0,
+ "links": {
+  "tried": 248060,
+  "usable": 223705,
+  "inner_usable": 87357
+ },
+ "cl": {
+  "strong_share": 0.275,
+  "to_centroid_m": {
+   "median": 49.5,
+   "p90": 83.7
+  },
+  "mean_etx_ratio_max": 1.0999,
+  "cells_with_strong": 325
+ },
+ "hops_to_cl": {
+  "max": 2,
+  "share_direct": 0.9469,
+  "unreached": 0
+ },
+ "cgw": {
+  "adjacent_pairs": 1344,
+  "with_cgw": 1344,
+  "quality_median": 1.0,
+  "quality_p10": 1.0,
+  "metres_median": 42.9,
+  "per_cell_max": 6
+ },
+ "frames": {
+  "hello": 79360,
+  "link_state": 196361,
+  "per_node": 27.8,
+  "advert_bytes_median": 74.0,
+  "table_entries": 58939
+ },
+ "ch": {
+  "clusters": 13,
+  "sizes": [
+   33,
+   40
+  ],
+  "connected": true,
+  "all_strong": true,
+  "all_in_cluster": true,
+  "strongest_of_cell": true,
+  "also_cl": 5,
+  "bs_km": [
+   2.58,
+   7.27
+  ]
+ }
+}

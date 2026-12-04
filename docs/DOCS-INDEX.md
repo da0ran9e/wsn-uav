@@ -24,9 +24,9 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/MODEL-vi.md`](../paper/j1/MODEL-vi.md) | J1 · Mô hình hệ thống (bản nháp, ND1 tuần 1) | 2026-11-10 |  |
 | [`paper/j1/ND1-TRIAL-vi.md`](../paper/j1/ND1-TRIAL-vi.md) | ND1 · Sổ thử nghiệm | 2026-11-10 |  |
 | [`paper/j1/OUTLINE-vi.md`](../paper/j1/OUTLINE-vi.md) | J1 · Dàn ý bài, phiên bản rừng (v2) | 2026-11-26 |  |
-| [`paper/j1/P0-DEV-vi.md`](../paper/j1/P0-DEV-vi.md) | J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450) | 2026-12-03 |  |
+| [`paper/j1/P0-DEV-vi.md`](../paper/j1/P0-DEV-vi.md) | J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450) | 2026-12-04 |  |
 | [`paper/j1/P0-INSIGHTS-vi.md`](../paper/j1/P0-INSIGHTS-vi.md) | J1 pha 0: điều bài ICC chưa xét và cơ chế thử nhanh | 2026-11-30 |  |
-| [`paper/j1/P0-MODEL-vi.md`](../paper/j1/P0-MODEL-vi.md) | J1 pha 0: mô hình giả lập | 2026-12-03 |  |
+| [`paper/j1/P0-MODEL-vi.md`](../paper/j1/P0-MODEL-vi.md) | J1 pha 0: mô hình giả lập | 2026-12-04 |  |
 | [`paper/j1/PLAN-K9-DATA-vi.md`](../paper/j1/PLAN-K9-DATA-vi.md) | Kế hoạch kỹ thuật: node thường gửi gì về AI node, và số critical cell tối ưu | 2026-11-20 |  |
 | [`paper/j1/PLAN-TRACKS-vi.md`](../paper/j1/PLAN-TRACKS-vi.md) | Kế hoạch J1 theo hai nhánh: lý thuyết và kỹ thuật | 2026-11-18 |  |
 | [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-11-29 |  |

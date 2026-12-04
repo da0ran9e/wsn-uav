@@ -1,0 +1,61 @@
+{
+ "map": "pl-bausau-100-disc",
+ "R": 285.0,
+ "nodes": 2786,
+ "cells": 119,
+ "hello": 8,
+ "usable": 0.25,
+ "near": 0.1,
+ "cells_match_coordinates": true,
+ "split_cells": 0,
+ "links": {
+  "tried": 37868,
+  "usable": 24731,
+  "inner_usable": 19156
+ },
+ "cl": {
+  "strong_share": 0.21,
+  "to_centroid_m": {
+   "median": 92.3,
+   "p90": 154.8
+  },
+  "mean_etx_ratio_max": 1.0975,
+  "cells_with_strong": 87
+ },
+ "hops_to_cl": {
+  "max": 3,
+  "share_direct": 0.6138,
+  "unreached": 0
+ },
+ "cgw": {
+  "adjacent_pairs": 307,
+  "with_cgw": 307,
+  "quality_median": 1.0,
+  "quality_p10": 0.875,
+  "metres_median": 95.6,
+  "per_cell_max": 6
+ },
+ "frames": {
+  "hello": 22288,
+  "link_state": 65748,
+  "per_node": 31.6,
+  "advert_bytes_median": 53.0,
+  "table_entries": 16038
+ },
+ "ch": {
+  "clusters": 14,
+  "sizes": [
+   5,
+   9
+  ],
+  "connected": true,
+  "all_strong": true,
+  "all_in_cluster": true,
+  "strongest_of_cell": true,
+  "also_cl": 1,
+  "bs_km": [
+   2.2,
+   6.89
+  ]
+ }
+}

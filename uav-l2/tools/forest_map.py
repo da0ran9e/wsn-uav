@@ -3,6 +3,7 @@
     SIGDROP_R=105 python3 uav-l2/tools/forest_map.py MAP_DIR WORK [--box 6] [--at X,Y] [--spacing 35] [--seed 1] [--vd 1.5] [--dl 10]
                                                      [--fig PNG]
     SIGDROP_R=105 python3 uav-l2/tools/forest_map.py MAP_DIR WORK --domain [...]
+    SIGDROP_R=105 python3 uav-l2/tools/forest_map.py MAP_DIR WORK --domain --place disc --strong 0.05 [--kappa 0.7] [--clusters K]
 
 MAP_DIR is paper/j1/maps-forest/<site> holding mask.npz (osm_park.py --mask). The cell radius is map_gen.R, set through the
 environment variable SIGDROP_R (uav-l2/tools/g2g_forest.py chooses it from the channel and the density). Steps:
@@ -19,6 +20,15 @@ environment variable SIGDROP_R (uav-l2/tools/g2g_forest.py chooses it from the c
   3 clusters by partition.partition with the cap of 2.08 km^2 (CONTEXT item 9) in cells, floor(2.08e6 / cell area);
   4 nodes: round(land area of the domain / spacing^2), each on a land pixel of a domain cell drawn uniformly (so never on water
     or wetland), jittered within the pixel; obs, cpu ~ U[0,1), comm ~ U(0,1] as map_gen;
+    --place disc (chatlog 459): near-even spacing, a draw closer than --kappa x spacing to a node placed before is drawn again
+    (random sequential adsorption); then the mesh is made intact over reliable links (g2g_forest.link_range, PRR 0.9 at the
+    mean path loss): relays where a cell's nodes split or a cell joins no other, dropping pieces of land no relay can bridge
+    (repair);
+    --strong q (chatlog 460): two classes of device, a strong one (larger battery, stronger MCU, LoRa) with probability q, with a
+    capability index in (0.5, 1], a normal one in (0, 0.5]; obs = cpu = comm = index^(1/3), so that deploy-bin's score is the
+    index; nodes files get a column cap. Step 3 then comes after the nodes: --clusters K (default as step 3) clusters of at most
+    ceil(cells / K) cells, the medoids only on cells holding a strong node (partition.partition with cand), and the CH of each
+    cluster is the strongest strong node of its medoid cell (ch.csv);
   5 the BS 1 km south of the domain (restructure.bs_point);
   6 sky.csv: each domain cell's share of pixels open to the sky (WorldCover open land, water or herbaceous wetland, OSM water, or
     open OSM wetland that WorldCover does not call trees): where a solar-powered AI node can stand (the candidates of (P0),
@@ -39,7 +49,7 @@ from scipy.spatial import ConvexHull
 from map_gen import AREA, NB, R, cell_at, centre, corners
 from partition import partition
 from restructure import bs_point
-from g2g_forest import channel, d_floor
+from g2g_forest import channel, d_floor, link_range
 
 CAP_M2 = 2.08e6
 
@@ -96,7 +106,61 @@ def figure(path, owner, lakes, left, bsp):
     fig.savefig(path, bbox_inches="tight", pad_inches=0.02); plt.close(fig)
 
 
-def build(map_dir, work, box=0.0, at="", spacing=35.0, seed=1, vd=1.5, dl=10.0, bs="south", fig="", use_domain=False):
+def repair(nodes, pix, rl, rng, strong):
+    """--place disc: relays until the mesh is intact over reliable links (<= rl): every cell's nodes connected through nodes of
+    that cell, and all nodes one connected graph. For each break, the two closest nodes across it; a relay on the land pixel of
+    the cell (pix: cell -> pixel centres) nearest their midpoint that reaches both; a piece no pixel can bridge is dropped.
+    Returns the nodes (ids renumbered), the relays added and the nodes dropped."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    added = dropped = 0
+    while True:
+        xy = np.array([(v[1], v[2]) for v in nodes])
+        cell = [(v[3], v[4]) for v in nodes]
+        P = np.array(sorted(cKDTree(xy).query_pairs(rl))).reshape(-1, 2)
+        same = np.array([cell[a] == cell[b] for a, b in P], dtype=bool)
+        N = len(nodes)
+        _, lab = connected_components(coo_matrix((np.ones(same.sum()), (P[same, 0], P[same, 1])), shape=(N, N)), directed=False)
+        _, glob = connected_components(coo_matrix((np.ones(len(P)), (P[:, 0], P[:, 1])), shape=(N, N)), directed=False)
+        main = np.argmax(np.bincount(glob))
+        by = {}
+        for j, h in enumerate(cell):
+            by.setdefault(h, []).append(j)
+        brk = next(((h, J) for h, J in sorted(by.items()) if len({lab[j] for j in J}) > 1), None)
+        if brk:   # a split cell: its smallest piece against the rest of the cell
+            h, J = brk
+            pieces = {}
+            for j in J:
+                pieces.setdefault(lab[j], []).append(j)
+            S = min(pieces.values(), key=len)
+            T = [j for j in J if j not in S]
+        else:     # a cell joined to no other: against the main component
+            S = next((J for J in by.values() if glob[J[0]] != main), None)
+            if S is None:
+                return [(i,) + v[1:] for i, v in enumerate(nodes)], added, dropped
+            T = list(np.flatnonzero(glob == main))
+        D = np.linalg.norm(xy[S][:, None] - xy[T][None], axis=2)
+        a, b = np.unravel_index(np.argmin(D), D.shape)
+        u, v = xy[S[a]], xy[T[b]]
+        hs = [cell[S[a]]] if brk else list(dict.fromkeys([cell[S[a]], cell[T[b]]]))   # a split cell is mended inside itself
+        cand = np.concatenate([pix[h] for h in hs])
+        home = [h for h in hs for _ in range(len(pix[h]))]
+        ok = (np.linalg.norm(cand - u, axis=1) <= rl) & (np.linalg.norm(cand - v, axis=1) <= rl)
+        if ok.any():
+            i = np.flatnonzero(ok)[np.argmin(np.linalg.norm(cand[ok] - (u + v) / 2, axis=1))]
+            k = (0.5 if rng.random() < strong else 0.0) + (1 - rng.random()) / 2
+            nodes.append((N, float(cand[i][0]), float(cand[i][1])) + home[i] +
+                         ((k ** (1 / 3),) * 3 + (k,) if strong else (rng.random(), rng.random(), 1 - rng.random())))
+            added += 1
+        else:
+            gone = set(S)
+            nodes = [w for j, w in enumerate(nodes) if j not in gone]
+            dropped += len(gone)
+
+
+def build(map_dir, work, box=0.0, at="", spacing=35.0, seed=1, vd=1.5, dl=10.0, bs="south", fig="", use_domain=False,
+          place="uniform", kappa=0.7, strong=0.0, clusters=0):
     m = np.load(f"{map_dir}/mask.npz")
     shape, half, step = tuple(m["shape"]), float(m["half"]), float(m["step"])
     unpack = lambda k: np.unpackbits(m[k])[:shape[0] * shape[1]].reshape(shape).astype(bool)
@@ -157,22 +221,48 @@ def build(map_dir, work, box=0.0, at="", spacing=35.0, seed=1, vd=1.5, dl=10.0, 
         domain = set(comps[0])
         lakes_in = {h for h in lake if in_box(h, cx, cy, b)}
 
-    # 3 clusters
+    # 3 clusters (with --strong after the nodes)
     cap = math.floor(CAP_M2 / AREA)
-    owner, med, it, over = partition(domain, cap, random.Random(seed))
+    if not strong:
+        owner, med, it, over = partition(domain, cap, random.Random(seed))
 
     # 4 nodes on land pixels of the domain cells
     rng = random.Random(seed)
     dom_pix = np.flatnonzero(aoi.ravel() & ~hole.ravel() & np.isin(keys, [h[0] * 100000 + h[1] for h in domain]))
     count = round(len(dom_pix) * step ** 2 / spacing ** 2)
-    nodes = []
+    nodes, near, dmin, draws = [], {}, kappa * spacing, 0
     while len(nodes) < count:
+        draws += 1
+        assert draws < 100 * count, "--kappa too large for this spacing: the nodes do not fit"
         i = dom_pix[rng.randrange(len(dom_pix))]
         x, y = PX.ravel()[i] + rng.uniform(-step / 2, step / 2), PY.ravel()[i] + rng.uniform(-step / 2, step / 2)
         h = cell_at(x, y)
         if h not in domain: continue
-        obs, cpu, comm = rng.random(), rng.random(), 1 - rng.random()
-        nodes.append((len(nodes), x, y, h[0], h[1], obs, cpu, comm))
+        if place == "disc":
+            g = (math.floor(x / dmin), math.floor(y / dmin))
+            if any(math.hypot(x - u, y - v) < dmin for a in (-1, 0, 1) for b in (-1, 0, 1)
+                   for u, v in near.get((g[0] + a, g[1] + b), ())):
+                continue
+            near.setdefault(g, []).append((x, y))
+        if strong:
+            c = (0.5 if rng.random() < strong else 0.0) + (1 - rng.random()) / 2
+            nodes.append((len(nodes), x, y, h[0], h[1], c ** (1 / 3), c ** (1 / 3), c ** (1 / 3), c))
+        else:
+            obs, cpu, comm = rng.random(), rng.random(), 1 - rng.random()
+            nodes.append((len(nodes), x, y, h[0], h[1], obs, cpu, comm))
+    relays = dropped = 0
+    if place == "disc":   # the mesh must not break (chatlog 459)
+        pix = {}
+        for i in dom_pix:
+            pix.setdefault(cell_at(PX.ravel()[i], PY.ravel()[i]), []).append((PX.ravel()[i], PY.ravel()[i]))
+        pix = {h: np.array(v) for h, v in pix.items()}
+        nodes, relays, dropped = repair(nodes, pix, link_range(*channel(vd, dl)[:2]), rng, strong)
+    if strong:   # 4b the BS picks the CHs among the strong nodes (chatlog 459-460)
+        n_cl = clusters or math.ceil(len(domain) / cap)
+        cap = math.ceil(len(domain) / n_cl)
+        cand = {(v[3], v[4]) for v in nodes if v[8] > 0.5}
+        owner, med, it, over = partition(domain, cap, random.Random(seed), cand=cand, k=n_cl)
+        chs = [max((v for v in nodes if (v[3], v[4]) == m and v[8] > 0.5), key=lambda v: (v[8], -v[0])) for m in med]
 
     # 5 files
     os.makedirs(work, exist_ok=True)
@@ -191,14 +281,21 @@ def build(map_dir, work, box=0.0, at="", spacing=35.0, seed=1, vd=1.5, dl=10.0, 
         with open(f"{work}/c{k + 1}-cells.csv", "w") as f:
             f.write("q,r\n" + "".join(f"{q},{r}\n" for (q, r), c in sorted(owner.items()) if c == k))
         with open(f"{work}/c{k + 1}-nodesin.csv", "w") as f:
-            f.write("x,y,q,r,obs,cpu,comm\n")
+            f.write("x,y,q,r,obs,cpu,comm" + (",cap" if strong else "") + "\n")
             for v in nodes:
                 if owner[(v[3], v[4])] == k:
-                    f.write(f"{v[1]:.3f},{v[2]:.3f},{v[3]},{v[4]},{v[5]:.6g},{v[6]:.6g},{v[7]:.6g}\n")
+                    f.write(f"{v[1]:.3f},{v[2]:.3f},{v[3]},{v[4]},{v[5]:.6g},{v[6]:.6g},{v[7]:.6g}" +
+                            (f",{v[8]:.6g}" if strong else "") + "\n")
+    if strong:
+        with open(f"{work}/ch.csv", "w") as f:
+            f.write("cluster,x,y,q,r,cap\n" + "".join(f"{i + 1},{v[1]:.3f},{v[2]:.3f},{v[3]},{v[4]},{v[8]:.6g}\n"
+                                                      for i, v in enumerate(chs)))
     pl0, n, sg = channel(vd, dl)
     bsp = bs_point(domain, bs)
+    new = dict(place=place, kappa=kappa, spacing=spacing, strong=strong, draws=draws, relays=relays, dropped=dropped) \
+        if (strong or place != "uniform") else {}
     json.dump(dict(clusters=len(med), cells=len(domain), nodes=len(nodes), bs=bsp, over=over, R=R,
-                   channel=dict(vd=vd, dl=dl, pl0=round(pl0, 3), n=round(n, 4), sigma=sg, pair_sep=round(d_floor(pl0, n)))),
+                   channel=dict(vd=vd, dl=dl, pl0=round(pl0, 3), n=round(n, 4), sigma=sg, pair_sep=round(d_floor(pl0, n))), **new),
               open(f"{work}/map.json", "w"))
     left = [len(c) for c in comps[1:]]
     # detour of multi-hop paths: hops over domain cells / hex distance, pairs at least 1 km apart, 40 sources
@@ -237,5 +334,10 @@ if __name__ == "__main__":
     ap.add_argument("--vd", type=float, default=1.5); ap.add_argument("--dl", type=float, default=10.0)
     ap.add_argument("--fig", default="")
     ap.add_argument("--domain", action="store_true", help="the domain of MAP_DIR/domain.npz (forest_domain.py), not a box")
+    ap.add_argument("--place", choices=("uniform", "disc"), default="uniform")
+    ap.add_argument("--kappa", type=float, default=0.7, help="--place disc: least distance between nodes / spacing")
+    ap.add_argument("--strong", type=float, default=0.0, help="share of strong nodes, the CH candidates (0: old attributes)")
+    ap.add_argument("--clusters", type=int, default=0, help="--strong: number of clusters (default: from the 2.08 km2 cap)")
     a = ap.parse_args()
-    build(a.map_dir, a.work, a.box, a.at, a.spacing, a.seed, a.vd, a.dl, fig=a.fig, use_domain=a.domain)
+    build(a.map_dir, a.work, a.box, a.at, a.spacing, a.seed, a.vd, a.dl, fig=a.fig, use_domain=a.domain, place=a.place,
+          kappa=a.kappa, strong=a.strong, clusters=a.clusters)

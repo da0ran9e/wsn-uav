@@ -214,7 +214,8 @@ của trạm gốc, đen nếu xa hơn), tam giác đen là trạm gốc hiện 
    đánh dấu bằng máy toàn đạc, và ghi rằng lệch 5 m vẫn đủ phủ và kết nối; GreenOrbs đặt "đều trên thực địa" (repo,
    [arora2005](../../research_notes/literature/papers/arora2005-exscal.md), [liu2013](../../research_notes/literature/papers/liu2013-greenorbs.md)).
    Phương án: (a) giữ ngẫu nhiên đều; (b) lưới đều 35 m có lệch ngẫu nhiên vài mét, bỏ điểm rơi xuống nước; (c) mỗi cell một số thiết bị
-   cố định đặt đều trong cell. Tôi nghiêng về (b): gần cách người ta lắp thật, mật độ giữ nguyên, khe và cụm biến mất.
+   cố định đặt đều trong cell. Tôi nghiêng về (b): gần cách người ta lắp thật, mật độ giữ nguyên, khe và cụm biến mất. Đã chốt ở mục 459: rải
+   ngẫu nhiên giãn cách gần đều, nhiều mức mật độ, không mức nào làm vỡ mesh ([P0-DEV](P0-DEV-vi.md) mục 8).
 2. Camera rải như mọi thiết bị nên chỉ khoảng 10 % đất nằm trong tầm 12 m của một camera. Người đi ngang một cell (dây cung trung bình
    143 m) đi qua tầm của trung bình 0,4–0,8 camera (camera nhìn một quạt 60° hay cả vòng), tức $p^{\mathrm d}$ của STATEMENT IV.8 ý 44
    vào khoảng 0,3–0,55 nếu camera nào trong tầm cũng chụp và nhận ra người; con số thật thấp hơn. Theo Koester, người lạc trong hoang dã,

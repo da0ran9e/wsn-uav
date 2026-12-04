@@ -15,12 +15,13 @@ J1 bản rừng, pha 0 (trước mọi sự cố): tổ chức mạng, chọn AI
 [P0-DEV](../../paper/j1/P0-DEV-vi.md) (các bước phát triển), [P0-MODEL](../../paper/j1/P0-MODEL-vi.md) (mô hình từng thành phần) và
 [ENERGY-MODEL](../../paper/j1/ENERGY-MODEL-vi.md) (mô hình năng lượng đầy đủ, mức 0 bằng Python và mức 1 trong ns-3). Từ 04/12 đang
 kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 bản đồ đã xong trên miền theo lưu vực con; bước 2 rải mạng cảm biến
-đã soát, chờ bạn chọn cách rải, camera, LoRa và trạm gốc. Pha 1 trên bản đồ rừng chưa chạy.
+đã soát; cách rải đã chốt ở mục 459–460 (P0-DEV mục 8), còn chờ bạn chọn camera, LoRa và trạm gốc. Pha 1 trên bản đồ rừng chưa chạy.
 
 ## Tháng 12/2026
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 04/12 | 459–460 | Rải mạng theo thiết kế mới: rải giãn cách gần đều có vá, hai lớp năng lực, dựng cell phân tán, trạm gốc chọn CH từ node mạnh | mesh nguyên ở 816–200 node/km² với 0–9 node chuyển tiếp (100/km² cần thêm khoảng 11 %); mọi cell có CL, đủ CGW trừ cặp cách nước; 13 CH đều là node mạnh, số cell mỗi cụm gần bằng nhau | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 8, [log](../../logs/2026-12-04_1105-deploy-new/README.md) |
 | 04/12 | 458 | Kiểm cơ chế rải node, chia cụm, chọn CL và CH, từng bước | dựng lại trùng tệp; số thiết bị mỗi cell phân tán đúng như rút ngẫu nhiên; CL theo ETX là thiết bị ở giữa cell (mọi đường một chặng); CH là CL của cell tâm cụm, không xét LoRa | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 2.4, [log](../../logs/2026-12-04_0904-node-ch/README.md) |
 | 04/12 | 457 | Kiểm lại bước 2: rải mạng cảm biến trên ba bản đồ mới | rải ngẫu nhiên đều tạo cụm và khe tới 80–105 m; camera chỉ phủ khoảng 10 % đất; CH cách trạm gốc 2–7,5 km, xa hơn tầm LoRa đo trong rừng (0,86–2 km); chờ bạn chọn bốn điểm | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 2, [log](../../logs/2026-12-04_0559-review-deploy/README.md) |
 | 04/12 | 457 | Dựng lại ba bản đồ rừng trên miền theo lưu vực con, khoảng 25 km² đất, ưu tiên hồ rõ rệt | Kẻ Gỗ và Algonquin cần cửa sổ 20 km; miền chọn theo độ vòng trong số miền có bờ chủ yếu trên hồ lớn; độ vòng p90 2,04 / 1,42 / 1,00 (Bàu Sấu đối chứng); chưa chạy lại các bước sau | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 1.5, [log](../../logs/2026-12-04_0534-forest-domain/README.md) |

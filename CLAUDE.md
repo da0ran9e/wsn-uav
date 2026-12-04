@@ -328,6 +328,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 455–456: kiểm lại từng phần trước khi làm tiếp, bước 1 là bản đồ (`paper/j1/REVIEW-vi.md`). Miền nhiệm vụ phải không lồi theo
   ranh giới thật, địa lý hay địa hình, thay cho hộp vuông đang cắt (mục 456); bản thử ghép lưu vực con trong khu bảo tồn, chờ chọn cách.
 - Mục 457: chốt cách lấy miền theo lưu vực con, khoảng 25 km² đất, ưu tiên hồ rõ rệt; có vài bản đồ hợp lý thì sang bước rải mạng cảm biến.
+- Mục 458–460: soát cơ chế rải node, chia cụm, chọn CL và CH (`paper/j1/REVIEW-vi.md` mục 2.4); thiết kế lại bước rải node theo mục 459
+  (rải giãn cách gần đều, cell tự dựng bằng thuật toán phân tán, CH chọn từ ứng viên năng lực cao); chi tiết chốt ở mục 460.
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).
@@ -336,6 +338,12 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Một UAV ở pha 1; rừng phẳng hoặc thoải; chỉ xét nhiệm vụ có ít nhất một thiết bị thấy người (mục 411, 415).
 - Miền nhiệm vụ: không lồi, biên theo ranh giới địa lý hay địa hình thật, hồ và đầm là lỗ (mục 456); ghép lưu vực con theo địa hình
   trong khu bảo tồn, khoảng 25 km² đất, ưu tiên miền có hồ lớn rõ rệt hơn nhiều hồ nhỏ rải rác (mục 457).
+- Rải mạng (mục 459): node rải ngẫu nhiên giãn cách gần đều, nhiều mức mật độ, không mức nào làm vỡ mesh; mỗi node một chỉ số năng lực;
+  node tự biết cell từ tọa độ; node cùng cell dựng CL, các CGW và bảng định tuyến bằng một thuật toán phân tán dùng chung; tập ứng viên
+  CH là node năng lực vượt hẳn mặt bằng; thuật toán chọn CH trong tập đó theo số cụm hay kích thước cụm, cân bằng tải.
+  Chi tiết (mục 460): hai lớp thiết bị, 5 % node mạnh (pin, MCU, LoRa) là ứng viên CH; CL là node năng lực cao nhất trong số node có ETX
+  trung bình trong cell không quá 10 % so với node tốt nhất; trạm gốc chọn CH bằng k-medoids có sức chứa, tâm ở cell có ứng viên, cụm
+  liền, số cell mỗi cụm gần bằng nhau.
 
 ---
 

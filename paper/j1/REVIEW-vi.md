@@ -242,3 +242,111 @@ của trạm gốc, đen nếu xa hơn), tam giác đen là trạm gốc hiện 
    đã chọn CL theo ETX. Khi ghi vai mới vào tệp deploy cho pha 1 thì bỏ được.
 
 Chưa chạy lại deploy, AI node, lịch và năng lượng; chờ bạn chọn ở điểm 1–4.
+
+### 2.4 Cơ chế rải node và chọn CH, từng bước (mục 458)
+
+Log: [logs/2026-12-04_0904-node-ch](../../logs/2026-12-04_0904-node-ch/README.md). Trước khi soát, tôi chạy `deploy-bin` (qua
+`mission.py --phase0`) và `p0_deploy.py` trên ba bản đồ của mục 1.5. [`review_nodech_1204.py`](analysis/review_nodech_1204.py) dựng lại
+từng bước từ đầu vào của bước đó rồi so với tệp các công cụ đã ghi. Hình vẽ trên Kẻ Gỗ; số ghi theo thứ tự Kẻ Gỗ / Algonquin / Bàu Sấu.
+
+#### Rải node (`forest_map.py`)
+
+1. Phân loại điểm ảnh và cell. Điểm ảnh 10 m là lỗ khi WorldCover xếp nó vào nước hay đầm lầy cỏ, khi nó nằm trong mặt nước OSM, hoặc
+   khi nó nằm trong đầm lầy OSM mà WorldCover không xếp là cây. Lưới lục giác R = 105 m phủ cửa sổ. Một cell có từ nửa số điểm ảnh nằm
+   trong khu bảo tồn thì là cell đất nếu lỗ chiếm dưới nửa số điểm ảnh đó, ngược lại là cell hồ.
+2. Chọn cell của miền. Cell đất thuộc miền khi từ nửa số điểm ảnh đất của nó nằm trong miền theo lưu vực con (`domain.npz`, lưới 25 m);
+   giữ mảnh liền lớn nhất. Ranh giới miền vì vậy đi theo cạnh cell. 2,4–4,5 % đất của miền theo lưu vực con (0,6–1,1 km²) rơi vào cell
+   hồ hay cell ngoài miền nên không có thiết bị, phần lớn là dải đất ven bờ trong cell hồ (hình 8, ô trái, xanh lá nhạt). Ngược lại, cell
+   miền ôm thêm 0,45–0,63 km² đất ngoài miền theo lưu vực con và 0,01–0,94 km² nước.
+3. Số thiết bị. N bằng diện tích điểm ảnh đất của các cell miền chia cho 35² m², làm tròn: 24,9 / 25,0 / 25,4 km² đất cho 20 299 / 20 375 /
+   20 711 thiết bị, đúng 816,3 thiết bị mỗi km² đất.
+4. Vị trí. Lặp tới khi đủ N: rút đều một điểm ảnh đất của các cell miền, rút đều một điểm trong ô 10 m đó, bỏ lượt nếu điểm rơi sang
+   cell ngoài miền. Mỗi thiết bị nhận thêm ba số obs, cpu, comm rút đều trong khoảng (0, 1), phần còn lại của bộ sinh bản đồ cũ. Kết quả
+   là N điểm độc lập, phân bố đều trên phần đất của miền; không thiết bị nào nằm trên điểm ảnh lỗ.
+
+Kiểm: dựng lại ra đúng từng thiết bị ở cả ba bản đồ. Chỉ 38 / 40 / 22 lượt bị bỏ trên khoảng 20 300 lượt rút, đều ở cell sát cell ngoài
+miền. So số thiết bị mỗi cell với kỳ vọng tính từ số điểm ảnh đất của cell, chi bình phương chia bậc tự do là 1,00 / 0,97 / 1,01. Độ phân
+tán 8–39 thiết bị mỗi cell ở mục 2.2 vì vậy hoàn toàn do rút ngẫu nhiên độc lập, không do lỗi. Kỳ vọng mỗi cell thấp nhất 11,7 ở cell
+ven bờ, trung vị 23,2. Camera (30 %) và AI node không chọn ở bước này: camera rút sau trong `p0_tsch.py`, AI node là CL của AI cell do
+`p0_ai.py` chọn.
+
+![Hình 8. Rải node: điểm ảnh, lượt rút và số thiết bị mỗi cell](figures/n1-placement.png)
+
+Hình 8, ô 700 m ở Kẻ Gỗ, chỗ có hồ và nhiều lượt bị bỏ nhất. Trái: điểm ảnh 10 m, xanh lá đậm là đất trong cell miền, xanh lá nhạt là
+đất trong cell ngoài miền, xanh dương là lỗ; viền đậm là cell miền, viền mảnh là cell khác. Giữa: như ô trái, thêm thiết bị (chấm đen) và
+lượt bị bỏ (dấu x đỏ cam). Phải: mỗi cell miền tô theo số thiết bị trừ kỳ vọng rồi chia căn kỳ vọng, xanh là thiếu, cam là thừa, xám
+nhạt là gần kỳ vọng, màu đậm nhất ứng với ±3; cell ngoài miền để trắng.
+
+#### Chia cụm (`partition.py`)
+
+5. Số cụm bằng số cell chia 72 rồi làm tròn lên, 72 là phần nguyên của 2,08 km² chia diện tích một cell; cả ba bản đồ đều 13 cụm.
+6. Medoid đầu: một cell rút ngẫu nhiên (seed 1), rồi lần lượt thêm cell xa các medoid đã có nhất, tính theo số chặng qua cell đất.
+7. Lan: mọi cụm lan cùng lúc từ medoid của nó theo số chặng; cell về cụm nào tới nó trước khi cụm đó đủ 72 cell. Cell bị các cụm đầy vây
+   kín (lượt đầu 33 / 98 / 18 cell) về cụm nhỏ nhất kề nó. Cụm quá 72 cell đẩy cell biên qua chuỗi cụm kề tới cụm còn chỗ, không lấy
+   cell nào làm cụm đứt đôi.
+8. Medoid mới là cell có tổng số chặng tới các cell khác trong cụm nhỏ nhất. Lặp bước 7–8 tới khi medoid đứng yên: 8 / 8 / 5 vòng.
+
+Kiểm: dựng lại trùng `clusters.csv` ở cả ba bản đồ; cụm 51–72 / 51–72 / 49–72 cell, cụm nào cũng liền.
+
+![Hình 9. Chia cụm: medoid đầu, lượt lan đầu, cụm cuối](figures/n2-clusters.png)
+
+Hình 9, Kẻ Gỗ. Trái: cell miền xanh lá nhạt, hồ xám, chấm đen là 13 medoid đầu. Giữa: sau lượt lan đầu, mỗi cụm một màu, viền đen là
+ranh giới cụm, cell xám đậm là cell bị vây chưa thuộc cụm nào. Phải: cụm và medoid sau vòng cuối. Một cụm giữ một màu ở ô giữa và ô
+phải; màu lặp lại ở các cụm không kề nhau.
+
+#### Chọn CL (`p0_deploy.py`, quy tắc đang dùng)
+
+9. Liên kết: khi lập kế hoạch, trạm gốc chưa biết che khuất nên dùng suy hao trung bình của kênh bản đồ (PL(1 m) 47,31 dB gồm suy hao
+   lắp đặt, số mũ 2,61) và tỉ lệ nhận gói dưới fading Rayleigh, phát +10 dBm, độ nhạy −100 dBm. Liên kết dùng được khi tỉ lệ nhận gói từ
+   0,1, tức tới 345 m; chi phí là ETX, nghịch đảo của tỉ lệ nhận gói.
+10. CL của mỗi cell là thiết bị tới được nhiều thiết bị trong cell nhất, rồi có tổng ETX nhỏ nhất theo đường ít ETX nhất tới các thiết bị
+    đó, rồi có obs × cpu × comm lớn nhất.
+
+Kiểm: cell rộng nhiều nhất 210 m, nên mọi cặp thiết bị trong cell đều là liên kết trực tiếp dùng được, và mọi đường ít ETX nhất đều chỉ
+một chặng (100 % ở cả ba bản đồ). Quy tắc vì vậy thu về một câu: CL là thiết bị có tổng ETX liên kết trực tiếp tới các thiết bị khác nhỏ
+nhất, tức gần như thiết bị ở giữa cell. CL cách trọng tâm các thiết bị trong cell trung vị 16–17 m, quy tắc cũ 63–64 m; ETX gom trung
+bình 1,04 thay vì 1,10; CL đổi ở 853 / 860 / 845 cell. Quy tắc cũ của `deploy-bin` lấy thiết bị có obs × cpu × comm lớn nhất, mà ba số đó
+rút ngẫu nhiên, nên thực chất là một thiết bị bất kỳ của cell.
+
+![Hình 10. Chọn CL trong một cell, và khoảng cách CL tới giữa cell](figures/n3-cl.png)
+
+Hình 10. Trái: một cell của Kẻ Gỗ có 23 thiết bị, mỗi chấm tô theo ETX trung bình tới các thiết bị khác (đậm là nhỏ), nét xám là liên
+kết trực tiếp từ CL mới, vòng đen là CL mới, vòng cam là CL cũ. Phải: mọi cell của Kẻ Gỗ, phân bố khoảng cách từ CL tới trọng tâm thiết
+bị của cell, đen là quy tắc mới, cam là quy tắc cũ; trục ngang 0–100 m, mỗi bậc 5 m, trục dọc là số cell.
+
+#### Chọn CH (`p0_deploy.py`, quy tắc đang dùng)
+
+11. Cell tâm cụm: trong đồ thị cell của cụm (hai cell nối nhau khi chung cạnh, chỉ đi trong cụm), lấy cell có độ lệch tâm nhỏ nhất, tức
+    số chặng tới cell xa nhất của cụm nhỏ nhất; hoà thì lấy cell có tổng số chặng nhỏ nhất.
+12. CH là CL của cell tâm cụm; CH có thêm LoRa.
+
+Kiểm: 13 trên 13 CH ở cả ba bản đồ nằm đúng cell tâm cụm và là CL của cell đó. Độ lệch tâm trung bình 6,7 / 6,5 / 6,2 chặng, CH của
+`deploy-bin` 8,2 / 8,6 / 7,5 chặng. Medoid của bước chia cụm trùng cell tâm cụm ở 6 / 5 / 8 trên 13 cụm, vì medoid tính theo tổng số
+chặng còn cell tâm cụm tính theo số chặng tới cell xa nhất. Quy tắc cũ của `deploy-bin` lấy thiết bị có obs × cpu × comm lớn nhất trong
+số thiết bị cách biên ngoài của cụm từ 300 m (hồ lọt trong cụm tính là trong cụm; nếu không ai đủ xa thì hạ xuống 200, 100, 0 m), để còn
+chỗ cho đường bay qua CH. Ở ba bản đồ mới mọi cụm dùng mức 300 m, và khoảng cách tới biên tôi dựng lại khớp tệp của `deploy-bin`. CH mới
+cách CH cũ trung vị 313 / 431 / 362 m, xa nhất 560 / 590 / 525 m. CH mới có thể nằm sát biên ngoài (gần nhất 81 / 77 / 349 m) vì quy tắc
+mới không cần chỗ cho đường bay. CH cách trạm gốc 1,95–6,7 / 2,65–7,5 / 2,3–7,0 km, vẫn là vấn đề LoRa ở mục 2.3 điểm 3.
+
+![Hình 11. Chọn CH: một cụm và cả bản đồ](figures/n4-ch.png)
+
+Hình 11. Trái: cụm của Kẻ Gỗ có CH dời xa nhất. Cell tô theo độ lệch tâm (đậm là nhỏ), viền đen là biên ngoài của cụm, cell gạch chéo
+trắng là cell cách biên từ 300 m (chỗ quy tắc cũ được đặt CH), viền đen dày là cell tâm cụm, sao đen là CH mới, thoi cam là CH cũ, chấm
+trắng là medoid, ô xám là hồ. Phải: cả bản đồ, viền đen là ranh giới cụm, sao đen là CH mới, thoi cam là CH cũ, nét xám nối hai CH của
+cùng một cụm, tam giác là trạm gốc.
+
+#### Nhận xét
+
+1. Rải node chạy đúng như mô tả. Độ phân tán số thiết bị mỗi cell là của rút ngẫu nhiên độc lập; muốn đều hơn thì phải đổi cách rải
+   (mục 2.3 điểm 1).
+2. Ranh giới theo cạnh cell bỏ 2,4–4,5 % đất của miền, chủ yếu dải ven bờ trong cell hồ. Đây là giá của mô hình theo cell, tôi đề xuất
+   giữ.
+3. Ngưỡng 0,1 không bao giờ ràng buộc trong cell, và bước tìm đường ít ETX nhất là thừa khi lập trên suy hao trung bình. Bước đó chỉ có
+   tác dụng khi lập trên liên kết đo được, lúc một số liên kết trực tiếp hỏng vì che khuất. `p0_tsch.py` đã chọn lại cặp gateway trên
+   liên kết đo được nhưng vẫn giữ CL, và theo đó CH và AI node, chọn trên suy hao trung bình. Đề xuất: chọn CL trên cùng ước lượng liên kết
+   mà pha 0 dùng để định tuyến.
+4. Chia cụm và chọn CH dùng hai nghĩa "tâm" khác nhau. Không sai, vì medoid phục vụ việc chia cụm cho gọn, còn cell tâm phục vụ số chặng
+   từ CH tới cell xa nhất; ghi lại để khỏi nhầm.
+5. Quy tắc CH không xét LoRa. Nếu mục 2.3 điểm 3 chọn gateway cao hay trạm chuyển tiếp thì quy tắc CH giữ nguyên; nếu CH phải tự nói tới
+   trạm gốc thì nên chọn CH theo khoảng cách tới trạm gốc hay trạm chuyển tiếp, không theo tâm cụm.
+6. Pha 1 vẫn đọc vai từ tệp của `deploy-bin`, tức quy tắc cũ; vai mới chưa ghi vào đó (việc còn dở ở [P0-MODEL](P0-MODEL-vi.md)).

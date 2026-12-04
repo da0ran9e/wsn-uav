@@ -283,3 +283,64 @@ giới cụm, sao đen là CH, tam giác là trạm gốc. Phải: số cell c�
    cả hai vai.
 3. Ở 100/km² cần thêm khoảng 11 % node chuyển tiếp, nên mức thấp nhất dùng được với tầm tin cậy 106 m là khoảng 200/km².
 4. Các bước sau (chọn AI node, lịch, năng lượng) chưa chuyển sang vai mới; LoRa từ CH về trạm gốc vẫn chờ bạn chọn.
+
+### 8.6 Hai thuật toán chính, mô tả lại (mục 461)
+
+#### Thuật toán 1: dựng cấu trúc cell (phân tán, mọi node chạy cùng một bản)
+
+Đầu vào của mỗi node là tọa độ (x, y) và chỉ số năng lực c của nó, các tham số lưới dùng chung (bán kính R, hướng, gốc), số beacon chào
+k = 8, ngưỡng dùng được θ = 0,25 và dung sai ε = 0,1. Đầu ra là một CL cho mỗi cell, một cặp CGW cho mỗi cặp cell kề và bảng định tuyến
+trong cell của từng node. Mã: [`p0_cells.py`](analysis/p0_cells.py).
+
+1. Nhận cell. Node đổi (x, y) sang tọa độ lục giác (q, r) theo lưới chung, không cần trao đổi tin.
+2. Chào. Node phát k beacon. Mỗi beacon mang id, cell, tọa độ, năng lực của node phát và số beacon node phát đã nghe được từ từng láng
+   giềng. Phát xong, hai đầu của mỗi liên kết (a, b) biết cả hai số: n_ab là số beacon của a mà b nghe được, n_ba là chiều ngược lại.
+   Chất lượng liên kết q_ab = min(n_ab, n_ba) / k, liên kết dùng được khi q_ab ≥ θ, chi phí ETX = 1 / q_ab.
+3. Trao đổi trạng thái liên kết trong cell. Mỗi node lập một bản tin gồm năng lực, các liên kết dùng được tới node cùng cell kèm chất
+   lượng, và với mỗi cell kề là liên kết tốt nhất của nó sang cell đó (xếp theo thứ tự ở bước 5). Node phát bản tin của mình, mỗi node
+   cùng cell phát lại mỗi bản tin đúng một lần. Sau bước này mọi node trong cell có cùng một cơ sở dữ liệu liên kết của cell.
+4. Bầu CL, mỗi node tự tính. Đồ thị G_c gồm các node của cell và các liên kết dùng được giữa chúng, trọng số ETX. Tính đường ít ETX nhất
+   giữa mọi cặp node. Với mỗi node i tới được mọi node khác trong cell, m_i là ETX trung bình từ i tới các node còn lại; m* là m_i nhỏ
+   nhất. Tập gần giữa A gồm các node có m_i ≤ (1 + ε) m*. CL là node năng lực cao nhất trong A, hoà thì lấy id nhỏ hơn.
+5. Chọn CGW, mỗi node tự tính. Với mỗi cell kề c', xét mọi liên kết dùng được (a, b) có a thuộc cell c, b thuộc c'. Liên kết được chọn
+   theo thứ tự: chất lượng cao hơn, ngắn hơn (tính từ tọa độ), tổng năng lực hai đầu lớn hơn, id nhỏ hơn. Khi đó a là CGW của c về phía
+   c', b là CGW của c' về phía c. Chất lượng đối xứng, còn tọa độ và năng lực hai bên đều biết, nên cell c' tự tính ra đúng cặp đó, không
+   cần thương lượng.
+6. Lập bảng định tuyến. Từ đường ít ETX nhất ở bước 4, mỗi node ghi chặng kế tiếp và chi phí tới CL và tới từng CGW của cell.
+
+Chi phí: mỗi node phát k beacon. Mỗi bản tin được n_c node của cell phát một lần, nên trung bình mỗi node phát khoảng k + n_c khung khi bản
+tin vừa một khung; trên 12 bản đồ đo được 28–35 khung mỗi node. Phần tính là đường ngắn nhất trên đồ thị 20–25 node, vừa sức một MCU.
+
+Tính chất và giả định: kết quả xác định, giống nhau ở mọi node của cell, hai cell kề chọn cùng một cặp CGW, không cần trạm gốc. Mô phỏng
+coi việc lan bản tin trong cell là không mất, và chưa mô hình xung đột kênh lúc chào. Bảng định tuyến mới xuất ra chặng tới CL; chặng tới CGW
+có sẵn trong cùng phép tính đường ngắn nhất nhưng chưa ghi ra tệp.
+
+#### Thuật toán 2: chọn CH cân bằng tải (tập trung, chạy ở trạm gốc)
+
+Đầu vào: đồ thị cell của miền (hai cell kề khi chung cạnh); tập cell ứng viên C, tức các cell có ít nhất một node mạnh, vì mỗi node mạnh báo
+id, tọa độ và năng lực về trạm gốc; số cụm K, hoặc kích thước cụm S với K = ⌈n / S⌉, n là số cell, mặc định S là phần nguyên của 2,08 km²
+chia diện tích cell; seed. Đầu ra: cụm của từng cell và CH của từng cụm. Khoảng cách giữa hai cell là số chặng trên đồ thị cell, nên đường
+đi vòng quanh hồ. Sức chứa mỗi cụm cap = ⌈n / K⌉. Mã: `partition.partition` với tham số `cand`, gọi từ `forest_map.py --strong`.
+
+1. Tâm đầu: rút ngẫu nhiên một cell của C làm tâm đầu, rồi lần lượt thêm cell của C xa các tâm đã có nhất (khoảng cách tới tâm gần nhất)
+   tới khi đủ K tâm.
+2. Lan có sức chứa: mọi cụm lan cùng lúc từ tâm của mình theo số chặng, dùng một hàng đợi ưu tiên chung với khoá là khoảng cách rồi chỉ số
+   cụm. Cell thuộc về cụm nào tới nó trước, miễn cụm đó chưa đủ cap cell; vì vậy cụm nào cũng liền.
+3. Cell còn sót: cell bị các cụm đầy vây kín thì nhập vào cụm nhỏ nhất kề nó, kể cả khi cụm đó vượt cap.
+4. Cân lại: còn cụm vượt cap thì lấy cụm lớn nhất, tìm trên đồ thị kề giữa các cụm cụm gần nhất còn chỗ. Dọc chuỗi cụm từ cụm thừa tới cụm
+   thiếu, mỗi cụm chuyển một cell biên sang cụm kế tiếp. Cell được chọn là cell có nhiều cạnh chung nhất với cụm nhận mà bỏ đi không làm
+   cụm cho bị đứt đôi. Không còn cell nào như vậy thì dừng.
+5. Tâm mới: trong mỗi cụm, tâm mới là cell ứng viên có tổng số chặng (đi trong cụm) tới các cell của cụm nhỏ nhất; cụm không có cell ứng viên
+   thì giữ tâm cũ.
+6. Lặp bước 2–5 tới khi tâm không đổi, tối đa 100 vòng.
+7. CH của mỗi cụm là node mạnh có năng lực cao nhất trong cell tâm; hoà thì lấy id nhỏ hơn.
+
+Tính chất: cụm nào cũng liền, tâm và CH luôn nằm trong cụm của mình. Bước 4 làm xong thì không cụm nào quá cap cell, nên cụm nhỏ nhất có ít
+nhất n − (K − 1) cap cell. Cận dưới này chỉ chặt khi K · cap gần bằng n: Kẻ Gỗ ở 816/km² có n = 895, K = 13, cap = 69 nên mọi cụm có 67–69
+cell; ở 100/km² cận chỉ còn 2 cell, còn thực đo là 5–9. Chạy lại trên 12 bản đồ gần đều ([log](../../logs/2026-12-04_1503-algo-desc/README.md))
+cho đúng các cụm trong tệp. Không cụm nào vượt cap, tâm luôn ở cell ứng viên, và 11 bản đồ hội tụ sau 3–14 vòng. Riêng Bàu Sấu ở 200/km² tâm
+dao động giữa vài trạng thái, thuật toán dừng ở trần 100 vòng; kết quả vẫn hợp lệ (17–19 cell, cap 19). Có thể dừng ngay khi một bộ tâm
+lặp lại, nhưng chưa sửa.
+
+Giới hạn: tải tính bằng số cell, chưa tính số node hay lưu lượng; khoảng cách tính theo số chặng, chưa theo chất lượng liên kết; chưa xét
+khoảng cách LoRa từ CH tới trạm gốc; CH chỉ trùng CL của cell tâm ở 0–7 trên 13 cụm, vì hai thuật toán chạy độc lập với nhau.

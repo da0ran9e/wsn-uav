@@ -109,3 +109,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-04_0559-review-deploy/` | kiểm lại bước 2, rải mạng cảm biến: khoảng cách giữa thiết bị, khe, camera, suối và đường mòn, CH tới trạm gốc so với tầm LoRa trong rừng (mục 457) |
 | `2026-12-04_0904-node-ch/` | cơ chế rải node, chia cụm, chọn CL và CH dựng lại từng bước trên ba bản đồ miền mới, so với tệp của deploy-bin và p0_deploy (mục 458) |
 | `2026-12-04_1105-deploy-new/` | rải mạng theo mục 459–460: rải gần đều có vá ở bốn mức mật độ so với rải ngẫu nhiên, dựng cell phân tán (CL, CGW, bảng định tuyến), trạm gốc chọn CH từ node mạnh |
+| `2026-12-04_1503-algo-desc/` | mô tả lại thuật toán dựng cell và thuật toán chọn CH; chạy lại chọn CH trên 12 bản đồ để kiểm số vòng và cỡ cụm (mục 461) |

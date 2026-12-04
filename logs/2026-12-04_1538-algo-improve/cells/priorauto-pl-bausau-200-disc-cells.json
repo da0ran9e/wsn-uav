@@ -1,0 +1,95 @@
+{
+ "map": "pl-bausau-200-disc",
+ "R": 200.0,
+ "nodes": 5061,
+ "cells": 244,
+ "hello": 8,
+ "usable": 0.25,
+ "near": 0.1,
+ "prior": "auto",
+ "flood": "cover",
+ "cells_match_coordinates": true,
+ "split_cells": 0,
+ "links": {
+  "tried": 80363,
+  "usable": 66855,
+  "inner_usable": 40667,
+  "etx_error": {
+   "median": 0.093,
+   "p90": 0.3764,
+   "max": 2.0446
+  },
+  "prior_weight": {
+   "median": 3.4331,
+   "p90": 8.0,
+   "max": 8.0
+  }
+ },
+ "cl": {
+  "strong_share": 0.221,
+  "to_centroid_m": {
+   "median": 57.7,
+   "p90": 107.2
+  },
+  "true_ratio": {
+   "median": 1.0612,
+   "p90": 1.1331,
+   "max": 1.622
+  },
+  "true_ratio_ch_cells": {
+   "median": 1.1115,
+   "p90": 1.3217,
+   "max": 1.622
+  },
+  "central_true_ratio": {
+   "median": 1.0154,
+   "p90": 1.0537,
+   "max": 1.2429
+  },
+  "cells_with_strong": 166
+ },
+ "hops_to_cl": {
+  "max": 2,
+  "share_direct": 0.8443,
+  "unreached": 0
+ },
+ "hops_to_cgw": {
+  "max": 3,
+  "share_direct": 0.5977,
+  "unreached": 0
+ },
+ "cgw": {
+  "adjacent_pairs": 655,
+  "with_cgw": 655,
+  "quality_median": 0.978,
+  "quality_p10": 0.946,
+  "metres_median": 63.6,
+  "per_cell_max": 6
+ },
+ "frames": {
+  "hello": 46796,
+  "link_state": 94621,
+  "link_state_all": 105939,
+  "link_state_cover": 94621,
+  "cover_reaches_all": true,
+  "per_node": 27.9,
+  "per_node_all": 30.2,
+  "report_frames": 6308,
+  "advert_bytes_median": 65.0,
+  "table_entries": 32088
+ },
+ "ch": {
+  "clusters": 13,
+  "sizes": [
+   18,
+   19
+  ],
+  "connected": true,
+  "all_in_cluster": true,
+  "was_cl": 5,
+  "bs_km": [
+   2.28,
+   6.79
+  ]
+ }
+}

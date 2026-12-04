@@ -111,3 +111,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-04_1105-deploy-new/` | rải mạng theo mục 459–460: rải gần đều có vá ở bốn mức mật độ so với rải ngẫu nhiên, dựng cell phân tán (CL, CGW, bảng định tuyến), trạm gốc chọn CH từ node mạnh |
 | `2026-12-04_1503-algo-desc/` | mô tả lại thuật toán dựng cell và thuật toán chọn CH; chạy lại chọn CH trên 12 bản đồ để kiểm số vòng và cỡ cụm (mục 461) |
 | `2026-12-04_1523-small-fixes/` | sửa hai việc nhỏ: chọn CH dừng khi bộ tâm lặp lại, bảng định tuyến xuất chặng tới từng CGW; dựng lại 24 bản đồ, kiểm (mục 462) |
+| `2026-12-04_1538-algo-improve/` | cải tiến nhẹ dựng cell và chọn CH: tiên nghiệm kênh cho ETX, phát lại theo vùng phủ, gộp CH với CL, nâng cụm nhỏ; dựng lại 24 bản đồ, đo trên 12 bản đồ (mục 463) |

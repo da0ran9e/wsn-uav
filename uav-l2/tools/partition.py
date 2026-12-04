@@ -13,7 +13,9 @@ crossed). k = ceil(cells / cap). Capacitated k-medoids on that distance:
      link one border cell moves to the next cluster, never one whose loss would split its cluster;
   4  medoid of each cluster = its cell with the least total distance to the others; repeat 2-4 until the
      medoids no longer move, or come back to a set seen before (they cycle; the current clusters are kept).
-With cand (chatlog 459-460), medoids may only sit on those cells (the cells holding a CH candidate) and k is given.
+With cand (chatlog 459-460), medoids may only sit on those cells (the cells holding a CH candidate) and k is given;
+after step 3 the clusters under cells // k are also raised to it, one cell at a time pulled along a chain of touching
+clusters from the nearest one above it (chatlog 463).
 Writes DOMAIN-clusters-capC.csv (q, r, cluster) per cap and FIGS/partition.png.
 """
 import argparse, csv, heapq, math, os, random
@@ -61,47 +63,82 @@ def pieces(cells):
     return sorted(out, key=len, reverse=True)
 
 
+def touching(owner):
+    """Which clusters touch which."""
+    adj = {}
+    for h, i in owner.items():
+        for dq, dr in NB:
+            n = (h[0] + dq, h[1] + dr)
+            if n in owner and owner[n] != i:
+                adj.setdefault(i, set()).add(owner[n])
+    return adj
+
+
+def nearest(adj, start, want):
+    """Chain of touching clusters from start to the nearest cluster for which want holds (breadth first), or None."""
+    prev, todo = {start: None}, deque([start])
+    while todo:
+        x = todo.popleft()
+        for y in sorted(adj.get(x, ())):
+            if y not in prev:
+                prev[y] = x
+                if want(y):
+                    chain = [y]
+                    while prev[chain[-1]] is not None:
+                        chain.append(prev[chain[-1]])
+                    return chain[::-1]
+                todo.append(y)
+    return None
+
+
+def shift(owner, size, chain):
+    """Along chain, each cluster gives the next one the border cell touching it most whose loss keeps the giver in one
+    piece. Returns the cells moved and whether every link moved one."""
+    moves = 0
+    for x, y in zip(chain, chain[1:]):
+        mine = [h for h in owner if owner[h] == x]
+        best = None
+        for h in mine:
+            ny = sum((h[0] + dq, h[1] + dr) in owner and owner[(h[0] + dq, h[1] + dr)] == y for dq, dr in NB)
+            if ny and (best is None or ny > best[0]) and len(pieces([c for c in mine if c != h])) == 1:
+                best = (ny, h)
+        if best is None:
+            return moves, False
+        owner[best[1]] = y
+        size[x] -= 1
+        size[y] += 1
+        moves += 1
+    return moves, True
+
+
 def rebalance(owner, size, cap, land):
     """Push load from clusters over the cap to clusters with room, along chains of touching clusters."""
     moves = 0
     while max(size) > cap and moves < 10 * len(owner):
         src = max(range(len(size)), key=lambda i: size[i])
-        adj = {}   # cluster adjacency
-        for h, i in owner.items():
-            for dq, dr in NB:
-                n = (h[0] + dq, h[1] + dr)
-                if n in owner and owner[n] != i:
-                    adj.setdefault(i, set()).add(owner[n])
-        prev, todo, dst = {src: None}, deque([src]), None
-        while todo and dst is None:
-            x = todo.popleft()
-            for y in sorted(adj.get(x, ())):
-                if y not in prev:
-                    prev[y] = x
-                    if size[y] < cap:
-                        dst = y
-                        break
-                    todo.append(y)
-        if dst is None:
+        chain = nearest(touching(owner), src, lambda y: size[y] < cap)
+        if chain is None:
             break
-        chain = [dst]
-        while prev[chain[-1]] is not None:
-            chain.append(prev[chain[-1]])
-        chain.reverse()   # src ... dst
-        for x, y in zip(chain, chain[1:]):
-            mine = [h for h in owner if owner[h] == x]
-            best = None
-            for h in mine:
-                ny = sum((h[0] + dq, h[1] + dr) in owner and owner[(h[0] + dq, h[1] + dr)] == y for dq, dr in NB)
-                if ny and (best is None or ny > best[0]) and len(pieces([c for c in mine if c != h])) == 1:
-                    best = (ny, h)
-            if best is None:
-                return moves
-            owner[best[1]] = y
-            size[x] -= 1
-            size[y] += 1
-            moves += 1
+        n, done = shift(owner, size, chain)
+        moves += n
+        if not done:
+            return moves
     return moves
+
+
+def lift(owner, size, low):
+    """Raise clusters below low (chatlog 463): the smallest pulls one cell from the nearest cluster above low along a chain
+    of touching clusters, all or nothing, so no cluster goes over the cap or under low on the way."""
+    while min(size) < low:
+        dst = min(range(len(size)), key=lambda i: (size[i], i))
+        chain = nearest(touching(owner), dst, lambda y: size[y] > low)
+        if chain is None:
+            return
+        o2, s2 = dict(owner), list(size)
+        if not shift(o2, s2, chain[::-1])[1]:
+            return
+        owner.update(o2)
+        size[:] = s2
 
 
 def partition(land, cap, rng, cand=None, k=None):
@@ -141,6 +178,8 @@ def partition(land, cap, rng, cand=None, k=None):
                     over += 1
                     left.remove(h)
         rebalance(owner, size, cap, land)
+        if cand is not None:
+            lift(owner, size, len(cells) // k)
         over = sum(max(0, s_ - cap) for s_ in size)
         new = []
         for i in range(k):
@@ -148,7 +187,8 @@ def partition(land, cap, rng, cand=None, k=None):
             sub = set(mine)
             opts = [h for h in mine if h in ok] or [med[i]]
             new.append(min(opts, key=lambda c: (sum(bfs(c, sub).values()) if c in sub else math.inf, c)))
-        if new == med or tuple(new) in seen:   # settled, or cycling (chatlog 462)
+        if new == med or tuple(new) in seen:   # settled, or cycling (chatlog 462): keep the medoids of these clusters
+            med = new
             break
         seen.add(tuple(new))
         med = new

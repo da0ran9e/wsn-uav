@@ -330,6 +330,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 457: chốt cách lấy miền theo lưu vực con, khoảng 25 km² đất, ưu tiên hồ rõ rệt; có vài bản đồ hợp lý thì sang bước rải mạng cảm biến.
 - Mục 458–460: soát cơ chế rải node, chia cụm, chọn CL và CH (`paper/j1/REVIEW-vi.md` mục 2.4); thiết kế lại bước rải node theo mục 459
   (rải giãn cách gần đều, cell tự dựng bằng thuật toán phân tán, CH chọn từ ứng viên năng lực cao); chi tiết chốt ở mục 460.
+- Mục 461–463: mô tả lại hai thuật toán (dựng cell, chọn CH), sửa hai việc nhỏ, cải tiến nhẹ trong giới hạn dưới 1 triệu token; bước
+  tiếp theo của việc kiểm lại là phần chọn AI node (mục 463).
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).

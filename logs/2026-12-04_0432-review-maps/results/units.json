@@ -1,0 +1,41 @@
+[
+ {
+  "site": "kego",
+  "elev_min": 3,
+  "elev_max": 470,
+  "units": 82,
+  "unit_km2_median": 0.06,
+  "unit_km2_p90": 2.26,
+  "candidate_units": 18,
+  "candidate_land_km2": 20.83,
+  "candidate_convexity": 0.692,
+  "box_land_km2": 26.75,
+  "box_convexity": 0.757
+ },
+ {
+  "site": "algonquin",
+  "elev_min": 394,
+  "elev_max": 557,
+  "units": 66,
+  "unit_km2_median": 0.03,
+  "unit_km2_p90": 3.53,
+  "candidate_units": 10,
+  "candidate_land_km2": 21.45,
+  "candidate_convexity": 0.664,
+  "box_land_km2": 26.02,
+  "box_convexity": 0.733
+ },
+ {
+  "site": "bausau",
+  "elev_min": 112,
+  "elev_max": 325,
+  "units": 106,
+  "unit_km2_median": 0.8,
+  "unit_km2_p90": 1.72,
+  "candidate_units": 29,
+  "candidate_land_km2": 27.82,
+  "candidate_convexity": 0.787,
+  "box_land_km2": 26.85,
+  "box_convexity": 0.965
+ }
+]

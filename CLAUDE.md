@@ -99,7 +99,8 @@ Log viết dạng `.md` cho dễ đọc (mục 106): mỗi bước một file `<
 
 **Lưu ảnh (mục 131):** mọi ảnh sinh ra từ bản build, visualize hay chương trình giả lập đều commit vào
 `docs/figures/` của module tương ứng (kể cả ảnh tạm, vì container bị xoá khi session dừng). Ảnh tạo không có
-chữ (mục 63) để dễ dùng lại; bản có nhãn trục cho paper lưu riêng. Tên file mô tả nội dung (ví dụ
+chữ (mục 63) để dễ dùng lại; hình đưa người dùng xem, trong chat hay trong tài liệu, là bản không chữ, còn màu, nét và trục giải
+thích bằng chú thích chữ (mục 456); bản có nhãn trục cho paper lưu riêng. Tên file mô tả nội dung (ví dụ
 `c3-step4-circle-window.png`, không dùng `out1.png`). Mỗi thư mục `figures/` có `INDEX.md`, mỗi ảnh một dòng:
 tên file, mô tả trực quan một câu, lệnh hoặc script sinh ra, tham số chính (bản đồ, seed, binary), ngày, commit.
 Chỉ áp dụng cho ảnh mới; ảnh cũ không đổi tên hay xoá.

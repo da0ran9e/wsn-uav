@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Mô hình năng lượng đầy đủ của mạng mặt đất
 
@@ -117,7 +117,12 @@ dòng ngủ và đường xả của pin vẫn là ước lượng.
 
 Số theo thứ tự Kẻ Gỗ / Algonquin / Bàu Sấu khi khác nhau; ba bản đồ cho kết quả gần như nhau.
 
-![Hình 1. Năng lượng một năm theo bộ phận, Kẻ Gỗ, ρ = 1, mức 1](figures/e1-parts-labelled.png)
+![Hình 1. Năng lượng một năm theo bộ phận, Kẻ Gỗ, ρ = 1, mức 1](figures/e1-parts.png)
+
+Hình 1, Kẻ Gỗ, ρ = 1, mức 1. Khung trái là thiết bị không camera, từ trên xuống: thường, CL, gateway trung vị, gateway nóng nhất, CH,
+AI node trung vị, AI node nóng nhất; khung phải là thiết bị có camera: thường, CL, gateway, CH, AI node, đều là trung vị. Màu: xanh
+dương radio, cam MCU, xanh lá nền luôn bật, vàng camera và chip AI, hồng là LoRa, thẻ nhớ, dựng pha 0 và nhiệm vụ. Trục ngang là năng
+lượng mỗi năm, khung trái tới khoảng 7,8 kJ, khung phải tới khoảng 21,6 kJ.
 
 Hai nhóm thiết bị có hai giới hạn khác nhau. Với camera, phần nhìn quyết định tuổi thọ: 0,3 W trong 3 s mỗi người và 1 s mỗi lần báo nhầm
 đã là 13 kJ một năm ở ρ = 1, gấp khoảng 160 lần radio của chính nó. Ba thông số đó đều là ước lượng, và hình 3 cho thấy chúng đổi tuổi thọ
@@ -125,12 +130,20 @@ camera từ dưới nửa năm tới hơn 15 năm, nên đây là chỗ cần s�
 nền và standby chiếm phần lớn, và tự xả 1 %/năm (tương đương 300 J) gần bằng năng lượng thiết bị dùng. Năng lượng của mạng dồn vào
 AI node và các thiết bị trên nhánh chuyển tiếp về đó (hình 2); AI node không camera sống khoảng 4–5 năm, gateway nóng nhất 5,5–6,5 năm.
 
-![Hình 2. Năng lượng radio và MCU của từng thiết bị, Kẻ Gỗ, ρ = 1, mức 1](figures/e3-map-labelled.png)
+![Hình 2. Năng lượng radio và MCU của từng thiết bị, Kẻ Gỗ, ρ = 1, mức 1](figures/e3-map.png)
+
+Hình 2, Kẻ Gỗ, ρ = 1, mức 1: mỗi chấm là một thiết bị, màu theo năng lượng radio và MCU một năm, thang log từ xanh nhạt (khoảng 150 J)
+tới xanh đậm (khoảng 5 kJ), chấm to là thiết bị từ 400 J trở lên; sao cam là AI node; xám là hồ.
 
 Ở ρ = 5 (Kẻ Gỗ), AI node không camera tốn 23,9 kJ một năm (radio 20,9 kJ), sống 1,2 năm; gateway nóng nhất 22,5 kJ, sống 1,3 năm; camera
 0,7 năm. Thiết bị không camera ở xa AI node vẫn như ở ρ = 1.
 
-![Hình 3. Tuổi thọ theo ρ: camera với ba bộ thông số phần nhìn, và thiết bị mạng nóng nhất từ ns-3](figures/e4-life-labelled.png)
+![Hình 3. Tuổi thọ theo ρ: camera với ba bộ thông số phần nhìn, và thiết bị mạng nóng nhất từ ns-3](figures/e4-life.png)
+
+Hình 3, hai trục log: ngang là ρ từ 0,2 tới 10 người mỗi giờ mỗi camera, dọc là tuổi thọ trên 30 kJ từ 0,2 tới khoảng 30 năm. Ba đường
+là thiết bị camera với ba bộ thông số phần nhìn: xanh lá 0,1 W, 1 s mỗi người, không báo nhầm; xanh dương là mặc định (0,3 W, 3 s, 2 lần
+báo nhầm mỗi giờ); đỏ 0,5 W, 5 s, 10 lần báo nhầm mỗi giờ. Chấm tròn ở ρ = 1 (ba bản đồ) và ô vuông ở ρ = 5 (Kẻ Gỗ) là AI node nóng nhất
+(cam) và gateway nóng nhất (vàng), đều không camera, từ ns-3. Hai vạch chấm là 2 năm và 5 năm.
 
 Luồng nền đi được: ở ρ = 1, 6,8 % lần phát không được ACK, 7,4 % beacon bị lỡ, cả bản đồ Kẻ Gỗ chỉ 5 khung bị bỏ sau 7 lần phát lại trên
 258 000 khung, không khung nào bị bỏ vì hàng đợi đầy. Một bản ghi tới AI node sau 7,3 phút (trung vị), 13 phút (95 %), chủ yếu vì liên
@@ -144,7 +157,11 @@ chờ ACK, beacon lỡ, khung trùng khi ACK mất. Phần lệch rộng ở thi
 sinh 0–5 bản ghi tuỳ lần rút Poisson, còn mức 0 lấy kỳ vọng 1. MCU, nền, LoRa khớp mức 0 tới 0,6 %; phần nhìn và thẻ nhớ khớp tổng (0,99
 và 0,88: thẻ nhớ chỉ ghi một lần trong giờ mô phỏng).
 
-![Hình 4. Năng lượng radio từng thiết bị: ns-3 so với kỳ vọng mức 0 trên cùng lịch, ba bản đồ, ρ = 1](figures/e2-levels-labelled.png)
+![Hình 4. Năng lượng radio từng thiết bị: ns-3 so với kỳ vọng mức 0 trên cùng lịch, ba bản đồ, ρ = 1](figures/e2-levels.png)
+
+Hình 4, ba bản đồ, ρ = 1, hai trục log từ khoảng 50 J tới 8 kJ mỗi năm: ngang là kỳ vọng mức 0 trên cùng lịch, dọc là ns-3; màu ô lục
+giác là số thiết bị (đậm là nhiều, thang log); đường chéo đứt nét là hai mức bằng nhau. Hai cột bên trái là thiết bị thường: cột ở 66 J
+là thiết bị không camera, cột ở 80 J là thiết bị có camera.
 
 So với bản Python đầu tiên ([P0-DEV](P0-DEV-vi.md) mục 6), thiết bị nóng nhất gần như không đổi (6,4–7,4 kJ so với 6,1–7,1 kJ), còn thiết
 bị thường tăng từ 202 J lên 358 J vì mô hình mới có nền luôn bật và standby theo datasheet.

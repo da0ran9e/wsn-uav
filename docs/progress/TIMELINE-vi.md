@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Công việc theo mốc thời gian
 
@@ -13,13 +13,14 @@ môi trường và bẫy đã gặp ở [HANDOFF](HANDOFF.md).
 
 J1 bản rừng, pha 0 (trước mọi sự cố): tổ chức mạng, chọn AI node và năng lượng, không dựa vào đường bay. Tài liệu chính là
 [P0-DEV](../../paper/j1/P0-DEV-vi.md) (các bước phát triển), [P0-MODEL](../../paper/j1/P0-MODEL-vi.md) (mô hình từng thành phần) và
-[ENERGY-MODEL](../../paper/j1/ENERGY-MODEL-vi.md) (mô hình năng lượng đầy đủ, mức 0 bằng Python và mức 1 trong ns-3). Pha 1 trên bản đồ
-rừng chưa chạy.
+[ENERGY-MODEL](../../paper/j1/ENERGY-MODEL-vi.md) (mô hình năng lượng đầy đủ, mức 0 bằng Python và mức 1 trong ns-3). Từ 04/12 đang
+kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)), bước 1 là bản đồ. Pha 1 trên bản đồ rừng chưa chạy.
 
 ## Tháng 12/2026
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 04/12 | 455–456 | Kiểm lại từng phần, bước 1 bản đồ; quy tắc hình không chữ khi đưa bạn xem; bản thử miền theo lưu vực con | bản đồ dựng đúng mô tả nhưng miền là hộp vuông; Algonquin gần như không có đường vòng; miền theo lưu vực con 21–28 km² đất, chờ bạn chọn cách lấy miền | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 1, [log](../../logs/2026-12-04_0432-review-maps/README.md) |
 | 03/12 | 452 | Mô hình năng lượng đầy đủ: module ns-3 `wsn-energy` (MAC theo lịch kiểu TSCH trên PHY lr-wpan, năng lượng từng bộ phận qua API energy của ns-3), lịch pha 0 trên liên kết đo được | ns-3 khớp kỳ vọng mức 0 trong 2 % ở radio; camera sống khoảng 2 năm vì phần nhìn (13 kJ/năm, thông số còn ước lượng), thiết bị không camera khoảng 46 năm, AI node 4–5 năm ở ρ = 1 và 1,2 năm ở ρ = 5 | [ENERGY-MODEL](../../paper/j1/ENERGY-MODEL-vi.md), [log](../../logs/2026-12-03_1120-energy-full/README.md) |
 | 02/12 | 451 | Mô hình năng lượng pha 0 | cần MAC theo lịch kiểu TSCH; thiết bị thường khoảng 200 J/năm, AI node và gateway sát AI cell 4,5–7 kJ/năm ở ρ = 1; giữ H = 5 | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 6, [log](../../logs/2026-12-02_1425-p0-energy/README.md) |
 | 02/12 | 451 | Báo cáo kỹ thuật lỗi lr-wpan của ns-3, đủ để tạo issue | chưa gửi, chờ bạn đồng ý | [báo cáo](../../tools/ns3-patches/lr-wpan-phy-rx-cancel-REPORT.md) |

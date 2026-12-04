@@ -458,5 +458,7 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 450 | 2026-12-01 | kế hoạch · ghi chú Ding 2016; vì sao có tour trước pha 0; làm tiếp deploy và chọn AI node, báo cáo từng bước | [2026-12](2026-12.md) |
 | 451 | 2026-12-02 | kế hoạch · pha 0 một chiều, không dựa đường bay; mô hình năng lượng; quy tắc ns-3 gốc; file tổng hợp theo mốc thời gian | [2026-12](2026-12.md) |
 | 452 | 2026-12-03 | kế hoạch · issue lr-wpan để sau; mô hình năng lượng đầy đủ trước, thực tế, mở rộng được các mức chi tiết | [2026-12](2026-12.md) |
+| 453 | 2026-12-03 | quy trình · bản tóm tắt ngữ cảnh trong CLAUDE.md §9, thêm dòng khi có hướng mới | [2026-12](2026-12.md) |
+| 454 | 2026-12-03 | bài toán · pha 1 ba layer (nhận dạng, đường bay, hợp tác mặt đất); pha 0 chia mấy layer | [2026-12](2026-12.md) |
 | 455 | 2026-12-04 | kế hoạch · kiểm lại từng phần, bước 1 là bản đồ | [2026-12](2026-12.md) |
 | 456 | 2026-12-04 | quy tắc, kế hoạch · hình không chữ, lưu mọi hình kèm mô tả; miền nhiệm vụ không lồi theo ranh giới địa lý hay địa hình thật thay cho hình vuông | [2026-12](2026-12.md) |

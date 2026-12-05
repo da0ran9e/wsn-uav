@@ -335,6 +335,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 464: chọn AI cell sau khi đã dựng đủ lưới cell và cụm, mạng đã chạy một thời gian để trạm gốc có đủ dữ liệu (cặp CGW, ETX đo
   được); AI cell trùng cell tâm thì AI node kiêm CH và CL; H giữ theo chặng cell; mô hình tải dùng ETX của từng cell thay hằng số.
 - Mục 465: bước nào còn lỗi thì sửa xong rồi mới sang bước sau; chọn CH chuyển sang chạy trên đồ thị cặp CGW có thật, sau khi dựng cell.
+- Mục 466: cải tiến tiếp hai thuật toán đầu pha 0 (dựng cell, chọn CH) tới khi chạy ổn, kiểm các trường hợp có thể xảy ra, trình bày
+  luồng hoạt động và insight; lịch truyền và năng lượng để sau.
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).
@@ -349,6 +351,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   Chi tiết (mục 460): hai lớp thiết bị, 5 % node mạnh (pin, MCU, LoRa) là ứng viên CH; CL là node năng lực cao nhất trong số node có ETX
   trung bình trong cell không quá 10 % so với node tốt nhất; trạm gốc chọn CH bằng k-medoids có sức chứa, tâm ở cell có ứng viên, cụm
   liền, số cell mỗi cụm gần bằng nhau; từ mục 465 chạy trên đồ thị cặp CGW có thật, sau khi dựng cell.
+  Dựng cell chịu mất khung: bản tin hàng xóm gửi hai lần, quảng bá theo vùng phủ rồi vá tối đa ba vòng; chọn CH chạy riêng từng mảnh đồ
+  thị, K không vượt số cell ứng viên, mỗi cụm giữ cell ứng viên cuối (mục 466).
 - Chọn AI node (mục 464): trạm gốc chọn AI cell sau khi lưới cell và cụm đã dựng và mạng đã chạy một thời gian, trên dữ liệu đo được;
   H tính theo chặng cell; AI node kiêm CH khi AI cell trùng cell tâm cụm.
 

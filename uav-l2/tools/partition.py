@@ -18,6 +18,9 @@ after step 3 the clusters under cells // k are also raised to it, one cell at a 
 clusters from the nearest one above it (chatlog 463).
 With cut (chatlog 465), the pairs of adjacent cells in cut (both orders) are not linked, as two cells without a CGW pair:
 distances, growth, touching clusters and the one-piece test all go over the linked pairs only.
+With cand, since chatlog 466: a cell graph in several pieces is split into runs, one per piece (by_piece); k is at most the
+number of candidate cells; step 3 never takes the last candidate cell of a cluster and applies each chain all or nothing, and
+when the nearest chain cannot move a cell it searches the chains that can (balance).
 Writes DOMAIN-clusters-capC.csv (q, r, cluster) per cap and FIGS/partition.png.
 """
 import argparse, csv, heapq, math, os, random
@@ -93,14 +96,17 @@ def nearest(adj, start, want):
     return None
 
 
-def shift(owner, size, chain, cut=frozenset()):
+def shift(owner, size, chain, cut=frozenset(), cand=frozenset()):
     """Along chain, each cluster gives the next one the border cell touching it most whose loss keeps the giver in one
-    piece. Returns the cells moved and whether every link moved one."""
+    piece and leaves it a cell of cand when it had one (chatlog 466). Returns the cells moved and whether every link moved one."""
     moves = 0
     for x, y in zip(chain, chain[1:]):
         mine = [h for h in owner if owner[h] == x]
+        last = sum(h in cand for h in mine) == 1   # x holds one candidate cell: it stays
         best = None
         for h in mine:
+            if last and h in cand:
+                continue
             ny = sum((h[0] + dq, h[1] + dr) in owner and owner[(h[0] + dq, h[1] + dr)] == y and (h, (h[0] + dq, h[1] + dr)) not in cut
                      for dq, dr in NB)
             if ny and (best is None or ny > best[0]) and len(pieces([c for c in mine if c != h], cut)) == 1:
@@ -129,24 +135,80 @@ def rebalance(owner, size, cap, land, cut=frozenset()):
     return moves
 
 
-def lift(owner, size, low, cut=frozenset()):
-    """Raise clusters below low (chatlog 463): the smallest pulls one cell from the nearest cluster above low along a chain
-    of touching clusters, all or nothing, so no cluster goes over the cap or under low on the way."""
-    while min(size) < low:
-        dst = min(range(len(size)), key=lambda i: (size[i], i))
-        chain = nearest(touching(owner, cut), dst, lambda y: size[y] > low)
-        if chain is None:
-            return
-        o2, s2 = dict(owner), list(size)
-        if not shift(o2, s2, chain[::-1], cut)[1]:
-            return
-        owner.update(o2)
-        size[:] = s2
+def gives(owner, x, y, cut, cand):
+    """Whether cluster x has a border cell linked to y whose loss keeps x in one piece and with a candidate cell."""
+    mine = [h for h in owner if owner[h] == x]
+    last = sum(h in cand for h in mine) == 1
+    return any(not (last and h in cand) and len(pieces([c for c in mine if c != h], cut)) == 1 and
+               any(owner.get((h[0] + dq, h[1] + dr)) == y and (h, (h[0] + dq, h[1] + dr)) not in cut for dq, dr in NB)
+               for h in mine)
+
+
+def move(owner, size, chain, cut, cand):
+    """Shift along chain all or nothing; True when every link moved a cell."""
+    o2, s2 = dict(owner), list(size)
+    if not shift(o2, s2, chain, cut, cand)[1]:
+        return False
+    owner.update(o2)
+    size[:] = s2
+    return True
+
+
+def balance(owner, size, low, cap, cut, cand):
+    """Sizes into [low, cap] when medoids sit on candidate cells (chatlog 463, 466). A cluster over the cap pushes one cell
+    along the nearest chain of touching clusters to one with room; then the smallest cluster under low pulls one from the
+    nearest cluster above low. Each chain is applied all or nothing and never takes the last candidate cell of a cluster, so
+    every cluster keeps a place for its CH. When the nearest chain cannot move a cell, the search goes on over the steps that
+    can (the giver has a border cell linked to the taker whose loss keeps it in one piece and with a candidate cell); with
+    none, the phase stops."""
+    for over in (True, False):
+        while (max(size) > cap) if over else (min(size) < low):
+            x0 = max(range(len(size)), key=lambda i: size[i]) if over else min(range(len(size)), key=lambda i: (size[i], i))
+            want = (lambda y: size[y] < cap) if over else (lambda y: size[y] > low)
+            adj = touching(owner, cut)
+            chain = nearest(adj, x0, want)
+            if chain and move(owner, size, chain if over else chain[::-1], cut, cand):
+                continue
+            can = {x: {y for y in ys if (gives(owner, x, y, cut, cand) if over else gives(owner, y, x, cut, cand))}
+                   for x, ys in adj.items()}
+            chain = nearest(can, x0, want)
+            if not (chain and move(owner, size, chain if over else chain[::-1], cut, cand)):
+                break
+
+
+def by_piece(parts, rng, cand, k, cut):
+    """One run per piece of the cell graph (chatlog 466). A piece with candidate cells gets at least one cluster and at most
+    one per candidate cell; the other clusters go one at a time to the piece whose clusters are then the largest. A piece
+    without a candidate cell gets none and its cells stay out of every cluster."""
+    cands = [set(cand) & set(p) for p in parts]
+    ks = [1 if c else 0 for c in cands]
+    for _ in range(k - sum(ks)):
+        room = [i for i, c in enumerate(cands) if 0 < ks[i] < len(c)]
+        if not room:
+            break
+        i = max(room, key=lambda i: (len(parts[i]) / ks[i], -i))
+        ks[i] += 1
+    owner, med, rounds, over = {}, [], 0, 0
+    for p, c, kc in zip(parts, cands, ks):
+        if kc:
+            o, m, it, ov = partition(set(p), -(-len(p) // kc), rng, cand=c, k=kc, cut=cut)
+            owner.update({h: i + len(med) for h, i in o.items()})
+            med += m
+            rounds, over = max(rounds, it), over + ov
+    return owner, med, rounds, over
 
 
 def partition(land, cap, rng, cand=None, k=None, cut=frozenset()):
     cells = sorted(land)
     k = k or math.ceil(len(cells) / cap)
+    if cand is not None:   # chatlog 466
+        parts = pieces(cells, cut)
+        if len(parts) > 1:
+            return by_piece(parts, rng, cand, k, cut)
+        k = min(k, len(set(cand) & set(land)))   # every cluster needs a candidate cell of its own
+        if k == 0:
+            return {}, [], 0, 0
+        cap = -(-len(cells) // k)
     pool = sorted(set(cand) & set(land)) if cand is not None else cells   # cells a medoid may sit on
     ok = set(pool)
     med = [rng.choice(pool)]
@@ -181,9 +243,10 @@ def partition(land, cap, rng, cand=None, k=None, cut=frozenset()):
                     size[j] += 1
                     over += 1
                     left.remove(h)
-        rebalance(owner, size, cap, land, cut)
-        if cand is not None:
-            lift(owner, size, len(cells) // k, cut)
+        if cand is None:
+            rebalance(owner, size, cap, land, cut)
+        else:
+            balance(owner, size, len(cells) // k, cap, cut, ok)
         over = sum(max(0, s_ - cap) for s_ in size)
         new = []
         for i in range(k):

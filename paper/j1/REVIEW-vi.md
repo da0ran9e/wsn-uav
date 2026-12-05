@@ -492,3 +492,7 @@ H = 3, 5 và 8, mọi cell cách một AI cell không quá H chặng trên đồ
 đi nằm trong cụm. Không còn lỗi nào khác ở bước chọn AI node trong các phép kiểm này. Còn chờ bạn: tầm LoRa từ CH và AI node về trạm gốc
 (mục 2.3 điểm 3), cách đặt camera (mục 2.3 điểm 2); lưu lượng mỗi cell vẫn tính từ số thiết bị.
 
+Sau mục 466 (node đánh số theo cell nên kênh không đổi theo cụm; thuật toán chọn CH bền hơn, [P0-DEV](P0-DEV-vi.md) mục 8.9), chạy lại ở
+H = 5: gán cả vùng cần 19, 18, 15 AI cell ở 816/km²; 12, 10, 9 ở 400; 6, 7, 5 ở 200; 3, 4, 3 ở 100. Gán theo cụm giữ như bảng trên. AI cell
+trùng cell tâm 0–2 mỗi bản đồ, bận kênh tối đa 2,9 % ([log](../../logs/2026-12-05_0312-p0-cases/README.md)).
+

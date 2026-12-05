@@ -15,12 +15,13 @@ J1 bản rừng, pha 0 (trước mọi sự cố): tổ chức mạng, chọn AI
 [P0-DEV](../../paper/j1/P0-DEV-vi.md) (các bước phát triển), [P0-MODEL](../../paper/j1/P0-MODEL-vi.md) (mô hình từng thành phần) và
 [ENERGY-MODEL](../../paper/j1/ENERGY-MODEL-vi.md) (mô hình năng lượng đầy đủ, mức 0 bằng Python và mức 1 trong ns-3). Từ 04/12 đang
 kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 bản đồ đã xong trên miền theo lưu vực con; bước 2 rải mạng cảm biến
-đã soát; cách rải đã chốt ở mục 459–460 và cải tiến ở mục 463 (P0-DEV mục 8), còn chờ bạn chọn camera, LoRa và trạm gốc; bước 3 chọn AI node đã kiểm (REVIEW mục 3) và chọn lại trên dữ liệu đo theo mục 464; chọn CH chạy trên đồ thị cặp CGW từ mục 465. Pha 1 trên bản đồ rừng chưa chạy.
+đã soát; cách rải đã chốt ở mục 459–460 và cải tiến ở mục 463 (P0-DEV mục 8), còn chờ bạn chọn camera, LoRa và trạm gốc; bước 3 chọn AI node đã kiểm (REVIEW mục 3) và chọn lại trên dữ liệu đo theo mục 464; chọn CH chạy trên đồ thị cặp CGW từ mục 465; hai thuật toán đầu pha 0 đã kiểm các trường hợp và chịu mất khung (mục 466). Pha 1 trên bản đồ rừng chưa chạy.
 
 ## Tháng 12/2026
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 05/12 | 466 | Cải tiến tiếp và kiểm các trường hợp của hai thuật toán đầu pha 0 | dựng cell chịu mất khung (bản tin hàng xóm gửi hai lần, vá sau quảng bá): 120 lần chạy không lệch CL, CGW, không cell bị chia; chọn CH hết lỗi trên đồ thị đứt và khi ứng viên thưa, 380/396 lần thử áp lực đạt cả cân bằng kích thước; 11/11 trường hợp dựng tay đúng | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 8.6, 8.9, [log](../../logs/2026-12-05_0312-p0-cases/README.md) |
 | 05/12 | 465 | Sửa lỗi chọn CH: trạm gốc chọn cụm và CH trên đồ thị cặp CGW có thật, sau khi dựng cell; rồi chọn lại AI node | cụm đứt ở Kẻ Gỗ 100/km² từ 2 về 0, mọi cụm vẫn ⌊n/K⌋ hoặc ⌈n/K⌉ cell, 816 và 400/km² không đổi từng byte; AI cell ở H = 5 phủ đủ trên đồ thị CGW, gán theo cụm ở Kẻ Gỗ 100/km² trở lại 15 | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 8.8, [REVIEW](../../paper/j1/REVIEW-vi.md) mục 3.5, [log](../../logs/2026-12-05_0256-ch-cgw/README.md) |
 | 04/12 | 464 | Chọn AI cell trên dữ liệu đo: đồ thị cặp CGW có thật, ETX từng cell thay hằng số tải, AI node kiêm CH khi trùng cell tâm | H = 5 phủ đủ ở cả 12 bản đồ, số AI cell chỉ đổi ở Kẻ Gỗ 100/km² (3 lên 4), bận kênh tối đa 3,1 %; phát hiện hai cụm ở Kẻ Gỗ 100/km² đứt đôi trên đồ thị CGW, chờ bạn quyết có chọn CH trên đồ thị CGW không | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 3.4, [log](../../logs/2026-12-04_1611-ai-measured/README.md) |
 | 04/12 | 463 | Kiểm phần chọn AI node trên cấu trúc cell mới | ở H = 5 gán cả vùng cần 15–19 AI cell ở 816/km², 3–4 ở 100/km²; trên đồ thị CGW có thật phủ hụt 1–7 cell ở hai bản đồ 100/km²; hằng số tải thấp hơn ETX đo 15–50 % ở mật độ thấp; năm điểm chờ bạn quyết | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 3, [log](../../logs/2026-12-04_1558-ai-review/README.md) |

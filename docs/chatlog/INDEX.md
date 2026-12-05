@@ -471,3 +471,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 463 | 2026-12-04 | kế hoạch · cải tiến nhẹ hai thuật toán (dưới 1 triệu token), trình bày lại, rồi kiểm phần chọn AI node | [2026-12](2026-12.md) |
 | 464 | 2026-12-04 | quyết định · chọn AI cell sau khi dựng đủ cell và cụm, mạng chạy một thời gian, trạm gốc đủ dữ liệu; AI node kiêm CH khi trùng cell tâm; H theo chặng cell; tải theo ETX từng cell | [2026-12](2026-12.md) |
 | 465 | 2026-12-05 | yêu cầu · còn lỗi chọn CH (cụm đứt trên đồ thị CGW) thì sửa trước, rồi mới sang bước chọn AI node | [2026-12](2026-12.md) |
+| 466 | 2026-12-05 | kế hoạch · cải tiến tiếp hai thuật toán đầu pha 0 tới khi chạy ổn, trình bày luồng hoạt động và insight, kiểm các trường hợp có thể xảy ra | [2026-12](2026-12.md) |

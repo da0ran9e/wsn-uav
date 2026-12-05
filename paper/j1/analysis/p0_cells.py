@@ -2,11 +2,12 @@
 the nodes of a cell build the cell (CL, the CGW toward each adjacent cell, routing tables) with one algorithm that every node runs.
 
     python3 p0_cells.py WORK OUT_DIR [--hello 8] [--usable 0.25] [--near 0.1] [--prior auto|W] [--flood cover|all] [--seed 1]
-                                     [--params energy_params.yaml]
+                                     [--loss [--reports 2] [--repair 3]] [--params energy_params.yaml]
 
 WORK: a folder of uav-l2/tools/forest_map.py --strong (nodes with their capability). The channel is the map's: mean path loss,
 the static shadowing of each node pair (the draws of the ns-3 channel for --seed) and Rayleigh fading per frame
-(p0_tsch.link_prr). Steps, the same in every node:
+(p0_tsch.link_prr). Nodes are numbered by cell, then position, whatever forest_map.py's clusters (466), so the channel draws
+do not change with the CH choice. Steps, the same in every node:
   1 cell: from its coordinates and the lattice every node knows (R, orientation, origin) the node computes its cell (q, r);
   2 hello: every node broadcasts --hello short beacons, then one neighbour report: the neighbours of its own and the adjacent
     cells it heard at least --usable x --hello times, with the counts. Both ends of a link then know both counts; a link is
@@ -38,20 +39,26 @@ ratio) summed along the planned routes, against the least such mean any node of 
 oracle); the same for the node most central on the estimates (central_true_ratio, capability aside). Writes OUT_DIR/<map>-cells.csv
 (per cell), <map>-cgw.csv (per adjacent cell pair), <map>-clusters.csv (q, r, cluster), <map>-ch.csv (per cluster),
 <map>-routes.csv (the routing tables: node, q, r, role CL or CGW, dest, toward_q, toward_r (the cell the CGW leads to; the
-node's own cell for the CL), next (-1 at the destination), hops, etx), <map>-cells.json (summary: frames by step, checks).
+node's own cell for the CL), next (-1 at the destination), hops, etx), <map>-nodes.csv (node, x, y, q, r, cap: the numbering),
+<map>-cells.json (summary: frames by step, checks; resilience: cells cut when their CL fails, CGW pairs with a node-disjoint
+backup link). With --loss (466) the reports (sent --reports times, frame by frame) and the link-state flood with its repair
+rounds (flood_lossy) lose frames at the channel's delivery ratio; a link counts only if both ends got the other's report;
+the summary then also tells the nodes left without an advertisement, the cells where such a node computes another CL, the
+node-CGW pairs it would miss, and the frames.
 """
 import argparse, collections, csv, json, math, os, random, sys
 from collections import deque
 
 import numpy as np
-from scipy.sparse.csgraph import shortest_path
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components, shortest_path
 from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, f"{HERE}/../../../uav-l2/tools"]
 import g2g_forest as G  # noqa: E402
 from p0_tsch import link_prr, load_params  # noqa: E402
-from partition import partition  # noqa: E402
+from partition import partition, pieces  # noqa: E402
 
 NB = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)]
 PAYLOAD = 100   # bytes of an 802.15.4 frame left for an advertisement or a report
@@ -120,6 +127,62 @@ def central(J, cap, mean, pool, near):
     return max((i for i in pool if mean[i] <= (1 + near) * lo), key=lambda i: (cap[J[i]], -J[i])), lo
 
 
+def elect(J, M, cap, near):
+    """Step 4 on a view of the cell: least-ETX paths over the link weights M (0: no link), the mean ETX of each node to the
+    others it reaches, the pool of nodes reaching every other (all nodes if none does) and the CL index."""
+    E, pred = shortest_path(M, directed=False, return_predecessors=True)
+    reach = np.isfinite(E).sum(axis=1)
+    mean = np.where(reach > 1, np.where(np.isfinite(E), E, 0).sum(axis=1) / np.maximum(reach - 1, 1), np.inf)
+    full = reach == len(J)
+    pool = np.flatnonzero(full) if full.any() else np.arange(len(J))
+    c, lo = central(J, cap, mean, pool, near)
+    return c, lo, E, pred, mean, full, pool
+
+
+def flood_lossy(Pm, U, frames, rng, rounds):
+    """--loss (466): the advertisements of a cell's nodes spread with neighbour-coverage resending while every frame gets
+    through at the channel's delivery ratio Pm (between nodes of the cell), in waves. A node that gets an advertisement
+    resends it only when one of its neighbours is neither a node it heard it from in that wave nor a neighbour of one (from
+    the neighbour reports it knows which nodes hear whom). Then up to --repair rounds: a node lacking advertisements of nodes
+    it knows of (its neighbours, the neighbours listed in what it holds) sends a request (one frame); for each one missing,
+    the neighbour that heard the request, holds it and has the best link to the requester sends it again. U: the usable
+    links. Returns have[origin, node] and the frames of the flood and of the repair (`rounds` rounds at most)."""
+    n = len(Pm)
+    cover = U | np.eye(n, dtype=bool)   # cover[s]: s and the nodes that hear it
+    have, sent = np.eye(n, dtype=bool), 0
+    for u in range(n):
+        q = Pm ** frames[u]
+        front = np.array([u])
+        while len(front):
+            sent += len(front) * int(frames[u])
+            heard = rng.random((len(front), n)) < q[front]   # heard[t, w]: w got it from transmitter front[t]
+            got = ~have[u] & heard.any(axis=0)
+            if not got.any():
+                break
+            have[u, got] = True
+            nw = np.flatnonzero(got)
+            covered = (heard[:, nw].T.astype(int) @ cover[front].astype(int)) > 0   # covered[w, x]
+            front = nw[(U[nw] & ~covered).any(axis=1)]
+    fixed = 0
+    for _ in range(rounds):
+        known = np.eye(n, dtype=bool) | U | ((U.T.astype(int) @ have.astype(int)) > 0)
+        lack = known & ~have
+        req = lack.any(axis=0)
+        if not req.any():
+            break
+        fixed += int(req.sum())
+        heard = (rng.random((n, n)) < Pm) & req[:, None]   # heard[v, w]: w heard v's request
+        resp = {}
+        for u, v in zip(*np.nonzero(lack)):
+            by = np.flatnonzero(have[u] & heard[v])
+            if len(by):
+                resp.setdefault((u, int(by[np.argmax(Pm[by, v])])), None)
+        for u, w in resp:
+            fixed += int(frames[u])
+            have[u] |= rng.random(n) < Pm[w] ** frames[u]
+    return have, sent, fixed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("work"); ap.add_argument("out")
@@ -129,6 +192,9 @@ def main():
     ap.add_argument("--prior", default="auto", help="auto, or a fixed weight in beacons on the delivery at the mean path loss")
     ap.add_argument("--flood", choices=("cover", "all"), default="cover")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--loss", action="store_true", help="reports and advertisements get through at the channel's delivery ratio (466)")
+    ap.add_argument("--reports", type=int, default=2, help="--loss: copies of each neighbour report")
+    ap.add_argument("--repair", type=int, default=3, help="--loss: rounds of repair after the link-state flood")
     ap.add_argument("--params", default=f"{HERE}/energy_params.yaml")
     A = ap.parse_args()
     W, name = A.work.rstrip("/"), os.path.basename(A.work.rstrip("/"))
@@ -137,6 +203,7 @@ def main():
     ch, R = mj["channel"], mj["R"]
     own = {(int(r["q"]), int(r["r"])): int(r["cluster"]) for r in csv.DictReader(open(f"{W}/clusters.csv"))}
     rows = [r for k in sorted(set(own.values())) for r in csv.DictReader(open(f"{W}/c{k}-nodesin.csv"))]
+    rows.sort(key=lambda r: (int(r["q"]), int(r["r"]), float(r["x"]), float(r["y"])))   # ids by cell, not by cluster (466)
     xy = np.array([(float(r["x"]), float(r["y"])) for r in rows])
     cap = np.array([float(r["cap"]) for r in rows])
     N = len(xy)
@@ -171,6 +238,12 @@ def main():
     thr = A.usable * A.hello   # a report lists the neighbours heard at least this often: no other link can be usable
     nheard = np.bincount(P[:, 1], weights=(n_ab >= thr), minlength=N) + np.bincount(P[:, 0], weights=(n_ba >= thr), minlength=N)
     report_frames = np.ceil((8 + 3 * nheard) / PAYLOAD).astype(int)
+    rng_l = np.random.default_rng(A.seed + 1000)
+    if A.loss:   # 466: a node knows both counts of a link only if it got the other end's report
+        p1 = 1 - (1 - prr) ** A.reports          # a frame gets through in one of the copies at least
+        rep = (rng_l.random(len(P)) < p1 ** report_frames[P[:, 0]]) & (rng_l.random(len(P)) < p1 ** report_frames[P[:, 1]])
+        lost_links = int((use & ~rep).sum())
+        use = use & rep
 
     # 3 link state: advertisement of each node = capability, usable links in the cell, best link toward each adjacent cell
     inner, best_out = collections.defaultdict(int), collections.defaultdict(set)
@@ -194,22 +267,28 @@ def main():
         lsa_cover += sum(tx[u] * int(adv_frames[u]) for u in J)
         covered &= full
     lsa = lsa_cover if A.flood == "cover" else lsa_all
+    if A.loss:   # 466: the flood and its repair with frames lost, cell by cell
+        pp = {(a, b): p_ for (a, b), s_, p_ in zip(P, same, prr) if s_}
+        haves, flood_l, repair_l = {}, 0, 0
+        for h, J in sorted(by.items()):
+            ix = {j: i for i, j in enumerate(J)}
+            Pm, U = np.zeros((len(J), len(J))), np.zeros((len(J), len(J)), bool)
+            for (a, b) in ((a, b) for a in J for b in J if a < b and (a, b) in pp):
+                Pm[ix[a], ix[b]] = Pm[ix[b], ix[a]] = pp[(a, b)]
+                U[ix[a], ix[b]] = U[ix[b], ix[a]] = b in nbr[a]
+            haves[h], f1, f2 = flood_lossy(Pm, U, adv_frames[J], rng_l, A.repair)
+            flood_l, repair_l = flood_l + f1, repair_l + f2
 
     # 4 CL, cell by cell, on the cell's view
-    views, CL, split = {}, {}, 0
+    views, CL, split, Ms = {}, {}, 0, {}
     for h, J in sorted(by.items()):
         idx = {j: i for i, j in enumerate(J)}
         M, T = np.zeros((len(J), len(J))), np.zeros((len(J), len(J)))
         for a, b, w, t in link[h]:
             M[idx[a], idx[b]] = M[idx[b], idx[a]] = w
             T[idx[a], idx[b]] = T[idx[b], idx[a]] = t
-        E, pred = shortest_path(M, directed=False, return_predecessors=True)
-        reach = np.isfinite(E).sum(axis=1)
-        mean = np.where(reach > 1, np.where(np.isfinite(E), E, 0).sum(axis=1) / np.maximum(reach - 1, 1), np.inf)
-        full = reach == len(J)
-        pool = np.flatnonzero(full) if full.any() else np.arange(len(J))
-        c, lo = central(J, cap, mean, pool, A.near)
-        CL[h] = J[c]
+        c, lo, E, pred, mean, full, pool = elect(J, M, cap, A.near)
+        CL[h], Ms[h] = J[c], M
         views[h] = (J, idx, E, pred, mean, lo, full, T, pool)
         split += int(not full.all())
 
@@ -233,6 +312,16 @@ def main():
         cgw_nodes[(g_["qA"], g_["rA"])].add((g_["gwA"], (g_["qB"], g_["rB"])))
         cgw_nodes[(g_["qB"], g_["rB"])].add((g_["gwB"], (g_["qA"], g_["rA"])))
 
+    if A.loss:   # 466: does every node of a cell reach the same CL and the same CGWs on what it holds?
+        cl_split, gw_miss, incomplete, before = 0, 0, 0, 0
+        for h, J in sorted(by.items()):
+            have, ix = haves[h], {j: i for i, j in enumerate(J)}
+            miss = ~have.all(axis=0)
+            incomplete += int(miss.sum())
+            cl_split += any(J[elect(J, Ms[h] * (have[:, v][:, None] & have[:, v][None, :]), cap, A.near)[0]] != CL[h]
+                            for v in np.flatnonzero(miss))
+            gw_miss += sum(int((~have[ix[g]]).sum()) for g, t in cgw_nodes[h])
+
     # 6 clusters and centre cells chosen by the base station on the graph of the CGW pairs (465); in each centre cell the CH is
     #   the CL if it is strong, else the CL rule run again over the strong nodes; the CH holds the CL role of its cell
     def connected(cells, cut):
@@ -247,13 +336,13 @@ def main():
 
     linked = {((g_["qA"], g_["rA"]), (g_["qB"], g_["rB"])) for g_ in grow}
     cut = frozenset(x for a, b in pairs if (a, b) not in linked for x in ((a, b), (b, a)))
-    assert connected(land, cut), "the cells are not all linked by CGW pairs"
+    graph_pieces = len(pieces(sorted(land), cut))   # 466: a CGW graph in pieces is clustered piece by piece
     K = mj["clusters"]
     owner, med, rounds, _ = partition(land, math.ceil(len(land) / K), random.Random(json.load(open(f"{W}/forest.json"))["seed"]),
                                       cand={cell[j] for j in np.flatnonzero(cap > 0.5)}, k=K, cut=cut)
     clu = {h: i + 1 for h, i in owner.items()}
     for g_ in grow:
-        g_["inter"] = int(clu[(g_["qA"], g_["rA"])] != clu[(g_["qB"], g_["rB"])])
+        g_["inter"] = int(clu.get((g_["qA"], g_["rA"]), 0) != clu.get((g_["qB"], g_["rB"]), 0))
     chrow, elected = [], dict(CL)
     for i, h in enumerate(med):
         k = i + 1
@@ -282,7 +371,7 @@ def main():
                 trow.append((j, h, role, dst, tw, J[pred[k, i]] if hop > 0 else -1, hop,
                              float(E[i, k]) if hop >= 0 else math.inf))
         g = xy[J].mean(axis=0)
-        crow.append(dict(q=h[0], r=h[1], cluster=clu[h], nodes=len(J), strong=int((cap[J] > 0.5).sum()), cl=J[c],
+        crow.append(dict(q=h[0], r=h[1], cluster=clu.get(h, 0), nodes=len(J), strong=int((cap[J] > 0.5).sum()), cl=J[c],
                          cl_strong=int(cap[J[c]] > 0.5), ch_cell=int(h in chcells), cl_changed_for_ch=int(elected[h] != CL[h]),
                          cl_mean_etx=round(float(mean[c]), 4), best_mean_etx=round(float(lo), 4),
                          true_cost=round(tmean, 4), true_best=round(float(omean), 4),
@@ -290,8 +379,11 @@ def main():
                          central_true_ratio=round(bmean / omean, 4) if omean > 0 else 1.0,
                          cl_to_centroid_m=round(float(np.linalg.norm(xy[J[c]] - g)), 1), connected=int(full.all())))
 
+    with open(f"{A.out}/{name}-nodes.csv", "w") as f:
+        f.write("node,x,y,q,r,cap\n" + "".join(f"{j},{x:.3f},{y:.3f},{h[0]},{h[1]},{c:.6g}\n"
+                                                for j, ((x, y), h, c) in enumerate(zip(xy, cell, cap))))
     with open(f"{A.out}/{name}-clusters.csv", "w") as f:
-        f.write("q,r,cluster\n" + "".join(f"{h[0]},{h[1]},{clu[h]}\n" for h in sorted(clu)))
+        f.write("q,r,cluster\n" + "".join(f"{h[0]},{h[1]},{clu.get(h, 0)}\n" for h in sorted(land)))   # 0: no CH reachable
     for fn, rows_ in (("cells", crow), ("cgw", grow), ("ch", chrow)):
         with open(f"{A.out}/{name}-{fn}.csv", "w") as f:
             w = csv.DictWriter(f, fieldnames=list(rows_[0])); w.writeheader(); w.writerows(rows_)
@@ -304,6 +396,13 @@ def main():
     cd = np.array([r["cl_to_centroid_m"] for r in crow])
     tr = np.array([r["true_ratio"] for r in crow])
     sizes = collections.Counter(clu.values())
+    cl_cut = 0   # 466: cells whose other nodes fall apart when the final CL fails
+    for h, J in by.items():
+        if len(J) >= 3:
+            keep_ = [i for i, j in enumerate(J) if j != CL[h]]
+            cl_cut += connected_components(csr_matrix(Ms[h][np.ix_(keep_, keep_)] > 0), directed=False)[0] > 1
+    backup = sum(any(x != g_["gwA"] and y != g_["gwB"] for *_, x, y, q, dd in cand[((g_["qA"], g_["rA"]), (g_["qB"], g_["rB"]))])
+                 for g_ in grow)   # a usable cross link sharing neither node of the CGW pair
     hello = N * A.hello + int(report_frames.sum())
     stats = lambda v: dict(median=round(float(np.median(v)), 4), p90=round(float(np.percentile(v, 90)), 4), max=round(float(v.max()), 4))
     summ = dict(map=name, R=R, nodes=N, cells=len(by), hello=A.hello, usable=A.usable, near=A.near, prior=A.prior, flood=A.flood,
@@ -329,11 +428,21 @@ def main():
                             per_node_all=round((hello + lsa_all) / N, 1), report_frames=int(report_frames.sum()),
                             advert_bytes_median=float(np.median(adv_bytes)),
                             table_entries=len(trow)),
+                resilience=dict(cells=len(by), cells_up_to_3_nodes=sum(len(J) <= 3 for J in by.values()),
+                                nodes_per_cell_min=min(len(J) for J in by.values()), cl_cut_vertex_cells=int(cl_cut),
+                                cgw_pairs=len(grow), cgw_pairs_with_backup=int(backup)),
+                **({"loss": dict(reports=A.reports, repair=A.repair, links_lost_with_reports=lost_links,
+                                 report_frames=int(A.reports * report_frames.sum()),
+                                 flood_frames=int(flood_l), repair_frames=int(repair_l),
+                                 per_node=round((N * A.hello + A.reports * report_frames.sum() + flood_l + repair_l) / N, 1),
+                                 nodes_missing_an_advertisement=incomplete, cells_cl_differs=int(cl_split),
+                                 node_cgw_misses=int(gw_miss))} if A.loss else {}),
                 ch=dict(clusters=len(chrow), sizes=[min(sizes.values()), max(sizes.values())], rounds=rounds,
                         pairs_without_cgw=len(cut) // 2,
                         connected=all(connected({h for h in clu if clu[h] == k}, cut) for k in sizes),
                         split_on_cgw_graph_before=sum(not connected({h for h in own if own[h] == k}, cut) for k in set(own.values())),
-                        cells_moved=sum(clu[h] != own[h] for h in land),
+                        cells_moved=sum(clu.get(h, 0) != own[h] for h in land), cgw_graph_pieces=graph_pieces,
+                        cells_without_cluster=len(land) - len(clu),
                         all_in_cluster=all(r["in_cluster"] for r in chrow), was_cl=sum(r["was_cl"] for r in chrow),
                         bs_km=[min(r["bs_km"] for r in chrow), max(r["bs_km"] for r in chrow)]))
     json.dump(summ, open(f"{A.out}/{name}-cells.json", "w"), indent=1)

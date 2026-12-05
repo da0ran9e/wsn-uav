@@ -1,0 +1,119 @@
+{
+ "map": "pl-algonquin-200-disc",
+ "R": 200.0,
+ "nodes": 4982,
+ "cells": 254,
+ "hello": 8,
+ "usable": 0.25,
+ "near": 0.1,
+ "prior": "auto",
+ "flood": "cover",
+ "cells_match_coordinates": true,
+ "split_cells": 0,
+ "links": {
+  "tried": 75066,
+  "usable": 49914,
+  "inner_usable": 30527,
+  "etx_error": {
+   "median": 0.0777,
+   "p90": 0.3273,
+   "max": 1.9379
+  },
+  "prior_weight": {
+   "median": 3.9279,
+   "p90": 8.0,
+   "max": 8.0
+  }
+ },
+ "cl": {
+  "strong_share": 0.248,
+  "to_centroid_m": {
+   "median": 61.0,
+   "p90": 98.3
+  },
+  "true_ratio": {
+   "median": 1.0514,
+   "p90": 1.1307,
+   "max": 1.3508
+  },
+  "true_ratio_ch_cells": {
+   "median": 1.2158,
+   "p90": 1.2975,
+   "max": 1.3508
+  },
+  "central_true_ratio": {
+   "median": 1.011,
+   "p90": 1.0392,
+   "max": 1.1453
+  },
+  "cells_with_strong": 171
+ },
+ "hops_to_cl": {
+  "max": 2,
+  "share_direct": 0.7783,
+  "unreached": 0
+ },
+ "hops_to_cgw": {
+  "max": 3,
+  "share_direct": 0.506,
+  "unreached": 0
+ },
+ "cgw": {
+  "adjacent_pairs": 643,
+  "with_cgw": 642,
+  "quality_median": 0.978,
+  "quality_p10": 0.943,
+  "metres_median": 63.7,
+  "per_cell_max": 6
+ },
+ "frames": {
+  "hello": 45728,
+  "link_state": 95111,
+  "link_state_all": 99436,
+  "link_state_cover": 95111,
+  "cover_reaches_all": true,
+  "per_node": 28.3,
+  "per_node_all": 29.1,
+  "report_frames": 5872,
+  "advert_bytes_median": 50.0,
+  "table_entries": 30365
+ },
+ "resilience": {
+  "cells": 254,
+  "cells_up_to_3_nodes": 0,
+  "nodes_per_cell_min": 12,
+  "cl_cut_vertex_cells": 0,
+  "cgw_pairs": 642,
+  "cgw_pairs_with_backup": 641
+ },
+ "loss": {
+  "links_lost_with_reports": 12532,
+  "report_frames": 11744,
+  "flood_frames": 64147,
+  "repair_frames": 158,
+  "per_node": 23.3,
+  "nodes_missing_an_advertisement": 0,
+  "cells_cl_differs": 0,
+  "node_cgw_misses": 0
+ },
+ "ch": {
+  "clusters": 13,
+  "sizes": [
+   19,
+   20
+  ],
+  "rounds": 6,
+  "pairs_without_cgw": 1,
+  "connected": true,
+  "split_on_cgw_graph_before": 0,
+  "cells_moved": 12,
+  "cgw_graph_pieces": 1,
+  "cells_without_cluster": 0,
+  "all_in_cluster": true,
+  "was_cl": 1,
+  "bs_km": [
+   2.45,
+   7.12
+  ]
+ }
+}

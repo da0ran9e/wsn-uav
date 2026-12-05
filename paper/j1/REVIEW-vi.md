@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Kiểm lại từng phần của mô phỏng J1 bản rừng
 
@@ -471,4 +471,24 @@ Phát hiện mới: ở Kẻ Gỗ 100/km², cụm 10 và cụm 15 mỗi cụm đ
 [P0-DEV](P0-DEV-vi.md), thuật toán 2) chia cụm theo cell kề hình học. Đó là lý do cách theo cụm cần 17 thay vì 15 AI cell. Hai cụm này cũng
 phải đi ra ngoài cụm để gom về CH. Trạm gốc chọn CH sau khi cell đã dựng, nên có thể chạy thuật toán 2 trên đồ thị CGW. Muốn vậy phải đổi thứ
 tự các bước mô phỏng: rải node, dựng cell (bước 1–5 của thuật toán 1), chọn CH trên đồ thị CGW, rồi bước 6–7. Việc này chờ bạn quyết.
+Đã sửa ở mục 465 ([P0-DEV](P0-DEV-vi.md) mục 8.8); chọn AI node làm lại ở mục 3.5.
+
+### 3.5 Chọn AI node sau khi sửa chọn CH (mục 465)
+
+Bạn yêu cầu sửa lỗi chọn CH trước rồi mới sang bước chọn AI node (mục 465). Sau khi trạm gốc chọn CH trên đồ thị cặp CGW (P0-DEV mục 8.8),
+`p0_ai.py --cells` chạy lại trên các cụm mới ([log](../../logs/2026-12-05_0256-ch-cgw/README.md)). Ở H = 5, mỗi ô ghi ba giá trị Kẻ Gỗ,
+Algonquin, Bàu Sấu:
+
+| Mật độ (node/km²) | AI cell, gán cả vùng | AI cell, gán theo cụm | AI cell trùng cell tâm (cả vùng) | Bận kênh ở ρ = 5 (%) |
+|---|---|---|---|---|
+| 816 | 19, 18, 15 | 29, 28, 22 | 0, 1, 0 | 2,1, 2,2, 2,8 |
+| 400 | 12, 10, 9 | 17, 19, 16 | 0, 0, 0 | 1,7, 2,2, 2,3 |
+| 200 | 6, 7, 5 | 13, 13, 13 | 0, 1, 0 | 2,6, 1,8, 2,3 |
+| 100 | 4, 4, 3 | 15, 14, 14 | 0, 1, 0 | 1,5, 2,1, 3,1 |
+
+So với mục 3.4, cách gán cả vùng giữ nguyên số AI cell và mức bận kênh. Cách gán theo cụm ở Kẻ Gỗ 100/km² trở lại 15 AI cell (mục 464 cần
+17 vì hai cụm bị đứt), vẫn là một AI cell mỗi cụm. Ở Algonquin 100/km² cụm đổi nên một AI cell trùng cell tâm mới; AI node ở đó kiêm CH. Với
+H = 3, 5 và 8, mọi cell cách một AI cell không quá H chặng trên đồ thị cặp CGW, ở cả hai cách gán và cả 12 bản đồ; với cách gán theo cụm, đường
+đi nằm trong cụm. Không còn lỗi nào khác ở bước chọn AI node trong các phép kiểm này. Còn chờ bạn: tầm LoRa từ CH và AI node về trạm gốc
+(mục 2.3 điểm 3), cách đặt camera (mục 2.3 điểm 2); lưu lượng mỗi cell vẫn tính từ số thiết bị.
 

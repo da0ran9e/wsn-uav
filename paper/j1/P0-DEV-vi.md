@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450)
 
@@ -287,7 +287,7 @@ giới cụm, sao đen là CH, tam giác là trạm gốc. Phải: số cell c�
 3. Ở 100/km² cần thêm khoảng 11 % node chuyển tiếp, nên mức thấp nhất dùng được với tầm tin cậy 106 m là khoảng 200/km².
 4. Các bước sau (chọn AI node, lịch, năng lượng) chưa chuyển sang vai mới; LoRa từ CH về trạm gốc vẫn chờ bạn chọn.
 
-### 8.6 Hai thuật toán chính (mục 461, cập nhật theo mục 463)
+### 8.6 Hai thuật toán chính (mục 461, cập nhật theo mục 463 và 465)
 
 Mục này mô tả bản hiện hành. Những gì đổi ở mục 463 và số đo kèm theo nằm ở mục 8.7.
 
@@ -320,8 +320,8 @@ cell của từng node. Mã: [`p0_cells.py`](analysis/p0_cells.py).
    theo thứ tự: chất lượng q cao hơn, ngắn hơn (tính từ tọa độ), tổng năng lực hai đầu lớn hơn, id nhỏ hơn. Khi đó a là CGW của c về phía
    c', b là CGW của c' về phía c. Chất lượng đối xứng, còn tọa độ và năng lực hai bên đều biết, nên cell c' tự tính ra đúng cặp đó, không
    cần thương lượng.
-6. CH ở cell tâm cụm. Trạm gốc chọn các cell tâm (thuật toán 2) và báo cho từng cell tâm. Trong cell tâm, CL vừa bầu là node mạnh thì làm
-   luôn CH. Nếu không, các node chạy lại quy tắc của bước 4 chỉ trên các node mạnh của cell (m* lấy trong các node mạnh); node được chọn
+6. Cụm và CH. Mỗi cell báo về trạm gốc các cặp CGW của mình và việc cell có node mạnh hay không. Trạm gốc chạy thuật toán 2 trên đồ thị
+   cặp CGW (mục 465) rồi báo cho từng cell tâm. Trong cell tâm, CL vừa bầu là node mạnh thì làm luôn CH. Nếu không, các node chạy lại quy tắc của bước 4 chỉ trên các node mạnh của cell (m* lấy trong các node mạnh); node được chọn
    vừa là CH của cụm vừa là CL của cell.
 7. Lập bảng định tuyến. Từ đường ít ETX nhất ở bước 4, mỗi node ghi chặng kế tiếp và chi phí tới CL và tới từng CGW của cell, kèm cell kề
    mà CGW đó dẫn sang.
@@ -338,11 +338,13 @@ và 200 node/km², 3–4 chặng ở 100; đường tới CGW dài nhất 2 ch�
 
 #### Thuật toán 2: chọn CH cân bằng tải (tập trung, chạy ở trạm gốc)
 
-Đầu vào: đồ thị cell của miền (hai cell kề khi chung cạnh); tập cell ứng viên C, tức các cell có ít nhất một node mạnh, vì mỗi node mạnh báo
+Đầu vào: đồ thị cặp CGW của miền, trong đó hai cell nối nhau khi chung cạnh và có cặp CGW (mục 465; trước đó là mọi cặp chung cạnh); tập
+cell ứng viên C, tức các cell có ít nhất một node mạnh, vì mỗi node mạnh báo
 id, tọa độ và năng lực về trạm gốc; số cụm K, hoặc kích thước cụm S với K = ⌈n / S⌉, n là số cell, mặc định S là phần nguyên của 2,08 km²
 chia diện tích cell; seed. Đầu ra: cụm của từng cell và cell tâm của từng cụm, nơi đặt CH. Khoảng cách giữa hai cell là số chặng trên đồ thị
-cell, nên đường đi vòng quanh hồ. Sức chứa mỗi cụm cap = ⌈n / K⌉, sàn ⌊n / K⌋. Mã: `partition.partition` với tham số `cand`, gọi từ
-`forest_map.py --strong`.
+đó, nên đường đi vòng quanh hồ và quanh cặp cell thiếu CGW. Sức chứa mỗi cụm cap = ⌈n / K⌉, sàn ⌊n / K⌋. Mã: `partition.partition` với
+tham số `cand` và `cut` (các cặp cell kề không có CGW), gọi từ `p0_cells.py` sau bước 5 của thuật toán 1; trước mục 465 gọi từ
+`forest_map.py --strong`, khi chưa có cặp CGW.
 
 1. Tâm đầu: rút ngẫu nhiên một cell của C làm tâm đầu, rồi lần lượt thêm cell của C xa các tâm đã có nhất (khoảng cách tới tâm gần nhất)
    tới khi đủ K tâm.
@@ -362,7 +364,7 @@ cell, nên đường đi vòng quanh hồ. Sức chứa mỗi cụm cap = ⌈n /
    cuối cùng tâm tính ở bước 6 trên chính các cụm đó (mục 463). Trần 100 vòng.
 8. Trạm gốc báo cho mỗi cell tâm; CH do cell đó chọn theo bước 6 của thuật toán 1.
 
-Tính chất: cụm nào cũng liền, tâm và CH luôn nằm trong cụm của mình. Khi bước 4 và bước 5 đều làm xong, mỗi cụm có ⌊n / K⌋ hoặc ⌈n / K⌉
+Tính chất: cụm nào cũng liền trên đồ thị cặp CGW, tâm và CH luôn nằm trong cụm của mình. Khi bước 4 và bước 5 đều làm xong, mỗi cụm có ⌊n / K⌋ hoặc ⌈n / K⌉
 cell. Trên 12 bản đồ gần đều ([log](../../logs/2026-12-04_1538-algo-improve/README.md)) điều này đúng ở mọi bản đồ; thuật toán dừng sau
 3–10 vòng, không cụm nào vượt cap, tâm luôn ở cell ứng viên.
 
@@ -434,3 +436,41 @@ Hình 16. Trục ngang của cả hai đồ thị là mật độ 816, 400, 200,
 8 beacon, đường cam là tiên nghiệm theo shadowing; trục dọc từ 0, vạch lưới cách 0,1. Phải: số khung mỗi node phát khi dựng cell (beacon,
 bản tin hàng xóm, bản tin trạng thái liên kết); đường xám khi mọi node phát lại, đường xanh khi phát lại theo vùng phủ; trục dọc từ 0, vạch
 lưới cách 5 khung.
+
+### 8.8 Chọn CH trên đồ thị cặp CGW (mục 465)
+
+Lỗi: thuật toán 2 chạy trong `forest_map.py`, trước khi các cell dựng cặp CGW, nên coi mọi cặp cell chung cạnh đều nối được. Ở mật độ thấp có
+cặp cell kề không có liên kết dùng được nào, nên không có CGW. Ở Kẻ Gỗ 100/km² (13 cặp như vậy), cụm 10 và cụm 15 mỗi cụm có một cell bị cắt
+khỏi phần còn lại trên đồ thị cặp CGW, nên dữ liệu của cell đó phải đi ra ngoài cụm mới về được CH. Phép kiểm liền cụm trong `p0_cells.py`
+cũng tính trên lưới cell nên không bắt được lỗi này.
+
+Cách sửa: trạm gốc chọn CH sau khi cell đã dựng, nên dùng được đồ thị cặp CGW. `partition.partition` nhận thêm tập `cut` gồm các cặp cell kề
+không có CGW; khoảng cách, bước lan, cụm kề nhau và phép kiểm "bỏ cell đi mà cụm không đứt" đều chỉ đi qua cặp có CGW. `p0_cells.py` gọi nó
+sau bước 5, với cùng tập ứng viên, số cụm và seed như `forest_map.py`, rồi ghi `<map>-clusters.csv`. Cụm của `forest_map.py` chỉ còn dùng để
+chia tệp node (và vì thế đánh số node). `p0_ai.py --cells` đọc cụm mới. Phép kiểm liền cụm tính trên đồ thị cặp CGW.
+
+Kiểm ([log](../../logs/2026-12-05_0256-ch-cgw/README.md)): môi trường mới dựng lại đúng từng byte 24 bản đồ và đầu ra dựng cell của mục 463.
+Sau khi sửa, `forest_map.py` ở mọi chế độ cho 970 tệp giống từng byte bản cũ; ở 816 và 400/km², nơi mọi cặp cell kề đều có CGW, tệp cell,
+CGW, CH và bảng định tuyến của `p0_cells.py` giống từng byte; `p0_ai.py` không có `--cells` cho 156 tệp giống từng byte.
+
+| Bản đồ | Cặp cell kề không có CGW | Cụm đứt trên đồ thị CGW, trước → sau | Cell khác cụm so với trước | Số vòng | Số cell mỗi cụm (sức chứa) |
+|---|---|---|---|---|---|
+| Kẻ Gỗ, Algonquin, Bàu Sấu ở 816 và 400/km² | 0 | 0 → 0 | 0 | 4–10 | ⌊n/K⌋ hoặc ⌈n/K⌉ |
+| Kẻ Gỗ 200/km² | 4 | 0 → 0 | 59 trên 253 | 6 | 19–20 (20) |
+| Algonquin 200/km² | 1 | 0 → 0 | 12 trên 254 | 6 | 19–20 (20) |
+| Bàu Sấu 200/km² | 0 | 0 → 0 | 0 | 6 | 18–19 (19) |
+| Kẻ Gỗ 100/km² | 13 | 2 → 0 | 94 trên 128 | 8 | 8–9 (9) |
+| Algonquin 100/km² | 3 | 0 → 0 | 76 trên 125 | 4 | 8–9 (9) |
+| Bàu Sấu 100/km² | 0 | 0 → 0 | 0 | 3 | 8–9 (9) |
+
+Ở mọi bản đồ, mọi cụm liền trên đồ thị cặp CGW, mọi CH là node mạnh nằm trong cụm của mình, kích thước cụm vẫn là ⌊n/K⌋ hoặc ⌈n/K⌉. Bản đồ
+nào thiếu cặp CGW thì khoảng cách đổi, nên tâm đầu và bước lan đổi theo: cả cách chia cụm đổi, kể cả ở ba bản đồ trước đó không có cụm đứt.
+Cột "cell khác cụm" đếm cell mang số cụm khác bản cũ, nên chỉ cho biết cách chia đã đổi nhiều hay ít. Chọn AI node làm lại trên các cụm mới ở
+[REVIEW](REVIEW-vi.md) mục 3.5.
+
+![Hình 18. Chọn CH trên đồ thị cặp CGW](figures/n11-ch-cgw.png)
+
+Hình 18. Kẻ Gỗ ở 100 node/km²; trái là cụm chia trên lưới cell (trước), phải là cụm chia trên đồ thị cặp CGW có thật (sau). Mỗi cụm một màu
+nhạt (cụm kề nhau khác màu), ô xám là hồ, viền đen là ranh giới cụm, nét cam đậm trên cạnh chung là cặp cell kề không có CGW, cell gạch chéo
+đen là mảnh nhỏ của một cụm bị đứt trên đồ thị cặp CGW (bên trái có hai cell như vậy, bên phải không còn), sao đen là CH.
+

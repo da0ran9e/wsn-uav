@@ -26,18 +26,21 @@ the static shadowing of each node pair (the draws of the ns-3 channel for --seed
   5 CGW: toward each adjacent cell, the usable link of best quality between a node of each cell, ties to the shorter link, then
     the higher sum of capabilities, then the lower ids; both cells hold the same links, qualities and positions, so both
     choose the same pair;
-  6 CH (463): forest_map.py's base station picked the centre cell of each cluster (ch.csv); there the CH is the CL when the CL
-    is a strong node, else the node the CL rule picks among the strong nodes alone, which also takes the CL role of the cell;
+  6 clusters and CH (465): the base station runs the CH choice of chatlog 459-463 (uav-l2/tools/partition.py with the cells
+    holding a strong node as candidates, the number of clusters and the seed of forest_map.py) on the graph of the CGW pairs,
+    so two adjacent cells without one are not linked and every cluster is in one piece over CGW pairs. In each centre cell
+    the CH is the CL when the CL is a strong node, else the node the CL rule picks among the strong nodes alone, which also
+    takes the CL role of the cell (463). forest_map.py's clusters only group the node files (and so the node ids);
   7 routing table: every node's next hop, hop count and ETX toward the CL and toward each CGW of its cell (one row per CGW and
     the adjacent cell it serves), on least-ETX paths inside the cell.
 Also measures the true gathering cost of each CL: the mean over the other nodes of the true ETX (1 / the channel's delivery
 ratio) summed along the planned routes, against the least such mean any node of the cell gets on true least-ETX paths (the
 oracle); the same for the node most central on the estimates (central_true_ratio, capability aside). Writes OUT_DIR/<map>-cells.csv
-(per cell), <map>-cgw.csv (per adjacent cell pair), <map>-ch.csv (per cluster), <map>-routes.csv (the routing tables: node, q,
-r, role CL or CGW, dest, toward_q, toward_r (the cell the CGW leads to; the node's own cell for the CL), next (-1 at the
-destination), hops, etx), <map>-cells.json (summary: frames by step, checks).
+(per cell), <map>-cgw.csv (per adjacent cell pair), <map>-clusters.csv (q, r, cluster), <map>-ch.csv (per cluster),
+<map>-routes.csv (the routing tables: node, q, r, role CL or CGW, dest, toward_q, toward_r (the cell the CGW leads to; the
+node's own cell for the CL), next (-1 at the destination), hops, etx), <map>-cells.json (summary: frames by step, checks).
 """
-import argparse, collections, csv, json, math, os, sys
+import argparse, collections, csv, json, math, os, random, sys
 from collections import deque
 
 import numpy as np
@@ -48,6 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, f"{HERE}/../../../uav-l2/tools"]
 import g2g_forest as G  # noqa: E402
 from p0_tsch import link_prr, load_params  # noqa: E402
+from partition import partition  # noqa: E402
 
 NB = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)]
 PAYLOAD = 100   # bytes of an 802.15.4 frame left for an advertisement or a report
@@ -223,23 +227,42 @@ def main():
         if hp in cand:
             best = min(cand[hp])
             grow.append(dict(qA=hp[0][0], rA=hp[0][1], qB=hp[1][0], rB=hp[1][1], gwA=best[5], gwB=best[6],
-                             quality=round(best[7], 3), metres=round(float(best[8]), 1), inter=int(own[hp[0]] != own[hp[1]])))
+                             quality=round(best[7], 3), metres=round(float(best[8]), 1)))
     cgw_nodes = collections.defaultdict(set)   # (CGW node, the adjacent cell it leads to)
     for g_ in grow:
         cgw_nodes[(g_["qA"], g_["rA"])].add((g_["gwA"], (g_["qB"], g_["rB"])))
         cgw_nodes[(g_["qB"], g_["rB"])].add((g_["gwB"], (g_["qA"], g_["rA"])))
 
-    # 6 CH in the centre cell the base station chose: the CL if it is strong, else the CL rule run again over the strong nodes;
-    #   the CH holds the CL role of its cell
+    # 6 clusters and centre cells chosen by the base station on the graph of the CGW pairs (465); in each centre cell the CH is
+    #   the CL if it is strong, else the CL rule run again over the strong nodes; the CH holds the CL role of its cell
+    def connected(cells, cut):
+        s0 = next(iter(cells)); seen, st = {s0}, [s0]
+        while st:
+            h = st.pop()
+            for e in NB:
+                n2 = (h[0] + e[0], h[1] + e[1])
+                if n2 in cells and n2 not in seen and (h, n2) not in cut:
+                    seen.add(n2); st.append(n2)
+        return len(seen) == len(cells)
+
+    linked = {((g_["qA"], g_["rA"]), (g_["qB"], g_["rB"])) for g_ in grow}
+    cut = frozenset(x for a, b in pairs if (a, b) not in linked for x in ((a, b), (b, a)))
+    assert connected(land, cut), "the cells are not all linked by CGW pairs"
+    K = mj["clusters"]
+    owner, med, rounds, _ = partition(land, math.ceil(len(land) / K), random.Random(json.load(open(f"{W}/forest.json"))["seed"]),
+                                      cand={cell[j] for j in np.flatnonzero(cap > 0.5)}, k=K, cut=cut)
+    clu = {h: i + 1 for h, i in owner.items()}
+    for g_ in grow:
+        g_["inter"] = int(clu[(g_["qA"], g_["rA"])] != clu[(g_["qB"], g_["rB"])])
     chrow, elected = [], dict(CL)
-    for r in csv.DictReader(open(f"{W}/ch.csv")):
-        k, h = int(r["cluster"]), (int(r["q"]), int(r["r"]))
+    for i, h in enumerate(med):
+        k = i + 1
         J, idx, E, pred, mean, lo, full, T, pool = views[h]
         S = np.array([i for i in pool if cap[J[i]] > 0.5])
         c = CL[h] if cap[CL[h]] > 0.5 else J[central(J, cap, mean, S, A.near)[0]]
         CL[h] = c
         chrow.append(dict(cluster=k, q=h[0], r=h[1], node=c, cap=round(float(cap[c]), 4), was_cl=int(elected[h] == c),
-                          in_cluster=int(own[h] == k), bs_km=round(float(np.linalg.norm(xy[c] - np.array(mj["bs"]))) / 1e3, 2)))
+                          in_cluster=int(clu[h] == k), bs_km=round(float(np.linalg.norm(xy[c] - np.array(mj["bs"]))) / 1e3, 2)))
     chcells = {(r["q"], r["r"]) for r in chrow}
 
     # 7 routing tables toward the CL and each CGW; the true gathering cost of the CL against the best node of the cell
@@ -259,7 +282,7 @@ def main():
                 trow.append((j, h, role, dst, tw, J[pred[k, i]] if hop > 0 else -1, hop,
                              float(E[i, k]) if hop >= 0 else math.inf))
         g = xy[J].mean(axis=0)
-        crow.append(dict(q=h[0], r=h[1], cluster=own[h], nodes=len(J), strong=int((cap[J] > 0.5).sum()), cl=J[c],
+        crow.append(dict(q=h[0], r=h[1], cluster=clu[h], nodes=len(J), strong=int((cap[J] > 0.5).sum()), cl=J[c],
                          cl_strong=int(cap[J[c]] > 0.5), ch_cell=int(h in chcells), cl_changed_for_ch=int(elected[h] != CL[h]),
                          cl_mean_etx=round(float(mean[c]), 4), best_mean_etx=round(float(lo), 4),
                          true_cost=round(tmean, 4), true_best=round(float(omean), 4),
@@ -267,16 +290,8 @@ def main():
                          central_true_ratio=round(bmean / omean, 4) if omean > 0 else 1.0,
                          cl_to_centroid_m=round(float(np.linalg.norm(xy[J[c]] - g)), 1), connected=int(full.all())))
 
-    def connected(cells):
-        s0 = next(iter(cells)); seen, st = {s0}, [s0]
-        while st:
-            h = st.pop()
-            for e in NB:
-                n2 = (h[0] + e[0], h[1] + e[1])
-                if n2 in cells and n2 not in seen:
-                    seen.add(n2); st.append(n2)
-        return len(seen) == len(cells)
-
+    with open(f"{A.out}/{name}-clusters.csv", "w") as f:
+        f.write("q,r,cluster\n" + "".join(f"{h[0]},{h[1]},{clu[h]}\n" for h in sorted(clu)))
     for fn, rows_ in (("cells", crow), ("cgw", grow), ("ch", chrow)):
         with open(f"{A.out}/{name}-{fn}.csv", "w") as f:
             w = csv.DictWriter(f, fieldnames=list(rows_[0])); w.writeheader(); w.writerows(rows_)
@@ -288,7 +303,7 @@ def main():
     hg = np.array([t[6] for t in trow if t[2] == "CGW"])
     cd = np.array([r["cl_to_centroid_m"] for r in crow])
     tr = np.array([r["true_ratio"] for r in crow])
-    sizes = collections.Counter(own.values())
+    sizes = collections.Counter(clu.values())
     hello = N * A.hello + int(report_frames.sum())
     stats = lambda v: dict(median=round(float(np.median(v)), 4), p90=round(float(np.percentile(v, 90)), 4), max=round(float(v.max()), 4))
     summ = dict(map=name, R=R, nodes=N, cells=len(by), hello=A.hello, usable=A.usable, near=A.near, prior=A.prior, flood=A.flood,
@@ -314,8 +329,11 @@ def main():
                             per_node_all=round((hello + lsa_all) / N, 1), report_frames=int(report_frames.sum()),
                             advert_bytes_median=float(np.median(adv_bytes)),
                             table_entries=len(trow)),
-                ch=dict(clusters=len(chrow), sizes=[min(sizes.values()), max(sizes.values())],
-                        connected=all(connected({h for h in own if own[h] == k}) for k in sizes),
+                ch=dict(clusters=len(chrow), sizes=[min(sizes.values()), max(sizes.values())], rounds=rounds,
+                        pairs_without_cgw=len(cut) // 2,
+                        connected=all(connected({h for h in clu if clu[h] == k}, cut) for k in sizes),
+                        split_on_cgw_graph_before=sum(not connected({h for h in own if own[h] == k}, cut) for k in set(own.values())),
+                        cells_moved=sum(clu[h] != own[h] for h in land),
                         all_in_cluster=all(r["in_cluster"] for r in chrow), was_cl=sum(r["was_cl"] for r in chrow),
                         bs_km=[min(r["bs_km"] for r in chrow), max(r["bs_km"] for r in chrow)]))
     json.dump(summ, open(f"{A.out}/{name}-cells.json", "w"), indent=1)

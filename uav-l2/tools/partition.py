@@ -16,6 +16,8 @@ crossed). k = ceil(cells / cap). Capacitated k-medoids on that distance:
 With cand (chatlog 459-460), medoids may only sit on those cells (the cells holding a CH candidate) and k is given;
 after step 3 the clusters under cells // k are also raised to it, one cell at a time pulled along a chain of touching
 clusters from the nearest one above it (chatlog 463).
+With cut (chatlog 465), the pairs of adjacent cells in cut (both orders) are not linked, as two cells without a CGW pair:
+distances, growth, touching clusters and the one-piece test all go over the linked pairs only.
 Writes DOMAIN-clusters-capC.csv (q, r, cluster) per cap and FIGS/partition.png.
 """
 import argparse, csv, heapq, math, os, random
@@ -32,19 +34,19 @@ INK, INK2, SURF, WATER = "#0b0b0b", "#52514e", "#fcfcfb", "#3987e5"
 CAT = ["#1c5cab", "#1baf7a", "#eda100", "#e34948", "#8e5ad6", "#0d366b", "#52514e"]
 
 
-def bfs(src, land):
+def bfs(src, land, cut=frozenset()):
     d, todo = {src: 0}, deque([src])
     while todo:
         h = todo.popleft()
         for dq, dr in NB:
             n = (h[0] + dq, h[1] + dr)
-            if n in land and n not in d:
+            if n in land and n not in d and (h, n) not in cut:
                 d[n] = d[h] + 1
                 todo.append(n)
     return d
 
 
-def pieces(cells):
+def pieces(cells, cut=frozenset()):
     S, seen, out = set(cells), set(), []
     for h in cells:
         if h in seen:
@@ -56,20 +58,20 @@ def pieces(cells):
             comp.append(x)
             for dq, dr in NB:
                 n = (x[0] + dq, x[1] + dr)
-                if n in S and n not in seen:
+                if n in S and n not in seen and (x, n) not in cut:
                     seen.add(n)
                     todo.append(n)
         out.append(comp)
     return sorted(out, key=len, reverse=True)
 
 
-def touching(owner):
+def touching(owner, cut=frozenset()):
     """Which clusters touch which."""
     adj = {}
     for h, i in owner.items():
         for dq, dr in NB:
             n = (h[0] + dq, h[1] + dr)
-            if n in owner and owner[n] != i:
+            if n in owner and owner[n] != i and (h, n) not in cut:
                 adj.setdefault(i, set()).add(owner[n])
     return adj
 
@@ -91,7 +93,7 @@ def nearest(adj, start, want):
     return None
 
 
-def shift(owner, size, chain):
+def shift(owner, size, chain, cut=frozenset()):
     """Along chain, each cluster gives the next one the border cell touching it most whose loss keeps the giver in one
     piece. Returns the cells moved and whether every link moved one."""
     moves = 0
@@ -99,8 +101,9 @@ def shift(owner, size, chain):
         mine = [h for h in owner if owner[h] == x]
         best = None
         for h in mine:
-            ny = sum((h[0] + dq, h[1] + dr) in owner and owner[(h[0] + dq, h[1] + dr)] == y for dq, dr in NB)
-            if ny and (best is None or ny > best[0]) and len(pieces([c for c in mine if c != h])) == 1:
+            ny = sum((h[0] + dq, h[1] + dr) in owner and owner[(h[0] + dq, h[1] + dr)] == y and (h, (h[0] + dq, h[1] + dr)) not in cut
+                     for dq, dr in NB)
+            if ny and (best is None or ny > best[0]) and len(pieces([c for c in mine if c != h], cut)) == 1:
                 best = (ny, h)
         if best is None:
             return moves, False
@@ -111,47 +114,47 @@ def shift(owner, size, chain):
     return moves, True
 
 
-def rebalance(owner, size, cap, land):
+def rebalance(owner, size, cap, land, cut=frozenset()):
     """Push load from clusters over the cap to clusters with room, along chains of touching clusters."""
     moves = 0
     while max(size) > cap and moves < 10 * len(owner):
         src = max(range(len(size)), key=lambda i: size[i])
-        chain = nearest(touching(owner), src, lambda y: size[y] < cap)
+        chain = nearest(touching(owner, cut), src, lambda y: size[y] < cap)
         if chain is None:
             break
-        n, done = shift(owner, size, chain)
+        n, done = shift(owner, size, chain, cut)
         moves += n
         if not done:
             return moves
     return moves
 
 
-def lift(owner, size, low):
+def lift(owner, size, low, cut=frozenset()):
     """Raise clusters below low (chatlog 463): the smallest pulls one cell from the nearest cluster above low along a chain
     of touching clusters, all or nothing, so no cluster goes over the cap or under low on the way."""
     while min(size) < low:
         dst = min(range(len(size)), key=lambda i: (size[i], i))
-        chain = nearest(touching(owner), dst, lambda y: size[y] > low)
+        chain = nearest(touching(owner, cut), dst, lambda y: size[y] > low)
         if chain is None:
             return
         o2, s2 = dict(owner), list(size)
-        if not shift(o2, s2, chain[::-1])[1]:
+        if not shift(o2, s2, chain[::-1], cut)[1]:
             return
         owner.update(o2)
         size[:] = s2
 
 
-def partition(land, cap, rng, cand=None, k=None):
+def partition(land, cap, rng, cand=None, k=None, cut=frozenset()):
     cells = sorted(land)
     k = k or math.ceil(len(cells) / cap)
     pool = sorted(set(cand) & set(land)) if cand is not None else cells   # cells a medoid may sit on
     ok = set(pool)
     med = [rng.choice(pool)]
-    dist = {med[0]: bfs(med[0], land)}
+    dist = {med[0]: bfs(med[0], land, cut)}
     while len(med) < k:   # farthest point
         far = max(pool, key=lambda h: (min(dist[m][h] for m in med), h))
         med.append(far)
-        dist[far] = bfs(far, land)
+        dist[far] = bfs(far, land, cut)
     seen = {tuple(med)}
     for it in range(1, 101):
         owner, size = {}, [0] * k
@@ -164,29 +167,30 @@ def partition(land, cap, rng, cand=None, k=None):
             size[i] += 1
             for dq, dr in NB:
                 n = (h[0] + dq, h[1] + dr)
-                if n in land and n not in owner:
+                if n in land and n not in owner and (h, n) not in cut:
                     heapq.heappush(heap, (d + 1, i, n))
         over = 0
         left = [h for h in cells if h not in owner]
         while left:   # walled in by full clusters: join the smallest touching cluster
             for h in list(left):
-                nbrs = {owner[(h[0] + dq, h[1] + dr)] for dq, dr in NB if (h[0] + dq, h[1] + dr) in owner}
+                nbrs = {owner[(h[0] + dq, h[1] + dr)] for dq, dr in NB
+                        if (h[0] + dq, h[1] + dr) in owner and (h, (h[0] + dq, h[1] + dr)) not in cut}
                 if nbrs:
                     j = min(nbrs, key=lambda j: (size[j], j))
                     owner[h] = j
                     size[j] += 1
                     over += 1
                     left.remove(h)
-        rebalance(owner, size, cap, land)
+        rebalance(owner, size, cap, land, cut)
         if cand is not None:
-            lift(owner, size, len(cells) // k)
+            lift(owner, size, len(cells) // k, cut)
         over = sum(max(0, s_ - cap) for s_ in size)
         new = []
         for i in range(k):
             mine = [h for h in cells if owner[h] == i]
             sub = set(mine)
             opts = [h for h in mine if h in ok] or [med[i]]
-            new.append(min(opts, key=lambda c: (sum(bfs(c, sub).values()) if c in sub else math.inf, c)))
+            new.append(min(opts, key=lambda c: (sum(bfs(c, sub, cut).values()) if c in sub else math.inf, c)))
         if new == med or tuple(new) in seen:   # settled, or cycling (chatlog 462): keep the medoids of these clusters
             med = new
             break
@@ -194,7 +198,7 @@ def partition(land, cap, rng, cand=None, k=None):
         med = new
         for m in med:
             if m not in dist:
-                dist[m] = bfs(m, land)
+                dist[m] = bfs(m, land, cut)
     return owner, med, it, over
 
 

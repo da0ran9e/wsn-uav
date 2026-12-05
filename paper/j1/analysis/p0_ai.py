@@ -24,6 +24,7 @@ cell's own records cost the mean ETX from its nodes to the CGW toward the next c
 crossing a cell the ETX between the CGW it enters by and the CGW it leaves by, a flow reaching the AI cell the ETX from the
 entry CGW to the CL (the AI node, placed near the middle of the cell, holds the CL role), a gateway pair the ETX of its link.
 An AI cell that is also the centre cell of a cluster gets its AI node as CH too (chatlog 464); the outputs mark those cells.
+The clusters are then those p0_cells.py chose on the graph of the CGW pairs (chatlog 465), not those of forest_map.py.
 Writes OUT_DIR/p0ai-<map>.csv (one row per variant and H) and ai-<map>-<variant>-H<H>.csv (q,r of the AI cells; with --cells
 also ch, 1 where the AI node is the CH).
 """
@@ -123,6 +124,7 @@ class Domain:
         assert (np.isfinite(s.src) == has).all() and (np.isfinite(s.dst) == has).all(), "a CGW without its routes"
         assert (np.isfinite(s.tr) == (has[:, :, None] & has[:, None, :])).all(), "two CGWs of a cell without a route"
         s.ch = {s.idx[(int(r["q"]), int(r["r"]))] for r in csv.DictReader(open(f"{C}/{name}-ch.csv"))}
+        s.cl = {(int(r["q"]), int(r["r"])): int(r["cluster"]) for r in csv.DictReader(open(f"{C}/{name}-clusters.csv"))}
 
     def graph(s, members=None):
         """Hop matrix and straightest next-hop table over all cells, or over the cells `members` only."""

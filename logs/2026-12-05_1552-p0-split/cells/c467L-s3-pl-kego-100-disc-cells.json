@@ -1,0 +1,99 @@
+{
+ "map": "pl-kego-100-disc",
+ "R": 285.0,
+ "nodes": 2796,
+ "cells": 128,
+ "hello": 8,
+ "usable": 0.25,
+ "near": 0.1,
+ "near_strong": 0.3,
+ "report_best": 2,
+ "prior": "auto",
+ "flood": "cover",
+ "cells_match_coordinates": true,
+ "split_cells": 0,
+ "links": {
+  "tried": 35701,
+  "usable": 15731,
+  "inner_usable": 14007,
+  "etx_error": {
+   "median": 0.1098,
+   "p90": 0.4455,
+   "max": 2.0779
+  },
+  "prior_weight": {
+   "median": 3.1181,
+   "p90": 8.0,
+   "max": 8.0
+  }
+ },
+ "cl": {
+  "strong_share": 0.523,
+  "to_centroid_m": {
+   "median": 105.0,
+   "p90": 179.7
+  },
+  "true_ratio": {
+   "median": 1.1165,
+   "p90": 1.2708,
+   "max": 1.4367
+  },
+  "central_true_ratio": {
+   "median": 1.0259,
+   "p90": 1.0682,
+   "max": 1.1689
+  },
+  "cells_with_strong": 96
+ },
+ "hops_to_cl": {
+  "max": 3,
+  "share_direct": 0.5334,
+  "unreached": 0
+ },
+ "hops_to_cgw": {
+  "max": 4,
+  "share_direct": 0.3326,
+  "unreached": 0
+ },
+ "cgw": {
+  "adjacent_pairs": 317,
+  "with_cgw": 303,
+  "quality_median": 0.944,
+  "quality_p10": 0.864,
+  "metres_median": 94.8,
+  "per_cell_max": 6,
+  "graph_pieces": 1
+ },
+ "frames": {
+  "hello": 25164,
+  "link_state": 60949,
+  "link_state_all": 62722,
+  "link_state_cover": 60949,
+  "cover_reaches_all": true,
+  "per_node": 30.8,
+  "per_node_all": 31.4,
+  "report_frames": 2796,
+  "advert_bytes_median": 41.0,
+  "table_entries": 16197
+ },
+ "resilience": {
+  "cells": 128,
+  "cells_up_to_3_nodes": 0,
+  "nodes_per_cell_min": 9,
+  "cl_cut_vertex_cells": 0,
+  "cgw_pairs": 303,
+  "cgw_pairs_with_backup": 296
+ },
+ "loss": {
+  "reports": 2,
+  "repair": 3,
+  "links_lost_with_reports": 4620,
+  "report_frames": 5592,
+  "flood_frames": 43071,
+  "repair_frames": 34,
+  "per_node": 25.4,
+  "nodes_missing_an_advertisement": 0,
+  "cells_cl_differs": 0,
+  "node_cgw_misses": 0
+ }
+}

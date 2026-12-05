@@ -287,38 +287,29 @@ giới cụm, sao đen là CH, tam giác là trạm gốc. Phải: số cell c�
 3. Ở 100/km² cần thêm khoảng 11 % node chuyển tiếp, nên mức thấp nhất dùng được với tầm tin cậy 106 m là khoảng 200/km².
 4. Các bước sau (chọn AI node, lịch, năng lượng) chưa chuyển sang vai mới; LoRa từ CH về trạm gốc vẫn chờ bạn chọn.
 
-### 8.6 Hai thuật toán chính (mục 461, cập nhật theo mục 463, 465 và 466)
+### 8.6 Hai thuật toán chính (mục 461, cập nhật theo mục 463, 465, 466 và 467)
 
-Mục này mô tả bản hiện hành. Những gì đổi từng đợt và số đo kèm theo nằm ở mục 8.7 (mục 463), 8.8 (mục 465) và 8.9 (mục 466).
-
-#### Luồng hoạt động
-
-Giả định: node biết tọa độ của mình và có đồng hồ đồng bộ lấy từ GNSS lúc rải, nên các pha bắt đầu theo một lịch chung; node mạnh có LoRa.
-
-1. Chào. Mỗi node phát 8 beacon ở thời điểm ngẫu nhiên trong cửa sổ chào, rồi phát bản tin hàng xóm hai lần.
-2. Quảng bá trong cell. Mỗi node phát bản tin trạng thái liên kết của mình, các node phát lại theo vùng phủ, rồi tới tối đa ba vòng vá.
-3. Tính tại chỗ. Mỗi node tự tính CL, các CGW và bảng định tuyến trong cell trên cơ sở dữ liệu chung của cell, không trao đổi thêm.
-4. Báo về trạm gốc. Mỗi cell báo các cặp CGW của mình và việc có node mạnh hay không (vài byte), qua node mạnh của cell hoặc qua CGW tới cell
-   gần nhất có node mạnh. Đường báo này chưa mô phỏng; tầm LoRa còn chờ quyết định ([REVIEW](REVIEW-vi.md) mục 2.3 điểm 3).
-5. Trạm gốc chạy thuật toán 2 trên đồ thị cặp CGW, gửi về mỗi cell số cụm của nó, kèm dấu cell tâm.
-6. Trong cell tâm, các node chọn CH (bước 6 của thuật toán 1). CH kiêm CL, nên các node của cell đó tính lại đường tới CL.
-7. Khi mạng đã chạy một thời gian, trạm gốc chọn AI cell trên dữ liệu đo (mục 464, [REVIEW](REVIEW-vi.md) mục 3.4–3.5).
-
-Bước 3 và bước 6 là hàm xác định của cơ sở dữ liệu chung, của tọa độ và năng lực, nên mọi node của một cell cho cùng kết quả khi cơ sở dữ
-liệu của chúng giống nhau. Tính nhất quán của cả cấu trúc vì vậy chỉ phụ thuộc vào bước 1 và 2.
+Mục này mô tả bản hiện hành. Từ mục 467 hai thuật toán tách riêng, mỗi thuật toán một luồng: thuật toán 1 dựng cấu trúc trong từng cell,
+thuật toán 2 chọn CH trên đầu ra của thuật toán 1 và không cần trạm gốc. Những gì đổi từng đợt và số đo kèm theo nằm ở mục 8.7 (mục 463),
+8.8 (mục 465), 8.9 (mục 466), 8.10 và 8.11 (mục 467).
 
 #### Thuật toán 1: dựng cấu trúc cell (phân tán, mọi node chạy cùng một bản)
 
+Luồng: thuật toán chạy một lần sau khi rải, theo ba pha có lịch chung (node có đồng hồ đồng bộ lấy từ GNSS lúc rải): pha chào (bước 2), pha
+quảng bá có vá (bước 3), rồi mỗi node tự tính (bước 4–6). Tin chỉ đi giữa các node của một cell, trừ beacon và bản tin hàng xóm mà node ở
+cell kề nghe được; không có tin nào tới trạm gốc.
+
 Đầu vào của mỗi node là tọa độ (x, y) và năng lực c của nó, các tham số lưới dùng chung (bán kính R, hướng, gốc), mô hình kênh của vùng
-(suy hao trung bình theo khoảng cách, độ lệch shadowing σ, công suất phát, độ nhạy), số beacon chào k = 8, ngưỡng dùng được θ = 0,25 và
-dung sai ε = 0,1. Đầu ra là một CL cho mỗi cell, một cặp CGW cho mỗi cặp cell kề, CH trong cell tâm của mỗi cụm và bảng định tuyến trong
-cell của từng node. Mã: [`p0_cells.py`](analysis/p0_cells.py).
+(suy hao trung bình theo khoảng cách, độ lệch shadowing σ, công suất phát, độ nhạy), số beacon chào k = 8, ngưỡng dùng được θ = 0,25,
+dung sai ε = 0,1 cho node thường và ε_m = 0,3 cho node mạnh, số láng giềng giữ lại cho mỗi cell kề trong bản tin hàng xóm m = 2. Đầu ra là
+một CL cho mỗi cell, một cặp CGW cho mỗi cặp cell kề và bảng định tuyến trong cell của từng node. Mã: [`p0_cells.py`](analysis/p0_cells.py).
 
 1. Nhận cell. Node đổi (x, y) sang tọa độ lục giác (q, r) theo lưới chung, không cần trao đổi tin.
 2. Chào. Node phát k beacon ngắn mang id, cell, tọa độ và năng lực, rồi phát hai lần bản tin hàng xóm liệt kê các node của cell mình và
    sáu cell kề mà nó nghe được ít nhất θk lần, kèm số lần nghe; bản tin dài hơn một khung thì người nhận ghép từng khung từ hai lần phát
-   (mục 466). Node a biết n_ba (số beacon của b mà a nghe được) và chỉ biết n_ab khi nhận được bản tin hàng xóm của b. Liên kết dùng được
-   khi cả hai đầu biết đủ hai số và min(n_ab, n_ba) ≥ θk. Chất lượng liên kết trộn số đếm với giá trị mô hình kênh dự đoán
+   (mục 466). Với mỗi cell kề, bản tin chỉ giữ m láng giềng nghe được nhiều nhất, hoà thì lấy node gần hơn (mục 467). Node a biết n_ba
+   (số beacon của b mà a nghe được) và chỉ biết n_ab khi nhận được bản tin hàng xóm của b có tên a. Liên kết dùng được khi cả hai đầu biết
+   đủ hai số và min(n_ab, n_ba) ≥ θk. Chất lượng liên kết trộn số đếm với giá trị mô hình kênh dự đoán
    cho độ dài d của liên kết, theo kiểu tiên nghiệm Beta: q_ab = (min(n_ab, n_ba) + w·p̄(d)) / (k + w), chi phí ETX = 1 / q_ab. Ở đây p̄(d)
    là xác suất nhận một khung lấy trung bình qua shadowing, w là trọng số của phân bố Beta có cùng trung bình và cùng độ phân tán mà
    shadowing gây ra, chặn trên ở k. Liên kết ngắn gần như chắc chắn tốt nên w chạm trần k. Liên kết dài nằm ở đoạn dốc của đường xác suất
@@ -334,28 +325,29 @@ cell của từng node. Mã: [`p0_cells.py`](analysis/p0_cells.py).
    yêu cầu sẽ phát lại. Sau bước này mọi node trong cell có cùng một cơ sở dữ liệu liên kết của cell.
 4. Bầu CL, mỗi node tự tính. Đồ thị G_c gồm các node của cell và các liên kết dùng được giữa chúng, trọng số ETX. Tính đường ít ETX nhất
    giữa mọi cặp node. Với mỗi node i tới được mọi node khác trong cell, m_i là ETX trung bình từ i tới các node còn lại; m* là m_i nhỏ
-   nhất. Tập gần giữa A gồm các node có m_i ≤ (1 + ε) m*. CL là node năng lực cao nhất trong A, hoà thì lấy id nhỏ hơn.
+   nhất. Tập gần giữa A gồm các node thường có m_i ≤ (1 + ε) m* và các node mạnh có m_i ≤ (1 + ε_m) m* (mục 467: node mạnh được ưu tiên
+   làm CL). CL là node năng lực cao nhất trong A, nên có node mạnh trong A thì CL là node mạnh; hoà thì lấy id nhỏ hơn.
 5. Chọn CGW, mỗi node tự tính. Với mỗi cell kề c', xét mọi liên kết dùng được (a, b) có a thuộc cell c, b thuộc c'. Liên kết được chọn
    theo thứ tự: chất lượng q cao hơn, ngắn hơn (tính từ tọa độ), tổng năng lực hai đầu lớn hơn, id nhỏ hơn. Khi đó a là CGW của c về phía
    c', b là CGW của c' về phía c. Chất lượng đối xứng, còn tọa độ và năng lực hai bên đều biết, nên cell c' tự tính ra đúng cặp đó, không
    cần thương lượng.
-6. Cụm và CH. Mỗi cell báo về trạm gốc các cặp CGW của mình và việc cell có node mạnh hay không. Trạm gốc chạy thuật toán 2 trên đồ thị
-   cặp CGW (mục 465) rồi báo cho từng cell tâm. Trong cell tâm, CL vừa bầu là node mạnh thì làm luôn CH. Nếu không, các node chạy lại quy tắc của bước 4 chỉ trên các node mạnh của cell (m* lấy trong các node mạnh); node được chọn
-   vừa là CH của cụm vừa là CL của cell.
-7. Lập bảng định tuyến. Từ đường ít ETX nhất ở bước 4, mỗi node ghi chặng kế tiếp và chi phí tới CL và tới từng CGW của cell, kèm cell kề
+6. Lập bảng định tuyến. Từ đường ít ETX nhất ở bước 4, mỗi node ghi chặng kế tiếp và chi phí tới CL và tới từng CGW của cell, kèm cell kề
    mà CGW đó dẫn sang.
 
-Chi phí, khi khung bị mất đúng theo tỉ lệ nhận của kênh (trung bình 3 miền × 5 seed kênh): mỗi node phát 33 khung ở 816/km², 27 ở 400, 23
-ở 200 và 25 ở 100. Trong đó có 8 beacon, 2–6,6 khung bản tin hàng xóm (dài nhất ở mật độ cao vì danh sách láng giềng dài), 13–18 khung quảng
-bá và dưới 0,25 khung vá (hình 19). Phần tính là đường ngắn nhất trên đồ thị 20–25 node, vừa sức một MCU.
+Chi phí, khi khung bị mất đúng theo tỉ lệ nhận của kênh (trung bình 3 miền × 5 seed kênh): mỗi node phát 29 khung ở 816/km², 25 ở 400, 23
+ở 200 và 26 ở 100. Trong đó có 8 beacon, 2–3,6 khung bản tin hàng xóm (hai lần phát), 13–17 khung quảng bá và dưới 0,5 khung vá (mục 8.10).
+Phần tính là đường ngắn nhất trên đồ thị 20–25 node, vừa sức một MCU.
 
 Tính chất và giả định: kết quả xác định, giống nhau ở mọi node của cell khi cơ sở dữ liệu đã đồng bộ; hai cell kề chọn cùng một cặp CGW;
-chỉ bước 6 cần tin từ trạm gốc. `p0_cells.py --loss` cho bản tin hàng xóm, quảng bá và vá mất khung theo tỉ lệ nhận của kênh; mô phỏng chưa
-có xung đột kênh, và beacon chỉ hiện qua số đếm. Ở mọi lần chạy (mục 8.9), mọi node tới được CL và mọi CGW của cell mình. Đường tới CL dài
-nhất 2 chặng ở 816, 400 và 200 node/km², 3–4 chặng ở 100; đường tới CGW dài nhất 2 chặng ở 816 và 400, 3 ở 200, 3–4 ở 100. Ở 816/km² mỗi
-node giữ trung bình 6,4–6,6 dòng bảng định tuyến.
+không cần tin từ trạm gốc. `p0_cells.py --loss` cho bản tin hàng xóm, quảng bá và vá mất khung theo tỉ lệ nhận của kênh; mô phỏng chưa có
+xung đột kênh, và beacon chỉ hiện qua số đếm. Ở mọi lần chạy (mục 8.10), mọi node tới được CL và mọi CGW của cell mình. Đường tới CL dài
+nhất 2 chặng ở 816 và 400 node/km², 3 ở 200 và 100; đường tới CGW dài nhất 2, 2, 3 và 4 chặng. Ở 816/km² mỗi node giữ trung bình 6,5 dòng
+bảng định tuyến.
 
 #### Thuật toán 2: chọn CH cân bằng tải (tập trung, chạy ở trạm gốc)
+
+Mục 467 thay thuật toán này bằng bản phân tán, không cần trạm gốc (mục 8.11). Mô tả dưới đây là bản tập trung của mục 459–466, giữ lại
+làm mốc so sánh.
 
 Đầu vào: đồ thị cặp CGW của miền, trong đó hai cell nối nhau khi chung cạnh và có cặp CGW (mục 465; trước đó là mọi cặp chung cạnh); tập
 cell ứng viên C, tức các cell có ít nhất một node mạnh, vì mỗi node mạnh báo
@@ -556,4 +548,37 @@ Chọn AI node (H = 5, gán cả vùng) trên cấu trúc mới, đầu ra khôn
 Hình 19. Bốn cột là bốn mức mật độ 816, 400, 200, 100 node/km² từ trái sang, mỗi cột là số khung một node phát khi dựng cell có mất khung,
 trung bình 3 miền × 5 seed kênh. Từ dưới lên: xám là 8 beacon, xanh dương là hai lần phát bản tin hàng xóm, xanh lá là quảng bá trạng thái
 liên kết, cam là vá (dưới 0,25 khung nên gần như không thấy). Trục dọc từ 0 tới 36 khung, vạch lưới cách 5 khung.
+
+### 8.10 Thuật toán 1 tách riêng: ưu tiên node mạnh làm CL, rút gọn bản tin hàng xóm (mục 467)
+
+Theo mục 467, hai thuật toán tách riêng. `p0_cells.py` giờ chỉ dựng cấu trúc cell; phần chọn cụm và CH chuyển sang `p0_ch.py` (mục 8.11).
+CH cũng không còn bắt buộc kiêm CL, nên CL của mọi cell là CL do bước 4 bầu. Với tham số cũ (ε_m = ε = 0,1, bản tin giữ mọi láng giềng),
+bản tách riêng cho đúng từng byte cặp CGW, CL và bảng định tuyến của mục 466 ở mọi cell không phải cell tâm, có và không có mất khung
+([log](../../logs/2026-12-05_1552-p0-split/README.md)).
+
+Hai thay đổi đều nhắm vào thực tế. Node mạnh có pin lớn hơn, nên nên gánh vai CL, vai tốn năng lượng nhất trong cell. Bản tin hàng xóm ở mật độ
+cao thì dài vì liệt kê cả trăm láng giềng ở cell kề, trong khi việc chọn CGW chỉ cần vài liên kết tốt nhất. Kết quả thử trên 12 bản đồ, seed 1:
+
+| ε_m | CL là node mạnh, trong các cell có node mạnh (816 / 400 / 200 / 100 node/km²) | Chi phí gom thật của CL so với node tốt nhất, trung vị (p90) |
+|---|---|---|
+| 0,1 (như trước) | 58 / 39 / 28 / 29 % | 1,05–1,08 (1,10–1,16) |
+| 0,2 | 91 / 69 / 54 / 56 % | 1,07–1,09 (1,16–1,20) |
+| 0,3 (chọn) | 100 / 90 / 79 / 75 % | 1,08–1,11 (1,20–1,29) |
+| 0,5 | 100 / 100 / 99 / 98 % | 1,08–1,18 (1,20–1,41) |
+
+| Bản tin hàng xóm, có mất khung | Khung bản tin mỗi node (816 / 400 / 200 / 100) | Tổng khung mỗi node | Liên kết bị loại vì mất bản tin | Cặp cell kề không có CGW |
+|---|---|---|---|---|
+| giữ mọi láng giềng | 6,6 / 3,9 / 2,4 / 2,0 | 33,1 / 26,9 / 23,6 / 25,5 | 29 / 23 / 20 / 23 % | 0 / 0 / 7 / 17 |
+| giữ 2 mỗi cell kề (chọn) | 3,6 / 2,2 / 2,0 / 2,0 | 28,7 / 24,8 / 23,1 / 25,5 | 8 / 10 / 16 / 23 % | 0 / 0 / 7 / 17 |
+| giữ 3 mỗi cell kề | 3,9 / 2,9 / 2,0 / 2,0 | 29,2 / 25,7 / 23,1 / 25,5 | 8 / 11 / 16 / 22 % | 0 / 0 / 7 / 17 |
+
+ε_m = 0,3 cho CL là node mạnh ở phần lớn cell có node mạnh, đổi lại chi phí gom tăng khoảng 3 % ở trung vị. ε_m = 0,5 thêm CL mạnh ở 200 và
+100/km² nhưng đẩy phân vị 90 % của chi phí gom lên tới 1,41. Giữ 2 láng giềng mỗi cell kề giảm 13 % tổng số khung ở 816/km², không mất cặp CGW nào, chất lượng
+CGW và tỉ lệ có liên kết dự phòng giữ nguyên. Bản tin ngắn hơn nên ít bị mất hơn, và ít liên kết bị loại hơn. Ở 100/km² bản tin vốn vừa
+một khung nên không đổi.
+
+Với hai mặc định mới, chạy lại 5 seed kênh × 12 bản đồ, có và không có mất khung (120 lần): không cell nào bị chia, không node nào mất đường
+tới CL hay CGW, đồ thị cặp CGW luôn liền. Khi có mất khung, không node nào thiếu bản tin, không cell nào có node tính ra CL hay CGW khác.
+CL là node mạnh ở 64–68 % cell ở 816/km² và 44–59 % ở các mức khác (tính trên mọi cell, kể cả cell không có node mạnh). Chi phí gom thật của
+CL so với node tốt nhất có trung vị 1,07–1,14. CL là điểm cắt ở 1 cell trong 120 lần chạy, và ít nhất 97 % cặp cell kề có liên kết dự phòng.
 

@@ -337,6 +337,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 465: bước nào còn lỗi thì sửa xong rồi mới sang bước sau; chọn CH chuyển sang chạy trên đồ thị cặp CGW có thật, sau khi dựng cell.
 - Mục 466: cải tiến tiếp hai thuật toán đầu pha 0 (dựng cell, chọn CH) tới khi chạy ổn, kiểm các trường hợp có thể xảy ra, trình bày
   luồng hoạt động và insight; lịch truyền và năng lượng để sau.
+- Mục 467: chọn CH không gom dữ liệu về trạm gốc (phân tán giữa các cell); CH không bắt buộc là CL, node mạnh được ưu tiên làm CL; chưa cần
+  dời cả khối cell; tách hai thuật toán (dựng cell, chọn CH), xử lý từng phần, mỗi thuật toán một luồng riêng.
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).

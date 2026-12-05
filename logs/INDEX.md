@@ -116,3 +116,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-04_1611-ai-measured/` | chọn AI cell trên dữ liệu đo theo mục 464: p0_ai.py --cells (cặp CGW có thật, ETX từng cell), so trước và sau trên 12 bản đồ, cụm đứt trên đồ thị CGW |
 | `2026-12-05_0256-ch-cgw/` | chọn CH trên đồ thị cặp CGW có thật (sửa cụm đứt ở Kẻ Gỗ 100/km²), kiểm hồi quy trong container mới, chọn lại AI node trên cụm mới (mục 465) |
 | `2026-12-05_0312-p0-cases/` | cải tiến tiếp và kiểm các trường hợp của dựng cell và chọn CH: mất khung có vá, seed kênh, node hỏng, đồ thị đứt, ứng viên thưa, trường hợp dựng tay (mục 466) |
+| `2026-12-05_1552-p0-split/` | tách thuật toán 1 (dựng cell) khỏi chọn CH; ưu tiên node mạnh làm CL, rút gọn bản tin hàng xóm; kiểm 5 seed × 12 bản đồ (mục 467, phần 1) |

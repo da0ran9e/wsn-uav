@@ -344,10 +344,60 @@ xung đột kênh, và beacon chỉ hiện qua số đếm. Ở mọi lần ch�
 nhất 2 chặng ở 816 và 400 node/km², 3 ở 200 và 100; đường tới CGW dài nhất 2, 2, 3 và 4 chặng. Ở 816/km² mỗi node giữ trung bình 6,5 dòng
 bảng định tuyến.
 
-#### Thuật toán 2: chọn CH cân bằng tải (tập trung, chạy ở trạm gốc)
+#### Thuật toán 2: chọn cụm và CH (phân tán giữa các cell, mục 467)
 
-Mục 467 thay thuật toán này bằng bản phân tán, không cần trạm gốc (mục 8.11). Mô tả dưới đây là bản tập trung của mục 459–466, giữ lại
-làm mốc so sánh.
+Luồng: thuật toán chạy một lần sau thuật toán 1, khi mọi cell đã có CL, các cặp CGW và bảng định tuyến. Mỗi cell hành động qua CL của nó.
+Tin giữa hai cell kề đi qua cặp CGW của chúng, gọi là một chặng cell; tin giữa hai seed đi qua cặp cell biên gần cả hai seed nhất. Các bước
+chạy theo vòng của một lịch chung. Không có tin nào tới trạm gốc, không cell nào cần biết cả miền, và mỗi seed chỉ giữ đồ thị của cụm mình.
+
+Đầu vào của mỗi cell là tọa độ lục giác của nó, các cặp CGW (cell kề nào nối được), cờ ứng viên và kích thước cụm mong muốn S. Cell ứng viên
+là cell có node mạnh tới được mọi node trong cell; node đó (cột `ch_pick` của thuật toán 1) là CL nếu CL là node mạnh, không thì là node
+mạnh mà quy tắc CL ở bước 4 của thuật toán 1 chọn trong các node mạnh. S mặc định là phần nguyên của 2,08 km² chia diện tích cell, tức
+72, 40, 20 và 9 cell ở 816, 400, 200 và 100 node/km²; ngưỡng cụm nhỏ là 0,5 S. Đầu ra là cụm của từng cell, cell tâm và CH của từng cụm.
+Mã: [`p0_ch.py`](analysis/p0_ch.py), đọc đầu ra của `p0_cells.py`.
+
+1. Vùng. Một lưới lục giác thô có bán kính R·√S, nên một vùng trọn chứa khoảng S cell. Mỗi cell tự biết vùng của mình từ tọa độ tâm cell,
+   như node tự biết cell, không cần tin.
+2. Bầu seed. Trong mỗi vùng, các cell loang qua cặp CGW giữa các cell cùng vùng để tìm ứng viên gần tâm vùng nhất. Ứng viên bắt đầu loang
+   ở vòng bằng khoảng cách của nó tới tâm vùng tính theo bước cell, trừ khi đã nhận được ứng viên tốt hơn; cell chỉ chuyển tiếp khi nhận
+   được ứng viên tốt hơn cái đang giữ. Ứng viên thắng thành seed. Vùng bị hồ hay cặp thiếu CGW cắt thành nhiều mảnh thì mỗi mảnh có ứng
+   viên được một seed.
+3. Lan cụm. Một sóng lan theo chiều rộng từ mọi seed qua cặp CGW. Cell nhận lời mời tới trước (ít chặng hơn, rồi seed có id nhỏ hơn, rồi
+   cell gửi có id nhỏ hơn) và qua sóng này biết cụm của từng cell kề. Mỗi cell gửi mục của mình (id, các cặp CGW kèm cụm ở phía bên kia,
+   cờ ứng viên) ngược lên cây của sóng, gộp dần trên đường, nên seed giữ đồ thị của cụm mình. Mỗi seed báo kích thước cụm cho seed của
+   các cụm kề.
+4. Giải tán cụm nhỏ. Theo vòng, cụm có ít hơn 0,5 S cell, kề một cụm khác và nhỏ nhất trong các cụm nhỏ nó kề thì giải tán. Seed của nó
+   giao từng cell cho cụm kề gần cell đó nhất, hoà thì cho cụm nhỏ hơn, rồi gửi mục của các cell này tới seed mới; các seed nhận báo lại
+   kích thước. Hai cụm kề nhau không giải tán trong cùng một vòng, nên cell nào cũng có cụm để về.
+5. Cân bằng. Theo vòng, cụm X có cụm kề Y nhỏ hơn từ 2 cell trở lên thì đề nghị cụm Y nhỏ nhất như vậy nhận tối đa ⌊(|X| − |Y|) / 2⌋
+   cell biên. Seed của X chọn từng cell trên đồ thị nó giữ: cell kề Y hoặc kề cell đã chọn, không phải cell seed, bỏ đi không làm X đứt;
+   ưu tiên cell có nhiều cặp CGW sang phần Y sẽ có, rồi cell xa seed của X. Cụm đang đề nghị thì từ chối mọi đề nghị, cụm còn lại nhận đề
+   nghị của cụm lớn nhất, nên các lần chuyển trong một vòng không dùng chung cụm nào. Hai seed báo lại kích thước. Bước này dừng khi không
+   cụm nào đề nghị được; mỗi lần chuyển làm tổng bình phương kích thước giảm, nên luôn dừng.
+6. Tâm. Mỗi seed tìm trên đồ thị nó giữ cell ứng viên có tổng số chặng tới các cell của cụm nhỏ nhất, hoà thì giữ chính nó, rồi dời vai
+   CH tới cell đó; cụm giữ nguyên. Tuỳ chọn `--iters k` dời seed tới tâm rồi chạy lại bước 3–5, k lần; mặc định 0 vì lợi không đáng chi
+   phí (mục 8.11).
+7. CH là node mà cell tâm đưa ra (`ch_pick`). CL của cell tâm giữ vai CL, nên khi CL không phải node mạnh thì cell tâm có hai node giữ hai
+   vai.
+
+Chi phí: mỗi tin tính theo chặng cell, đổi ra khung bằng ETX trung bình của một chặng cell trên bảng định tuyến (CL tới CGW, liên kết CGW,
+CGW tới CL; tin chỉ đi ngang qua một cell thì tốn ít hơn). Tin đi bằng unicast có ACK và phát lại nên không mất. Trung bình 3 miền × 5 seed
+kênh, mỗi node phát 4,6 khung ở 816 và 400/km², 4,1 ở 200 và 3,8 ở 100, khoảng một phần sáu chi phí dựng cell (23–29 khung). Bầu seed cần
+6–10 vòng, sóng lan 3–7, giải tán cụm nhỏ 1–3, cân bằng 4–26 vòng (mục 8.11).
+
+Tính chất: cell thuộc mảnh có cell ứng viên của đồ thị cặp CGW đều vào một cụm, cell của mảnh không có ứng viên thì không, vì không tới
+được CH nào. Cụm nào cũng liền trên đồ thị cặp CGW, mảnh nào có ứng viên cũng có ít nhất một cụm. Các tâm khác nhau, mỗi tâm là cell ứng
+viên trong cụm của mình. Khi dừng, không cụm nào dưới 0,5 S cell mà kề cụm khác, và không hai cụm kề nào chênh từ 2 cell trở lên mà cụm lớn
+còn cell biên nhả được. Cả 350 trường hợp kiểm ở mục 8.11 đều đạt các tính chất này.
+
+Giới hạn: K không cho trước mà do lưới vùng và ngưỡng cụm nhỏ quyết định, nên cụm trung bình khoảng 0,8 S. Không có trần cứng: khi ứng viên
+thưa, cụm lớn hơn S nhiều (bản tập trung cũng vậy, vì K không vượt số ứng viên); ở 100/km², 5 trên 15 lần chạy có một cụm 10 cell (2,11
+km²) trong khi S = 9. Cân bằng chỉ giữa hai cụm kề nên kích thước kém đều hơn bản tập trung, và số chặng trung bình tới CH cao hơn 1–9 %.
+Mô phỏng chạy theo vòng đồng bộ, chưa có trễ, xung đột kênh hay CL hỏng giữa chừng. Chưa xét tầm LoRa từ CH tới trạm gốc.
+
+#### Bản tập trung của thuật toán 2 (mục 459–466, giữ làm mốc so sánh)
+
+Mục 467 thay bản này bằng bản phân tán ở trên. Mô tả dưới đây giữ lại làm mốc so sánh (mục 8.11); các mục 8.7–8.9 nói về bản này.
 
 Đầu vào: đồ thị cặp CGW của miền, trong đó hai cell nối nhau khi chung cạnh và có cặp CGW (mục 465; trước đó là mọi cặp chung cạnh); tập
 cell ứng viên C, tức các cell có ít nhất một node mạnh, vì mỗi node mạnh báo
@@ -582,3 +632,82 @@ tới CL hay CGW, đồ thị cặp CGW luôn liền. Khi có mất khung, khôn
 CL là node mạnh ở 64–68 % cell ở 816/km² và 44–59 % ở các mức khác (tính trên mọi cell, kể cả cell không có node mạnh). Chi phí gom thật của
 CL so với node tốt nhất có trung vị 1,07–1,14. CL là điểm cắt ở 1 cell trong 120 lần chạy, và ít nhất 97 % cặp cell kề có liên kết dự phòng.
 
+
+### 8.11 Thuật toán 2 tách riêng: chọn CH phân tán, không qua trạm gốc (mục 467)
+
+Theo mục 467, chọn cụm và CH không còn gom dữ liệu về trạm gốc: mỗi cell chỉ trao đổi với cell kề qua cặp CGW (mô tả ở mục 8.6). `p0_ch.py`
+đọc đầu ra của `p0_cells.py` và ghi `<map>-clusters.csv`, `<map>-ch.csv` cùng một tóm tắt; `p0_ai.py --cells` cần các tệp này nằm cùng thư
+mục với đầu ra của thuật toán 1. Thuật toán 1 chỉ thêm cột `ch_pick` vào `<map>-cells.csv`; các cột và tệp khác giống từng byte với phần 1
+ở cả 60 lần chạy (5 seed kênh × 12 bản đồ, [log](../../logs/2026-12-05_1610-p0-ch-dist/README.md)).
+
+Bốn lựa chọn thiết kế, mỗi lựa chọn có số đo đi kèm:
+
+- Lưới vùng thô thay cho số cụm K. Muốn tính K = ⌈n / S⌉ thì phải đếm số cell n của cả miền, tức là gom về một chỗ. Với lưới vùng, mỗi cell
+  tự biết vùng của mình và mỗi vùng trọn tự sinh một seed; vùng sát biên hay sát hồ chỉ có vài cell thì sinh cụm nhỏ, cụm này bị giải tán
+  ở bước 4. Ở 816/km² trung bình có 30 seed và 15 cụm nhỏ bị giải tán.
+- Loang có trễ khi bầu seed. Không có trễ thì mỗi cell đổi ứng viên vài lần và mỗi lần phát lại cho mọi cell kề cùng vùng. Có trễ theo khoảng
+  cách tới tâm vùng thì ứng viên tốt thường tới trước: số tin bầu seed giảm một nửa ở 816/km², 40 % ở 400 và khoảng 28 % ở 200 và 100, đổi
+  lại thêm 1,3–1,7 vòng.
+- Seed nhắn thẳng seed qua cặp biên gần nhất. Bản thử đầu để mọi cell biên báo kích thước lên seed của mình và mỗi lần cân bằng chỉ chuyển
+  một cell, tốn khoảng 42 khung mỗi node ở Kẻ Gỗ 816/km² (kèm một vòng dời seed), hơn cả dựng cell; bản hiện hành tốn 4,6.
+- Chuyển nhiều cell một lượt khi cân bằng, tối đa ⌊(|X| − |Y|) / 2⌋. So với chuyển từng cell, số vòng cân bằng ở 816/km² giảm từ 60 xuống 26
+  và số khung mỗi node từ 6,6 xuống 4,6, còn số chặng tới CH chỉ tăng 0,6 %. Đã thử ưu tiên cell xa seed trước thay cho cell nhiều cặp CGW
+  sang cụm nhận: cụm thành dải dài, chặng xa nhất ở 816/km² hơn bản tập trung trung bình 9 chặng (ưu tiên cặp CGW chỉ hơn 1,3), nên bỏ.
+
+So với bản tập trung (`partition.partition` với cùng tập ứng viên, cùng các cặp thiếu CGW và cùng số cụm K mà bản phân tán tìm ra), trung
+bình 3 miền × 5 seed kênh:
+
+| Mật độ (node/km²) | K | Cụm nhỏ nhất / lớn nhất: phân tán (tập trung) | CV kích thước: phân tán (tập trung) | Chặng trung bình tới CH: phân tán / tập trung | Chặng xa nhất: phân tán (tập trung) | Khung mỗi node |
+|---|---|---|---|---|---|---|
+| 816 | 15,0 | 57,7 / 62,7 (59,3 / 60,3) | 0,026 (0,008) | 3,58 / 3,30 (+8,5 %) | 14 (11) | 4,61 |
+| 400 | 15,0 | 32,0 / 35,3 (33,0 / 34,0) | 0,033 (0,012) | 2,63 / 2,48 (+6,3 %) | 9 (9) | 4,60 |
+| 200 | 16,3 | 14,0 / 17,0 (14,9 / 16,0) | 0,063 (0,024) | 1,74 / 1,67 (+4,5 %) | 6 (6) | 4,11 |
+| 100 | 15,7 | 6,9 / 9,3 (7,3 / 8,0) | 0,085 (0,031) | 1,18 / 1,17 (+0,7 %) | 3 (4) | 3,82 |
+
+Bản tập trung chạy với K = ⌈n / S⌉ (13–14 cụm) cho số chặng trung bình 3,56 ở 816/km² và 1,24 ở 100/km², ngang hoặc cao hơn bản phân tán
+vì cụm lớn hơn. Thay ngưỡng cụm nhỏ và số lần dời seed:
+
+| Biến thể | K (816 / 100) | Chặng trung bình tới CH (816 / 100) | Khung mỗi node (816 / 100) |
+|---|---|---|---|
+| mặc định: ngưỡng 0,5 S, không dời seed | 15,0 / 15,7 | 3,58 / 1,18 | 4,61 / 3,82 |
+| dời seed 1 lần (`--iters 1`) | 15,0 / 15,4 | 3,39 / 1,18 | 6,30 / 6,09 |
+| dời seed 3 lần | 15,0 / 15,4 | 3,37 / 1,16 | 9,53 / 9,26 |
+| ngưỡng 0,3 S | 19,7 / 19,0 | 3,01 / 1,09 | 4,55 / 3,85 |
+| ngưỡng 0,7 S | 10,7 / 12,2 | 4,25 / 1,38 | 4,26 / 3,88 |
+
+Dời seed một lần bớt 5 % số chặng ở 816/km² nhưng thêm 37 % số khung, ở 100/km² không bớt gì, nên mặc định không dời. Ngưỡng cụm nhỏ đổi K
+và cỡ cụm nhiều hơn đổi chất lượng; 0,5 S giữ cụm lớn nhất dưới S ở 816, 400 và 200/km².
+
+Chi phí theo bước, khung mỗi node, trung bình 3 miền × 5 seed kênh:
+
+| Mật độ | Bầu seed | Sóng lan | Gom mục | Báo kích thước | Cụm nhỏ | Cân bằng | Dời tâm | Tổng | Vòng: seed, sóng, cụm nhỏ, cân bằng | Cell đổi cụm khi cân bằng | CH trùng CL |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 816 | 1,16 | 0,81 | 0,16 | 1,29 | 0,31 | 0,87 | 0,01 | 4,61 | 10,0; 7,0; 3,3; 26,0 | 24 % | 100 % |
+| 400 | 1,24 | 1,00 | 0,19 | 1,13 | 0,29 | 0,75 | 0,01 | 4,60 | 8,7; 6,0; 2,0; 11,7 | 20 % | 94 % |
+| 200 | 1,19 | 1,11 | 0,20 | 0,95 | 0,22 | 0,44 | 0,01 | 4,11 | 6,3; 4,0; 1,3; 5,3 | 11 % | 71 % |
+| 100 | 0,76 | 1,14 | 0,19 | 1,10 | 0,21 | 0,41 | 0,01 | 3,82 | 5,7; 3,3; 1,9; 3,5 | 11 % | 72 % |
+
+CH trùng CL ở gần như mọi cụm ở 816 và 400/km², nhờ cửa sổ ε_m = 0,3 của phần 1 cho CL là node mạnh ở phần lớn cell có node mạnh. Ở 200 và
+100/km², khoảng 28 % cụm có cell tâm với CL thường và CH là một node mạnh khác.
+
+Các trường hợp đã kiểm, 350 lần chạy, đều đạt mọi tính chất ở mục 8.6 và dừng dưới 1 giây:
+
+| Loại | Số lần | Ghi chú |
+|---|---|---|
+| seed kênh 1–5 | 60 | như bảng trên |
+| S × 0,5 và × 2 | 24 | 28–34 cụm và 8–9 cụm |
+| node mạnh rút lại với tỉ lệ 0,1; 1; 2; 10 % (3 lần rút) | 144 | ở 0,1 % chỉ có 0–27 cell ứng viên, cụm lớn tới 254 cell; 3 lần rút không có ứng viên nào thì không có cụm |
+| cắt ngẫu nhiên 10, 20, 30 % cặp CGW (3 lần rút) | 108 | đồ thị đứt tới 12 mảnh; mảnh có ứng viên luôn có cụm, mảnh không có thì bỏ trống (nhiều nhất 3 cell một lần chạy) |
+| đồ thị dựng tay | 14 | một cell; dải 40 cell với một ứng viên ở đầu và với mọi cell là ứng viên; đĩa 127 cell với mọi cell, một cell ở rìa và không cell nào là ứng viên; vành quanh hồ; hai mảnh, một mảnh không có ứng viên; tường có một khe; sao sáu cánh với ứng viên ở tâm và ở các đầu cánh; S = 1 và S = 500 |
+
+![Các bước chọn CH phân tán](figures/n13-ch-dist-steps.png)
+
+Hình 20. Các bước của thuật toán 2 trên Kẻ Gỗ 200 node/km², seed kênh 1 (253 cell, S = 20). Ô xám là hồ, nét cam đậm là cặp cell kề không
+có CGW, viền đen là ranh giới. Góc trên trái: màu là vùng của lưới thô, chấm xám nhỏ là cell ứng viên, chấm đen là 23 seed. Góc trên phải:
+cụm sau sóng lan, mỗi cụm một màu nhạt, giữ màu ấy ở hai hình dưới. Góc dưới trái: sau khi giải tán 5 cụm nhỏ còn 18 cụm, 29 cell gạch chéo
+là cell đổi cụm ở bước này. Góc dưới phải: sau cân bằng, 17 cell gạch chéo đổi cụm, sao đen là vị trí CH.
+
+Nhận xét: bỏ trạm gốc khỏi việc chọn CH tốn khoảng 4–5 khung mỗi node và vài chục vòng, rẻ hơn dựng cell khoảng sáu lần; đổi lại số chặng
+tới CH cao hơn 1–9 % và kích thước cụm kém đều hơn một chút. Phần lớn chi phí là bầu seed, sóng lan và báo kích thước. Tính theo node thì chi
+phí gần như không đổi theo mật độ, vì cell ở mọi mức mật độ đều chứa khoảng 22 node; số vòng cân bằng thì tăng theo số cell mỗi cụm. Bước chọn
+AI node (mục 464) chưa chạy lại trên cụm mới, sẽ làm khi chuyển sang bước đó. Tầm LoRa từ CH tới trạm gốc vẫn chờ bạn chọn.

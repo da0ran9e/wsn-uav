@@ -117,3 +117,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-05_0256-ch-cgw/` | chọn CH trên đồ thị cặp CGW có thật (sửa cụm đứt ở Kẻ Gỗ 100/km²), kiểm hồi quy trong container mới, chọn lại AI node trên cụm mới (mục 465) |
 | `2026-12-05_0312-p0-cases/` | cải tiến tiếp và kiểm các trường hợp của dựng cell và chọn CH: mất khung có vá, seed kênh, node hỏng, đồ thị đứt, ứng viên thưa, trường hợp dựng tay (mục 466) |
 | `2026-12-05_1552-p0-split/` | tách thuật toán 1 (dựng cell) khỏi chọn CH; ưu tiên node mạnh làm CL, rút gọn bản tin hàng xóm; kiểm 5 seed × 12 bản đồ (mục 467, phần 1) |
+| `2026-12-05_1610-p0-ch-dist/` | thuật toán 2 tách riêng: chọn cụm và CH phân tán giữa các cell, không qua trạm gốc; so với bản tập trung, 350 trường hợp kiểm, hình các bước (mục 467, phần 2) |

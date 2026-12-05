@@ -32,7 +32,9 @@ do not change with the CH choice. Steps, the same in every node:
     the higher sum of capabilities, then the lower ids; both cells hold the same links, qualities and positions, so both
     choose the same pair;
   6 routing table: every node's next hop, hop count and ETX toward the CL and toward each CGW of its cell (one row per CGW and
-    the adjacent cell it serves), on least-ETX paths inside the cell.
+    the adjacent cell it serves), on least-ETX paths inside the cell. Every cell also names the node it would offer as CH if the CH
+    choice made it a centre (ch_pick, 467): the CL if it is strong, else the node the CL rule picks among the strong nodes
+    (-1: no strong node reaches every other).
 Also measures the true gathering cost of each CL: the mean over the other nodes of the true ETX (1 / the channel's delivery
 ratio) summed along the planned routes, against the least such mean any node of the cell gets on true least-ETX paths (the
 oracle); the same for the node most central on the estimates (central_true_ratio, capability aside). Writes OUT_DIR/<map>-cells.csv
@@ -365,7 +367,10 @@ def main():
                 trow.append((j, h, role, dst, tw, J[pred[k, i]] if hop > 0 else -1, hop,
                              float(E[i, k]) if hop >= 0 else math.inf))
         g = xy[J].mean(axis=0)
+        S_ = np.array([i for i in pool if cap[J[i]] > 0.5])   # 467: the node this cell offers as CH, if it is chosen as a centre
+        pick = J[c] if cap[J[c]] > 0.5 else (J[central(J, cap, mean, S_, A.near, A.near_strong)[0]] if len(S_) else -1)
         crow.append(dict(q=h[0], r=h[1], nodes=len(J), strong=int((cap[J] > 0.5).sum()), cl=J[c], cl_strong=int(cap[J[c]] > 0.5),
+                         ch_pick=pick,
                          cl_mean_etx=round(float(mean[c]), 4), best_mean_etx=round(float(lo), 4),
                          true_cost=round(tmean, 4), true_best=round(float(omean), 4),
                          true_ratio=round(tmean / omean, 4) if omean > 0 else 1.0,

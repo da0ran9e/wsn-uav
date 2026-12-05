@@ -351,8 +351,10 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   node tự biết cell từ tọa độ; node cùng cell dựng CL, các CGW và bảng định tuyến bằng một thuật toán phân tán dùng chung; tập ứng viên
   CH là node năng lực vượt hẳn mặt bằng; thuật toán chọn CH trong tập đó theo số cụm hay kích thước cụm, cân bằng tải.
   Chi tiết (mục 460): hai lớp thiết bị, 5 % node mạnh (pin, MCU, LoRa) là ứng viên CH; CL là node năng lực cao nhất trong số node có ETX
-  trung bình trong cell không quá 10 % so với node tốt nhất; trạm gốc chọn CH bằng k-medoids có sức chứa, tâm ở cell có ứng viên, cụm
-  liền, số cell mỗi cụm gần bằng nhau; từ mục 465 chạy trên đồ thị cặp CGW có thật, sau khi dựng cell.
+  trung bình trong cell không quá 10 % so với node tốt nhất (node mạnh nới tới 30 %, mục 467); trạm gốc chọn CH bằng k-medoids có sức
+  chứa, tâm ở cell có ứng viên, cụm liền, số cell mỗi cụm gần bằng nhau; từ mục 465 chạy trên đồ thị cặp CGW có thật, sau khi dựng cell
+  (thay bởi mục 467: các cell chọn cụm và CH phân tán qua cặp CGW, không qua trạm gốc; CH là node mạnh của cell tâm, không bắt buộc là
+  CL; `paper/j1/analysis/p0_ch.py`).
   Dựng cell chịu mất khung: bản tin hàng xóm gửi hai lần, quảng bá theo vùng phủ rồi vá tối đa ba vòng; chọn CH chạy riêng từng mảnh đồ
   thị, K không vượt số cell ứng viên, mỗi cụm giữ cell ứng viên cuối (mục 466).
 - Chọn AI node (mục 464): trạm gốc chọn AI cell sau khi lưới cell và cụm đã dựng và mạng đã chạy một thời gian, trên dữ liệu đo được;

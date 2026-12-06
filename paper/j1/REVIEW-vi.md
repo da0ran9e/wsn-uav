@@ -500,60 +500,153 @@ Từ mục 473, chọn AI node tách thành ba thuật toán của layer 2 (ch�
 trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–472, đề xuất, chưa cài)
 
-Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Ở pha 0 chưa có truy vấn nên chưa biết cỡ truy vấn (mục 471). Vì vậy cỡ cụm không
-gắn với quãng bay của một bản truy vấn như lý giải cũ ở [CONTEXT](CONTEXT-vi.md) mục 9; pha 1 tự xử lý cỡ truy vấn bằng tốc độ, số lần
-lặp hoặc vòng bay trên mỗi cụm.
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–474, đề xuất, chưa cài)
 
-### 4.1 Yêu cầu, xếp theo mức ưu tiên
+Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
+trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
+trước), [tính] (tôi tính, kèm giả định), [đề xuất].
 
-Chỉ dùng thông tin có ở pha 0: bản đồ (đất, hồ, đầm), vị trí và năng lực node, R, đồ thị cặp CGW có thật, vị trí trạm gốc, tầm LoRa,
-tầm A2G ước lượng theo chế độ kênh, tốc độ và bán kính quay của UAV cánh bằng.
+### 4.1 Thông tin có ở layer 1 của pha 0
+
+Layer 1 (tổ chức mạng) chạy trước layer 2 (bố trí nhận dạng), nên chưa có AI cell. Theo mục 474, trạm gốc cũng chưa có bản đồ landmark
+(hồ, suối, đường mòn). Thứ trạm gốc có:
+- vị trí và năng lực của mọi node, kể cả các node làm được AI node và các node có LoRa (ghi lúc lắp đặt);
+- lưới cell và đồ thị cặp CGW có thật, cùng ETX đo được, sau khi layer 1 dựng cell xong (mục 464, 465);
+- vị trí trạm gốc, tốc độ và bán kính quay của UAV cánh bằng, tầm A2G ước lượng theo chế độ kênh.
+
+Vì không có bản đồ landmark, vùng trống phải suy ra từ chính mạng: cell không có node, hoặc có node nhưng không nối được với cell kề nào,
+là vùng trống. Hồ, đầm và phần ngoài miền đều hiện ra như vậy [đề xuất].
+
+### 4.2 CH báo gì về trạm gốc, cỡ bao nhiêu
+
+Một gói LoRa EU868 chở tối đa 222 B ở SF7, 115 B ở SF9, 51 B ở SF12; thời gian phát một gói đầy khoảng 0,35 s ở SF7 và 2,5 s ở SF12 [tính
+từ bảng ở `archive/urban-v1/CONTEXT-vi.md` mục 12]. Với chu kỳ phát 1 %, sau mỗi gói phải nghỉ khoảng 99 lần thời gian phát, tức một gói
+mỗi khoảng 35 s ở SF7. Bản thảo ICC dùng con số một tin mỗi 40 s [repo, draft-v1].
+
+Cỡ bản tin dưới đây là ước lượng của tôi [tính], giả định: mã node và mã cell 2 B, ETX lượng tử 1 B, điểm số 1 B, thời gian 2 B. Cụm 80 cell,
+khoảng 23 node mỗi cell ở 816/km² với R = 105 m [tính từ mật độ và diện tích cell], 1–2 AI cell mỗi cụm (gán cả vùng ở H = 5 cần 15–19 AI
+cell cho cả miền, khoảng 13 cụm [repo, mục 3 của file này]).
+
+| Lúc | CH báo gì | Cỡ mỗi cụm | Số gói SF7 / SF12 | Thời gian ở chu kỳ 1 % |
+|---|---|---|---|---|
+| pha 0, một lần khi dựng hay dựng lại | danh sách cell, CL, cặp CGW và ETX từng cặp (khoảng 34 B mỗi cell) | khoảng 2,7 KB | 13 / 54 | 7,5 phút / 3,7 giờ |
+| pha 0, nếu cần cả danh sách node | thêm mã, năng lực, mức pin mỗi node (4 B) | thêm khoảng 7,4 KB | thêm 34 / 145 | thêm 20 phút / 10 giờ |
+| vận hành, mỗi ngày | tình trạng cụm: node hỏng, pin thấp nhất, cặp CGW đổi | vài chục byte | 1 / 1 | không đáng kể |
+| pha 1, mỗi nhiệm vụ | với mỗi AI cell: mã nhiệm vụ, mã AI node, ba cell điểm cao nhất kèm điểm và lúc ghi (khoảng 18 B) | 20–40 B | 1 / 1 | một lần gửi |
+| pha 1, nếu có vá | AI cell nào chưa đủ truy vấn sau hạn (1 bit mỗi AI cell) | vài byte | 1 / 1 | một lần gửi |
+
+Nhận xét:
+- Tải trong nhiệm vụ rất nhỏ: một hai gói mỗi cụm. Tải pha 0 lớn hơn nhưng chỉ một lần, và chỉ đáng kể khi phải lùi xuống SF12. Vì vậy tải
+  LoRa không phải là thứ giới hạn cỡ cụm như bản đầu (Y3) viết.
+- Thứ thật sự giới hạn là tầm LoRa. Đo với nút sát đất trong rừng chỉ được 0,86–2,05 km, trong khi CH cách trạm gốc 2–7,5 km; chỉ 1 trên
+  39 CH nằm trong 2,05 km [repo, mục 2 của file này, điểm 3]. Câu chọn phương án (gateway cao, trạm chuyển tiếp, CH chuyển tiếp cho nhau, đi
+  qua mạng 802.15.4) vẫn chờ bạn. Phương án nào được chọn sẽ quyết định CH nào "liên lạc được với trạm gốc" ở yêu cầu Y2.
+- Cỡ cụm vì vậy nên đặt theo: số node LoRa có đường về trạm gốc (mỗi cụm cần một), tải gom về CH qua 802.15.4 trong pha 0, và cỡ bài lập kế
+  hoạch mặt đất trong cụm ở pha 1.
+
+### 4.3 Trục cụm theo địa hình hay theo phân bố AI node
+
+Ở layer 1 chưa có AI cell, vì AI cell được chọn ở layer 2 sau khi đã có cụm (mục 464). Layer 1 chỉ biết vị trí các node làm được AI node.
+Với AI node loại b, ứng viên có ở gần như mọi cell (mục 449), nên phân bố ứng viên không chỉ ra được hướng nào. Tôi đề xuất:
+- trục cụm đi theo hình dạng của mạng (vùng có node), tức theo địa hình trong phạm vi mạng phủ;
+- bảo đảm mọi cell của cụm cách trục không quá $d_{\max}$, nên AI cell nào được chọn sau này cũng nằm gần trục;
+- khi ứng viên AI không đều (ví dụ chỉ ở chỗ trống), đánh trọng số cell theo mật độ ứng viên khi tính trục, để trục lệch về phía có nhiều
+  ứng viên;
+- layer 2 được dùng trục của layer 1: thêm vào mục tiêu chọn AI cell một số hạng ưu tiên cell gần trục. Thứ tự vẫn một chiều, vì layer 2
+  chạy sau layer 1.
+
+### 4.4 Yêu cầu, xếp theo mức ưu tiên (sửa từ bản đầu)
 
 | Mức | Yêu cầu | Đo bằng |
 |---|---|---|
 | cứng | Y1. Mỗi cell thuộc đúng một cụm; cụm liền trên đồ thị cặp CGW có thật | số mảnh của mỗi cụm |
-| cứng | Y2. Mỗi cụm có ít nhất một node LoRa liên lạc được với trạm gốc; node đó làm CH | có hay không |
-| cứng | Y3. Số cell mỗi cụm trong khoảng $[A_{\min},A_{\max}]$, đặt theo tải báo cáo LoRa của CH và cỡ bài lập kế hoạch mặt đất, không theo cỡ truy vấn | số cell |
-| ưu tiên 1 | Y4. Cụm không quá hẹp: bề rộng vuông góc với trục bay ít nhất $w_{\min}=2r_{\mathrm{cov}}$, với $r_{\mathrm{cov}}$ là khoảng cách ngang mà cell còn nhận gói khá (cỡ $R_{50}$ của chế độ kênh), để một lượt bay thẳng phủ được bề ngang cụm | bề rộng nhỏ nhất theo trục |
-| ưu tiên 2 | Y5. Hạn chế UAV bay trên vùng trống: trục bay qua cụm nằm phần lớn trên đất; cụm không ôm hồ ở giữa; quãng nối giữa hai cụm liên tiếp qua vùng trống ngắn | tỉ lệ trục trên đất; diện tích cụm chia diện tích bao lồi; độ dài quãng nối qua nước |
-| ưu tiên 3 | Y6. Trục dài của cụm gần song song với hướng đường bay ước lượng tại đó, và các cụm nối tiếp nhau dọc đường bay | góc lệch; số lần đường bay quay lại cụm đã qua |
+| cứng | Y2. Mỗi cụm có ít nhất một node LoRa có đường về trạm gốc; node đó làm CH | có hay không, theo phương án LoRa được chọn |
+| cứng | Y3. Số cell mỗi cụm không quá $A_{\max}$, đặt theo tải gom về CH và cỡ bài lập kế hoạch mặt đất (không theo tải LoRa, mục 4.2) | số cell |
+| ưu tiên 1 | Y4a. Cụm không quá ngắn dọc trục: chiều dài đoạn trục trong cụm ít nhất $L_{\min}$, đủ để UAV bay thẳng một quãng, chọn theo bán kính quay (ví dụ $2\rho$, khoảng 500 m ở 50 m/s), không theo cỡ truy vấn | chiều dài đoạn trục |
+| ưu tiên 1 | Y4b. Cụm không quá hẹp ngang trục: bề rộng ít nhất $w_{\min}$, cỡ bề ngang dải UAV phủ được trong một lượt | bề rộng nhỏ nhất theo trục |
+| ưu tiên 1 | Y4c. Cụm không quá rộng: mọi cell cách trục không quá $d_{\max}$, để vận chuyển mặt đất từ dải dưới đường bay tới AI cell không quá xa | khoảng cách ngang lớn nhất |
+| ưu tiên 2 | Y5. Hạn chế bay trên vùng trống: trục nằm trên cell có node; cụm không ôm vùng trống ở giữa; quãng nối giữa hai cụm liên tiếp qua vùng trống ngắn | tỉ lệ trục trên cell có node; diện tích cụm chia diện tích bao lồi; độ dài quãng nối |
+| ưu tiên 3 | Y6. Các cụm nối tiếp nhau dọc đường bay ước lượng, không bắt UAV quay lại cụm đã qua | số lần quay lại |
 | ưu tiên 4 | Y7. Số cell giữa các cụm gần bằng nhau | độ lệch chuẩn số cell |
-| ưu tiên 5 | Y8. Tính lại nhẹ khi node hỏng hoặc thêm node: chỉ sửa cục bộ | số cell đổi cụm |
+| ưu tiên 5 | Y8. Khi node hỏng hay thêm node thì chỉ sửa cục bộ | số cell đổi cụm |
 
-### 4.2 Thuật toán đề xuất: cắt theo xương sống của vùng đất
+Bản đầu chỉ có "không quá hẹp". Khi viết kỹ thì thấy cần ba ràng buộc hình dạng (Y4a–c), và Y4c là ràng buộc làm thuật toán phức tạp nhất
+(mục 4.5 bước 3).
 
-Ý chính là để UAV bay dọc xương sống của vùng đất, tức các đường nằm xa mặt nước nhất, rồi cắt dải đất quanh xương sống thành cụm. Như vậy
-đường bay luôn nằm trên đất (Y5), còn cắt tại chỗ thắt giữa hai hồ giữ cụm không vắt qua mặt nước.
+### 4.5 Thuật toán: trục theo độ sâu của mạng, rồi cắt trục bằng quy hoạch động
 
-1. **Xương sống.** Lấy trục giữa của vùng đất (medial axis, hay khung xương hình thái học của mặt nạ đất sau khi bỏ hồ và đầm). Bỏ các
-   nhánh ngắn hơn $w_{\min}$ và các nhánh đi vào dải đất hẹp hơn $w_{\min}$.
-2. **Đường bay ước lượng.** Nối các nhánh xương sống thành một tour từ trạm gốc, đi qua mỗi nhánh một lần nếu được (bài Chinese postman
-   hoặc duyệt theo chiều sâu trên cây xương sống), rồi làm trơn theo bán kính quay $\rho$. Nhánh nào cách trục khác hơn $2r_{\mathrm{cov}}$
-   thì giữ lại, nếu không thì bỏ, để mọi cell đều nằm trong khoảng cách phủ của một đoạn tour.
-3. **Toạ độ dọc tour.** Chiếu mỗi cell lên điểm gần nhất của tour, được toạ độ dọc $s$ và độ lệch ngang $d$.
-4. **Cắt tour bằng quy hoạch động một chiều.** Chọn các điểm cắt trên $s$ để chia tour thành đoạn. Mỗi đoạn là một cụm gồm các cell chiếu
-   vào nó. Chi phí của một đoạn gồm:
-   - phạt vô hạn nếu vi phạm Y2 hoặc Y3;
-   - phạt khi bề rộng nhỏ hơn $w_{\min}$ (Y4);
-   - phạt theo phần đoạn nằm trên nước và theo diện tích hồ bị ôm (Y5);
-   - phạt độ lệch số cell so với trung bình (Y7).
+Tham số: $r_{\mathrm{cov}}$ (bán kính dải UAV phủ), $w_{\min}=2r_{\mathrm{cov}}$, $d_{\max}=r_{\mathrm{cov}}+k\sqrt3R$ (dải phủ cộng $k$ chặng
+cell vận chuyển mặt đất), $L_{\min}$, $A_{\max}$, $\rho$, trạm gốc $o$. Giá trị đề xuất ban đầu: $r_{\mathrm{cov}}$ theo chế độ kênh 200 m
+dưới tán [repo: bốn chế độ kênh, $R_{50}$ 99 / 199 / 498 / 1016 m], $k=3$, $L_{\min}=2\rho$.
 
-   Điểm cắt được thưởng khi rơi vào chỗ thắt giữa hai hồ hoặc chỗ tour đổi hướng gấp, để biên cụm nằm ở nơi tự nhiên. Quy hoạch động trên
-   $n$ vị trí cắt ứng viên và $K$ cụm tốn $O(n^2K)$, đủ nhanh cho vài nghìn cell.
-5. **Sửa liền và cân lại.** Cell chiếu vào một đoạn nhưng không liền với phần còn lại của cụm trên đồ thị cặp CGW thì chuyển sang cụm kề.
-   Sau đó cân lại số cell bằng cách đẩy cell biên theo chuỗi cụm, như `partition.rebalance` của lớp 2 (Y1, Y7).
-6. **Chọn CH.** Trong mỗi cụm chọn node LoRa gần giữa đoạn tour nhất mà vẫn liên lạc được với trạm gốc. Quy hoạch động ở bước 4 đã bảo
-   đảm mỗi đoạn có node LoRa.
-7. **Kiểm hình dạng.** Đo các chỉ số ở bảng 4.1. Cụm nào còn hẹp hoặc ôm hồ thì đổi cell biên với cụm kề, rồi kiểm lại.
+**Bước 1. Vùng có mạng và vùng trống.** Đánh dấu cell "có mạng" nếu có node và có ít nhất một cặp CGW với cell kề. Các cell còn lại và
+phần ngoài lưới là vùng trống. Lọc nhiễu: vùng trống nhỏ hơn $A_{\mathrm{void}}$ cell nằm lọt giữa vùng có mạng (thường do rải ngẫu nhiên ở
+mật độ thấp) được coi là có mạng, vì UAV bay qua một hai cell trống không sao.
+- Vấn đề: chọn $A_{\mathrm{void}}$; ở 100/km² cell trống ngẫu nhiên nhiều hơn, dễ nhầm với hồ nhỏ.
 
-Đầu ra cho pha 1: cụm, CH, thứ tự cụm và đoạn tour ước lượng qua mỗi cụm. Pha 1 dùng chúng làm điểm xuất phát rồi tính đường bay thật khi
-đã có AI cell và cỡ truy vấn, không quay lại sửa pha 0 (mục 451, 470).
+**Bước 2. Độ sâu và trục giữa.** Tính độ sâu $\delta(c)$ của mỗi cell có mạng: số chặng cell ngắn nhất tới vùng trống gần nhất (BFS nhiều
+nguồn từ mọi cell trống, $O(|\mathcal C|)$). Trục giữa là tập cell mà độ sâu là cực đại địa phương theo ít nhất một hướng của lưới lục giác.
+Làm mảnh tập đó thành đường rộng một cell (làm mảnh hình thái học trên lưới lục giác), nối thành đồ thị trục: đỉnh là chỗ rẽ nhánh và đầu
+mút, cạnh là chuỗi cell.
+- Đây là bản rời rạc của trục giữa (medial axis) và biến đổi khoảng cách quen dùng trong xử lý ảnh [chung]. Có bản đồ landmark dạng ảnh
+  thì làm trên ảnh: biến đổi khoảng cách tới mặt nước, rồi làm mảnh; ở đây không có nên làm trên lưới cell.
+- Vấn đề: biên răng cưa sinh nhánh giả. Cắt nhánh có chiều dài dưới $L_{\min}$ hoặc có độ sâu lớn nhất dưới $w_{\min}/2$ (dải đất hẹp hơn
+  dải phủ thì UAV bay dọc trục chính đã phủ rồi).
+- Vấn đề: vùng rộng bằng phẳng cho dải cực đại dày nhiều cell; làm mảnh phải giữ được tính liền.
+- Vùng trống nằm lọt trong mạng (hồ) làm trục có vòng quanh hồ. Vòng đó có ích: UAV bay vòng quanh hồ thay vì bay ngang qua.
 
-### 4.3 Phương án so sánh và câu còn mở
+**Bước 3. Thêm làn cho vùng rộng.** Ở chỗ độ sâu lớn hơn $d_{\max}/(\sqrt3R)$ chặng, một trục không phủ hết bề ngang (Y4c). Ở đó thêm
+các làn song song với trục, cách nhau $2d_{\max}$: lấy các đường đồng độ sâu $\delta=d_{\max},3d_{\max},\dots$ (tính theo chặng), giống
+cách quét song song đường biên trong bài phủ vùng [chung].
+- Đây là bước khó nhất. Các làn phải nối với nhau thành tour mà không quay đầu quá gấp so với bán kính quay; ở chỗ rẽ nhánh, làn của nhánh
+  này cắt làn của nhánh kia.
+- Phương án đơn giản hơn để thử trước: chia vùng rộng bằng quét luống kiểu boustrophedon theo hướng dài của vùng, chỉ dùng trục giữa cho
+  dải hẹp [đề xuất].
 
-- So với: chọn CH phân tán hiện tại (`p0_ch.py`); k-medoids có sức chứa tại trạm gốc; k-medoids có hướng (khoảng cách kéo giãn vuông góc
-  với hướng tour cục bộ). Quy hoạch động ở bước 4 là một dạng route-first cluster-second của bài định tuyến xe [chung, chưa đối chiếu nguồn].
-- Mở: chọn $r_{\mathrm{cov}}$ theo chế độ kênh nào khi pha 0 chưa biết chế độ kênh lúc bay; cách đặt $A_{\min}$, $A_{\max}$ từ tải LoRa;
-  có cần cho phép cụm gồm hai đoạn tour không liền nhau (khi tour quay lại cùng vùng) hay không.
+**Bước 4. Đường bay ước lượng.** Nối các cạnh của đồ thị trục và các làn thành một tour từ trạm gốc. Mỗi cạnh nên đi một lần; đồ thị trục
+là cây thì phải đi lại một số cạnh, chọn cạnh đi lại sao cho tổng quãng thêm nhỏ nhất (bài Chinese postman trên đồ thị có trọng số [chung]).
+Làm trơn chỗ rẽ theo bán kính quay $\rho$.
+- Vấn đề: cạnh đi lại thuộc về cụm nào; đề xuất gán cho lượt đi đầu, lượt về chỉ là đường chuyển cụm, không phát.
+- Vấn đề: quãng nối qua vùng trống giữa hai thành phần rời của mạng (mạng bị hồ cắt đôi) tính vào Y5.
+
+**Bước 5. Chiếu cell lên tour.** Mỗi cell có mạng được chiếu lên đoạn tour gần nhất theo số chặng trên đồ thị cặp CGW (không theo khoảng
+cách thẳng, để cell bên kia hồ không chiếu nhầm sang bờ đối diện). Ghi toạ độ dọc tour $s(c)$ và khoảng cách ngang $d(c)$.
+- Vấn đề: cell cách đều hai đoạn tour (giữa hai làn, hay ở chỗ rẽ nhánh) cần luật phá hoà; đề xuất chọn đoạn có $s$ nhỏ hơn rồi để bước 7
+  sửa.
+
+**Bước 6. Cắt tour bằng quy hoạch động.** Xếp cell theo $s$; điểm cắt ứng viên là các vị trí trên tour, cách nhau một cell. Với mỗi đoạn
+$[s_i,s_j)$, chi phí là:
+- vô hạn nếu đoạn không có node LoRa có đường về trạm gốc (Y2) hoặc quá $A_{\max}$ cell (Y3);
+- phạt nếu chiều dài dọc tour dưới $L_{\min}$ (Y4a) hoặc bề rộng dưới $w_{\min}$ (Y4b);
+- phạt theo phần đoạn bay trên vùng trống và theo diện tích vùng trống bị ôm (Y5);
+- phạt độ lệch số cell so với trung bình (Y7).
+
+Điểm cắt được thưởng khi rơi vào chỗ thắt (độ sâu cực tiểu dọc tour), chỗ rẽ nhánh, hay chỗ tour rẽ gấp. Với $n$ điểm cắt ứng viên, quy
+hoạch động tìm cách cắt có tổng chi phí nhỏ nhất, $O(n^2)$ nếu không cố định số cụm, $O(n^2K)$ nếu cố định $K$ cụm.
+- Vấn đề: trọng số giữa các khoản phạt chưa có cơ sở; cần quét và báo độ nhạy.
+- Vấn đề: tour đi lại một cạnh (bước 4) làm $s$ không đơn điệu theo vị trí; quy hoạch động chỉ đúng khi mỗi cell thuộc một đoạn tour.
+
+**Bước 7. Sửa liền và cân lại.** Cell thuộc một cụm nhưng không liền với phần còn lại trên đồ thị cặp CGW thì chuyển sang cụm kề mà nó
+nối được. Cụm quá $A_{\max}$ thì đẩy cell biên theo chuỗi cụm sang cụm còn chỗ, không đẩy cell mà việc chuyển làm cụm cũ đứt (như
+`partition.rebalance` của lớp 2 [repo]).
+- Vấn đề: sửa liền có thể phá Y4c (cell bị đẩy xa trục) và Y5; phải kiểm lại sau bước này.
+
+**Bước 8. Chọn CH.** Trong mỗi cụm, CH là node LoRa có đường về trạm gốc, gần trung điểm đoạn tour của cụm nhất; hoà thì chọn node năng
+lực cao hơn.
+- Vấn đề: theo mục 464, AI cell trùng cell tâm thì AI node kiêm CH; ở đây CH chọn trước AI cell, nên layer 2 phải biết CH đã đặt ở đâu.
+
+**Bước 9. Kiểm và báo.** Đo mọi chỉ số ở bảng 4.4 cho từng cụm; cụm vi phạm ràng buộc ưu tiên thì đổi cell biên với cụm kề rồi đo lại, tối
+đa vài vòng; còn vi phạm thì báo ra, không giấu.
+
+Đầu ra giao cho layer 2 và pha 1: cụm, CH, đồ thị trục, tour ước lượng, thứ tự cụm và đoạn tour qua mỗi cụm.
+
+### 4.6 Các vấn đề cần bàn trước khi cài
+
+1. Phương án LoRa về trạm gốc (mục 2 điểm 3 của file này): quyết định tập CH hợp lệ ở Y2. Đây là việc chặn nhiều nhất.
+2. $r_{\mathrm{cov}}$ và $d_{\max}$: pha 0 chưa biết chế độ kênh lúc bay; lấy chế độ xấu (200 m) hay lấy một khoảng.
+3. Vùng rộng (bước 3): dùng làn theo đường đồng độ sâu, hay quét luống. Bản đồ lưu vực khoảng 25 km² của mục 457 có nhiều chỗ rộng hơn
+   $2d_{\max}$ không thì cần đo trước.
+4. Có cho một cụm gồm hai đoạn tour không liền nhau không (khi tour quay lại vùng cũ).
+5. Layer 2 có dùng trục của layer 1 trong mục tiêu chọn AI cell không (mục 4.3).
+6. So sánh với: chọn CH phân tán hiện có (`p0_ch.py`), k-medoids có sức chứa tại trạm gốc, k-medoids có hướng.

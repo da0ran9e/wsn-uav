@@ -305,8 +305,6 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   mục 452).
 - Báo cáo công việc ghi vào `docs/progress/TIMELINE-vi.md`, hạn chế tạo file báo cáo mới (mục 451).
 - Viết đoạn phát biểu bài toán theo mục 8, phần "Đoạn phát biểu bài toán" (mục 426).
-- Phiên bàn thuật toán chỉ thiết kế và cải tiến thuật toán trên giấy; lập trình và chạy là việc của phiên khác, không tự chạy hay sửa mã
-  khi chưa được yêu cầu (mục 483).
 
 ### Các hướng đã đi qua (theo thời gian)
 - Mục 1–8: `uav-sar`, thử A2G và G2G trên dải node.

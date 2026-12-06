@@ -1131,3 +1131,21 @@ chỉ có đường tới CL và CGW. Nếu layer 1 tính thêm đường tới 
 
 - Tuổi thọ mục tiêu (từ đó ra ngân sách năng lượng), và số AI cell thêm tối đa chấp nhận được.
 - Độ dư: chỉ báo số, hay đặt thành yêu cầu ở bước 2.
+
+#### Bộ giải MILP và heuristic (mục 484)
+
+- Bài phủ tập là NP-khó: không có thuật toán nào được biết giải mọi trường hợp trong thời gian đa thức, và thời gian xấu nhất có thể tăng
+  theo hàm mũ. NP-khó nói về thời gian, không nói về độ đúng của lời giải.
+- HiGHS giải bằng nhánh cận: nới biến 0–1 thành số thực để có bài LP (giải nhanh), cho một cận dưới của số AI cell; chia nhánh trên các
+  biến lẻ; thêm mặt cắt để siết cận; dùng heuristic nội bộ để sớm có lời giải khả thi. Khi lời giải khả thi tốt nhất bằng cận dưới (trong
+  dung sai), bộ giải dừng và báo tối ưu, kèm một chứng nhận: không bộ phủ nào ít AI cell hơn.
+- Vì vậy kết quả "tối ưu" của bộ giải đáng tin. Chỗ cần để ý là khi chạm giới hạn thời gian: bộ giải trả lời giải tốt nhất đã có cùng khoảng
+  cách tới cận dưới, khi đó lời giải chưa chắc tối ưu và phải báo khoảng cách đó. Thuật toán 2 hiện chấp nhận khoảng cách 1 %, tức lời giải của
+  nó chỉ được bảo đảm cách tối ưu không quá 1 %.
+- Trên 12 bản đồ ở H = 5, mọi bài phủ giải tới tối ưu, lâu nhất 14,5 s (mục 9.5). Bài khó lên khi H nhỏ (H = 3 tới 25 s, bài có nhiễu chạm trần
+  60–300 s), vì khi đó cần nhiều AI cell hơn và có nhiều bộ gần bằng nhau.
+- Heuristic tham lam (mỗi bước chọn cell phủ thêm được nhiều cell chưa phủ nhất) chạy tức thì nhưng không có chứng nhận; về lý thuyết nó chỉ
+  bảo đảm không quá khoảng 1 + ln(số cell lớn nhất trong một tầm) lần tối ưu, cỡ 5 lần ở đây [chung], còn thực tế thường chỉ thừa vài AI cell.
+- Đề xuất: giữ MILP cho bước tìm số AI cell ít nhất, vì nó nhanh ở cỡ bài này và cho đúng số tối ưu làm mốc. Dùng heuristic tham lam theo hai
+  cách: làm lời giải khởi đầu cho MILP (bộ giải dừng sớm hơn), và làm phương án dự phòng khi MILP chạm giới hạn thời gian, kèm báo khoảng cách
+  giữa số AI cell của heuristic và cận dưới LP. Phần còn lại của thuật toán 1 (đổi chỗ, thêm AI cell) vốn là heuristic, nên không cần MILP ở đó.

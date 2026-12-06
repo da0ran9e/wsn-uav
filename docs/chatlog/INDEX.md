@@ -489,3 +489,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 481 | 2026-12-06 | kế hoạch · kiểm từng thuật toán layer 2: thuật toán đã cài, chỗ hở, đề xuất | [2026-12](2026-12.md) |
 | 482 | 2026-12-06 | yêu cầu · giải thích mảnh liền, bài MILP; thử cải tiến thuật toán chọn AI cell và mô tả chi tiết | [2026-12](2026-12.md) |
 | 483 | 2026-12-06 | quy tắc · phiên này chỉ cải tiến thuật toán trên giấy; lập trình và chạy là việc của phiên khác | [2026-12](2026-12.md) |
+| 484 | 2026-12-06 | câu hỏi · bỏ quy tắc mục 483 khỏi CLAUDE.md; MILP NP-khó thì solver giải thế nào, có tin được không, heuristic có ổn hơn không | [2026-12](2026-12.md) |

@@ -371,7 +371,7 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   chuỗi LoRa và tải chuyển tiếp; sửa liền, cân lại; đo hình dạng.
 - Mục 478: thuật toán chia cụm bỏ chữ gateway, bộ thu LoRa của BS gọi thẳng là BS (REVIEW mục 4.9 viết lại, có mục khái niệm mới);
   quy tắc: không dùng ký hiệu khi trao đổi, dùng BS và viết tắt quen dùng, giải thích khái niệm mới (CLAUDE.md mục 8).
-- Mục 479: cài thử thuật toán chia cụm, chọn CH tập trung của REVIEW mục 4.9; báo cáo tiến độ trong lúc làm, mỗi bước một hình; tạm chỉ
+- Mục 480: cài thử thuật toán chia cụm, chọn CH tập trung của REVIEW mục 4.9; báo cáo tiến độ trong lúc làm, mỗi bước một hình; tạm chỉ
   làm thuật toán này.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.

@@ -479,3 +479,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 471 | 2026-12-06 | thiết kế · chia cụm khi chưa biết cỡ truy vấn: yêu cầu ưu tiên rồi thuật toán | [2026-12](2026-12.md) |
 | 472 | 2026-12-06 | thiết kế · chưa cài đặt | [2026-12](2026-12.md) |
 | 473 | 2026-12-06 | kế hoạch · kiểm lại chọn AI node trên cụm mới; layer 2 của pha 0 gồm ba thuật toán riêng (chọn tập AI cell, gán cell phụ thuộc, ước lượng chi phí hợp tác), ưu tiên hai thuật toán đầu; trước đó mô tả ngắn các bước hai thuật toán layer 1 | [2026-12](2026-12.md) |
+| 474 | 2026-12-06 | thiết kế · tải LoRa của CH; lấy trục giữa; trục theo địa hình hay theo AI node; mô tả kỹ thuật toán chia cụm | [2026-12](2026-12.md) |

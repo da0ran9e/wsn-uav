@@ -348,6 +348,9 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 471–472: pha 0 chưa biết cỡ truy vấn nên cỡ cụm không gắn với quãng bay của một bản truy vấn; đề xuất chia cụm tập trung theo
   xương sống vùng đất, yêu cầu ưu tiên: cụm liền, có node LoRa, cỡ cụm theo tải LoRa, không quá hẹp, hạn chế bay trên vùng trống
   (`paper/j1/REVIEW-vi.md` mục 4); chưa cài đặt.
+- Mục 474: viết kỹ thuật toán chia cụm tập trung: layer 1 không có bản đồ landmark, vùng trống suy từ cell không có node; trục theo
+  độ sâu của mạng (khoảng cách chặng tới vùng trống), không theo AI node (chưa chọn ở layer 1); tải LoRa của CH nhỏ, thứ giới hạn là tầm
+  LoRa; thêm ràng buộc cụm không quá ngắn, không quá hẹp, không quá rộng (REVIEW mục 4.2–4.6).
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 - Mục 473: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI

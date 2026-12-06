@@ -927,57 +927,59 @@ Việc còn mở:
    bao xa. Khi đó thuật toán 1 và 2 sẽ chấm theo chi phí đó thay cho năng lượng luồng nền, còn thuật toán 3 hiện nay chuyển sang layer 3.
 5. Mục 470 cho chọn CH chỉ trong số node có LoRa; ứng viên CH hiện là node mạnh, vốn có LoRa (mục 460), nên chưa phải sửa gì ở layer 2.
 
-### 9.7 Kiểm lại thuật toán 1, chọn AI cell (mục 479, đề xuất, chưa sửa mã)
+### 9.7 Kiểm lại thuật toán 1, chọn AI cell (mục 479, 481; đề xuất, chưa sửa mã)
 
-Đọc lại `p0_aicells.py` theo cách đã làm với thuật toán chia cụm (REVIEW mục 4): nêu yêu cầu, xem thuật toán đáp ứng tới đâu, chỉ ra chỗ hở,
-đề xuất sửa. Thuật toán 2 và 3 kiểm ở các mục sau.
+Theo mục 481: đi từng thuật toán, bắt đầu từ thuật toán 1 vì nó quyết định AI node đặt ở đâu; thuật toán 2 chỉ gán cell vào các AI cell đã
+chọn, thuật toán 3 chỉ chấm. Với mỗi thuật toán: nêu lại thuật toán đã cài theo từng bước, rồi chỗ hở, rồi đề xuất.
 
 Khái niệm dùng ở đây:
-- Bộ phủ: tập AI cell sao cho mọi cell cách một AI cell không quá H chặng trên đồ thị cặp CGW.
-- Bộ phủ tối thiểu: bộ phủ ít AI cell nhất; có thể có nhiều bộ cùng số đó.
-- Cận cân tải (bước 3 của thuật toán): số thiết bị lớn nhất một AI cell phải nhận nếu thiết bị của mỗi cell được chia tuỳ ý cho các AI cell trong
-  H chặng; tính bằng một bài LP nhỏ.
-- Cửa vào AI cell: các cặp CGW nối AI cell với cell kề và đường từ các CGW đó tới AI node trong cell; mọi bản ghi của vùng đi qua đây.
+- Bộ phủ: tập AI cell sao cho mọi cell cách một AI cell không quá H chặng trên đồ thị cặp CGW. Bộ phủ tối thiểu là bộ ít AI cell nhất; thường
+  có nhiều bộ cùng số đó.
+- Cận cân tải: số thiết bị lớn nhất một AI cell phải nhận nếu thiết bị của mỗi cell được chia tuỳ ý cho các AI cell trong H chặng của nó; tính
+  bằng một bài LP nhỏ.
+- Cửa vào AI cell: các cặp CGW nối AI cell với cell kề, cộng đường từ các CGW đó tới AI node. Mọi bản ghi của vùng đi qua đây.
+- Node tốn nhất: node tiêu nhiều năng lượng nhất một năm cho việc chuyển bản ghi về AI node, theo thuật toán 3.
 
-#### Yêu cầu, theo mức ưu tiên (đề xuất)
+#### Thuật toán đã cài (`p0_aicells.py`)
 
-| Mức | Yêu cầu | Thuật toán hiện nay |
-|---|---|---|
-| cứng | A1. Mọi cell cách AI cell của nó không quá H chặng trên đồ thị cặp CGW có thật | có (bước 2, kiểm 190 trường hợp) |
-| cứng | A2. AI cell là cell có thiết bị (AI node loại b đặt được ở mọi cell) | có |
-| ưu tiên 1 | A3. Tuổi thọ: node tốn nhất cho luồng bản ghi đủ sống tới tuổi thọ mục tiêu | chỉ gián tiếp: bước 5 chọn bộ có node tốn nhất ít tốn nhất, trong số bộ phủ tối thiểu |
-| ưu tiên 2 | A4. Ít AI cell (giá thiết bị và công lắp) | đặt lên trên hết: số AI cell luôn bằng bộ phủ tối thiểu |
-| ưu tiên 3 | A5. Mất một AI node thì ít cell ra ngoài H chặng | chưa xét; hiện 29–64 cell ra ngoài (mục 9.2 điểm 4) |
-| ưu tiên 4 | A6. Thuận cho pha 1: AI cell gần trục của tour ước lượng (REVIEW mục 4.3) | chưa xét |
-| ưu tiên 5 | A7. Bộ nhớ AI node đủ cho bản ghi của vùng | chưa xét (bộ nhớ chưa có số) |
+Chạy ở BS sau layer 1. Đầu vào: đồ thị cặp CGW có thật, số thiết bị mỗi cell, H (mặc định 5). Đầu ra: danh sách AI cell, cờ đánh dấu AI cell
+trùng cell tâm cụm (AI node ở đó kiêm CH).
 
-Thứ tự A3 trước A4 là đề xuất của tôi, cần bạn chốt: thuật toán hiện nay làm ngược lại.
+1. Tầm H của mỗi cell: với mỗi cell, BFS trên đồ thị cặp CGW lấy các cell cách nó không quá H chặng.
+2. Số AI cell ít nhất: tách đồ thị thành các mảnh liền; trong mỗi mảnh giải bài phủ tập bằng MILP để được bộ phủ tối thiểu (giới hạn 300 s
+   mỗi bài).
+3. Đổi chỗ: lần lượt với từng AI cell, tìm các cell mà chỉ AI cell này phủ; lấy các cell phủ được tất cả chúng (giao các tầm H) làm chỗ đổi
+   được. Thử từng chỗ, chấm theo cận cân tải, hoà thì theo tổng số chặng nhân số thiết bị tới AI cell gần nhất; giữ phép đổi tốt nhất nếu nó
+   tốt hơn hiện tại. Lặp cả vòng tới khi không còn phép đổi nào.
+4. Nhiều điểm xuất phát: làm lại bước 2–3 thêm 7 lần, mỗi lần cộng vào chi phí của mỗi cell một lượng ngẫu nhiên rất nhỏ để MILP ra một bộ
+   phủ tối thiểu khác; mỗi bài giới hạn 60 s, bộ nào quá giờ hay thừa AI cell thì bỏ. Tổng cộng 8 bộ.
+5. Chấm bằng chi phí thật: mỗi bộ khác nhau được đưa qua thuật toán 2 (có 4 vòng gán theo năng lượng) và thuật toán 3; giữ bộ có node tốn nhất
+   ít tốn nhất. Thuật toán 3 ở đây tính phần năng lượng do luồng bản ghi gây ra, không gồm phần nền của thiết bị.
+
+Thời gian: khoảng 3 s ở 100 node/km², khoảng 100 s ở 816 node/km² (tối đa 129 s), phần lớn ở bước 5.
 
 #### Chỗ hở
 
-1. Số AI cell bị khoá ở mức tối thiểu. Mục 9.6 cho thấy node tốn nhất luôn nằm ở cửa vào AI cell, nên thêm một AI cell sẽ chia luồng cho
-   thêm một cửa vào. Có thể một AI node thêm kéo dài tuổi thọ cả mạng nhiều hơn mọi phép đổi chỗ trong cùng số AI cell, nhưng thuật toán không
-   bao giờ thử. Chưa có số đo cho việc này.
-2. Bước 3 tối ưu một đại lượng thay thế yếu. Cận cân tải tính theo số thiết bị, trong khi chính mục 9.4 đo được cân số thiết bị chỉ hạ node
-   tốn nhất 0–8 %. Cái quyết định là cửa vào: AI cell có ít cặp CGW, hoặc CGW không nối thẳng tới AI node, thì dồn luồng vào ít node. Bước 3
-   không nhìn thấy điều này.
-3. Bước 5 chấm bằng năng lượng thật nhưng chỉ trên tối đa 8 bộ, các bộ này lại được chọn theo đại lượng thay thế ở bước 3. Mục 9.4 cho thấy
-   các bộ phủ tối thiểu chênh nhau tới 30 % ở node tốn nhất, nên 8 bộ có thể bỏ sót bộ tốt.
-4. Vị trí AI node trong cell lấy theo CL có sẵn (mục 9.6 điểm 2). Chọn node nào làm AI node đổi hẳn cửa vào, nhưng việc này nằm ngoài
-   thuật toán.
-5. Không có độ dư: một AI node hỏng là cả vùng mất nhận dạng.
-6. Không dùng thông tin của layer 1 hướng tập trung: trục và tour ước lượng (REVIEW mục 4.9), cũng như CH đã chọn.
+| # | Ở bước | Chỗ hở |
+|---|---|---|
+| 1 | 2 | Số AI cell khoá ở mức tối thiểu. Node tốn nhất luôn nằm ở cửa vào AI cell (mục 9.6), nên thêm một AI cell là thêm một cửa vào để chia luồng; thuật toán không bao giờ thử. Chưa có số đo cho việc thêm một AI cell được bao nhiêu. |
+| 2 | 3 | Đổi chỗ theo cận cân tải, tức cân số thiết bị. Mục 9.4 đo được cân số thiết bị chỉ hạ node tốn nhất 0–8 %. Thứ quyết định là cửa vào (bao nhiêu cặp CGW, CGW có nối thẳng tới AI node không), bước này không nhìn thấy. |
+| 3 | 3 | Chỉ đổi một AI cell mỗi lần, và chỉ sang cell phủ được đúng phần cell nó phủ riêng; những bộ tốt cần đổi hai AI cell cùng lúc thì không tới được. |
+| 4 | 4 | Các bộ khác nhau sinh từ nhiễu ngẫu nhiên nhỏ; không kiểm soát được chúng khác nhau bao nhiêu, có thể trùng nhau. Mục 9.4 cho thấy các bộ phủ tối thiểu chênh nhau tới 30 % ở node tốn nhất, 8 bộ có thể bỏ sót bộ tốt. |
+| 5 | 5 | Chấm thật đắt (thuật toán 2 có 4 vòng cộng thuật toán 3), nên chỉ chấm được vài bộ; trong khi chọn bộ nào đưa vào chấm lại dựa trên đại lượng yếu ở bước 3. |
+| 6 | ngoài các bước | AI node lấy đúng vị trí CL có sẵn; chọn node nào làm AI node làm đổi cửa vào, nhưng nằm ngoài thuật toán. |
+| 7 | ngoài các bước | Không có độ dư: một AI node hỏng làm 29–64 cell ra ngoài H chặng (mục 9.2). |
+| 8 | ngoài các bước | Không dùng thông tin layer 1 hướng tập trung (trục, tour ước lượng, CH; REVIEW mục 4.9) và không kiểm bộ nhớ AI node. |
 
-#### Đề xuất sửa
+#### Đề xuất
 
-1. Đổi đích từ "ít AI cell nhất" sang "ít AI cell nhất mà vẫn đủ tuổi thọ mục tiêu". Tuổi thọ mục tiêu là tham số, ví dụ 3 năm với pin 2 AA
-   khoảng 30 kJ, tức node tốn nhất không quá khoảng 10 kJ một năm cho mọi việc. Thuật toán thử số AI cell từ mức tối thiểu tăng dần, dừng ở số
-   đầu tiên đạt tuổi thọ, và in bảng "số AI cell, năng lượng node tốn nhất, số cell mất khi hỏng một AI node" để người dùng thấy cái giá.
-2. Thay đại lượng thay thế ở bước 3 bằng tải mỗi cửa vào: số thiết bị của vùng chia cho số đường vào AI node (số cặp CGW của AI cell, giảm
-   khi CGW không nối thẳng tới AI node), nhân ETX trung bình của các đường đó. Đại lượng này tính nhanh từ bảng định tuyến của layer 1 và
-   bám đúng chỗ node tốn nhất nằm.
-3. Đưa việc chọn node làm AI node vào thuật toán: trong mỗi AI cell, chọn node có tổng ETX tới các CGW của cell nhỏ nhất.
-4. Bước 5 chấm nhiều bộ hơn bằng cách giữ đại lượng thay thế mới cho vòng lọc nhanh, rồi chỉ đưa vài bộ tốt nhất qua thuật toán 2 và 3.
-5. Thêm hai khoản phụ, bật được bằng tham số: số cell mất khi hỏng một AI node (A5) và khoảng cách từ AI cell tới tour ước lượng (A6).
+| # | Sửa chỗ hở | Đề xuất |
+|---|---|---|
+| a | 1 | Đổi đích thành "ít AI cell nhất mà node tốn nhất vẫn đủ tuổi thọ mục tiêu": thử số AI cell tăng dần từ mức tối thiểu, dừng ở số đầu tiên đạt; in bảng số AI cell, năng lượng node tốn nhất, số cell mất khi hỏng một AI node. Tuổi thọ mục tiêu là tham số, ví dụ 3 năm với pin 2 AA khoảng 30 kJ. |
+| b | 2 | Thay cận cân tải bằng tải mỗi cửa vào: số thiết bị của vùng chia cho số đường vào AI node (số cặp CGW của AI cell, giảm khi CGW không nối thẳng tới AI node), nhân ETX trung bình các đường đó. Tính nhanh từ bảng định tuyến của layer 1. |
+| c | 3 | Cho phép đổi hai AI cell cùng lúc khi một vòng đổi đơn không còn cải thiện. |
+| d | 4, 5 | Dùng đại lượng ở b để lọc nhanh nhiều bộ (vài chục), loại bộ trùng, chỉ đưa 3–5 bộ tốt nhất qua thuật toán 2 và 3 để chấm thật. |
+| e | 6 | Đưa việc chọn AI node vào thuật toán: trong mỗi AI cell, chọn node có tổng ETX tới các CGW của cell nhỏ nhất. |
+| f | 7, 8 | Thêm hai khoản phụ bật bằng tham số: số cell mất khi hỏng một AI node, và khoảng cách từ AI cell tới tour ước lượng. Bộ nhớ AI node để khi có số. |
 
-Cần bạn quyết: thứ tự A3 và A4; tuổi thọ mục tiêu; có đặt yêu cầu độ dư A5 hay chỉ báo số.
+Cần bạn quyết: tuổi thọ đặt trước số AI cell hay không (đề xuất a); tuổi thọ mục tiêu bao nhiêu năm; độ dư là yêu cầu hay chỉ báo số.

@@ -501,7 +501,7 @@ trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–478, đề xuất, chưa cài)
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10)
 
 Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
 trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
@@ -779,7 +779,7 @@ trên một CH. Cụm vi phạm thì đổi cell biên rồi đo lại, tối đ
 3. $\lambda$ trong chi phí đường đi của bước 3 và các trọng số phạt của bước 7: cần quét để xem độ nhạy.
 4. Bước 4 có thể sinh nhánh ngắn lắt nhắt ở miền có biên răng cưa; cần ngưỡng cỡ vùng còn lại đủ để mở nhánh.
 
-### 4.9 Thuật toán chia cụm tập trung, bản gộp (mục 477–478, đề xuất, chưa cài; thay mục 4.5 và 4.8)
+### 4.9 Thuật toán chia cụm tập trung, bản gộp (mục 477–478, đề xuất; thay mục 4.5 và 4.8; cài thử ở mục 4.10)
 
 Gộp danh sách yêu cầu và các bước người dùng đưa ở mục 477 với ý quét xa nhất hai lần của mục 4.8. Bản này viết theo mục 478: không dùng ký
 hiệu toán, dùng BS và các viết tắt quen dùng, khái niệm mới thì giải thích ngay chỗ xuất hiện.
@@ -917,3 +917,72 @@ AI cell; pha 1 dùng làm điểm xuất phát cho đường bay thật.
 4. Làm mảnh trên lưới lục giác mà vẫn giữ đường liền cần cài và kiểm kỹ; vùng rộng phẳng cho dải cell trục dày.
 5. Mức ưu tiên cell sâu và trọng số các khoản phạt ở bước 7: quét để xem độ nhạy.
 6. So sánh với chọn CH phân tán hiện có (`p0_ch.py`) và k-medoids có sức chứa chạy tại BS.
+
+### 4.10 Cài thử thuật toán của mục 4.9 (mục 480, đang làm)
+
+Mã: [`analysis/p0_axis.py`](analysis/p0_axis.py), mỗi bước một hàm và giữ kết quả trung gian; hình: [`analysis/fig_axis_1206.py`](analysis/fig_axis_1206.py).
+Log: [logs/2026-12-06_0411-clusters-axis](../../logs/2026-12-06_0411-clusters-axis/README.md). Đầu vào là cell, cặp CGW và node của mục 467
+(`p0_cells.py`, seed 1) trên 12 bản đồ; BS đặt 1 km về phía nam hộp bao của miền như các bản trước. Hình vẽ trên Kẻ Gỗ 200 node/km². Tham số
+ban đầu: tầm LoRa sát đất 1,5 km (giữa khoảng đo 0,86–2,05 km), node đặt cao và BS 5 km (giả định), 20 % node LoRa đặt cao (rút ngẫu nhiên
+theo seed), tối đa 5 chặng LoRa, vùng trống dưới 3 cell coi là có mạng, chiều dài tối thiểu 500 m, bề ngang tối thiểu 400 m.
+
+#### Bước 1. Đồ thị LoRa
+
+Node LoRa là node mạnh của mục 460 (năng lực trên 0,5) nằm trong cell có mạng, mỗi bản đồ 126–1038 node. Mọi node LoRa về được BS trong
+3 chặng (Bàu Sấu 100: 4 chặng), không node nào bị loại. Với tầm giả định 5 km của node đặt cao thì chuỗi LoRa không phải chỗ khó; vấn đề mở 1
+vẫn còn, và nếu node đặt cao chỉ nghe được 2–3 km thì số chặng sẽ tăng, cần thử độ nhạy sau.
+
+![Hình 18. Bước 1: đồ thị LoRa](figures/axis-s1-lora-graph-kego200.png)
+
+Hình 18. Ô vuông đen là BS; chấm tròn là node LoRa sát đất, tam giác viền đen là node LoRa đặt cao; màu theo số chặng LoRa về BS: xanh lá
+1, xanh dương 2, cam 3; nét xám là liên kết LoRa có một đầu là BS hay node đặt cao. Nền xám nhạt là cell có mạng, xanh nhạt là hồ (chỉ để
+đối chiếu, thuật toán không đọc bản đồ hồ).
+
+#### Bước 2. Vùng trống và độ sâu
+
+Cài đúng như mô tả. Vùng trống lọt trong mạng ít: 0–4 mảnh mỗi bản đồ, phần lớn 1–2 cell nên được lấp; Algonquin 816 còn một mảnh 14 cell
+và Kẻ Gỗ 816 một mảnh 4 cell, hai mảnh này giữ là lỗ. Hồ lớn của Kẻ Gỗ thông ra ngoài miền nên không phải lỗ kín, nhưng độ sâu vẫn đúng vì
+BFS xuất phát từ mọi cell trống. Độ sâu lớn nhất 3–12 chặng, tăng theo mật độ vì cell nhỏ đi.
+
+![Hình 19. Bước 2: độ sâu](figures/axis-s2-depth-kego200.png)
+
+Hình 19. Xanh lá càng đậm thì độ sâu càng lớn (Kẻ Gỗ 200: 1 tới 4 chặng); xanh nhạt là hồ; gạch đỏ là vùng trống nhỏ được coi là có mạng.
+
+#### Bước 3. Trục giữa
+
+Cài đúng theo mô tả thì không ra trục, nên có hai chỗ sửa.
+
+1. Cell cực đại địa phương của độ sâu (Kẻ Gỗ 200: 139 cell) rời thành nhiều mảnh vì độ sâu chỉ có 1–4 giá trị trên lưới thô, nên làm mảnh
+   riêng tập này chỉ còn những chấm rời. Bản cài làm mảnh cả vùng có mạng, bóc cell nông trước, giữ các cell cực đại làm điểm neo (cách làm
+   mảnh theo khoảng cách trong xử lý ảnh). Một cell chỉ bị bóc khi các cell còn lại quanh nó liền một dải và nó có một mặt giáp chỗ đã bóc,
+   nên vùng không đứt và không sinh lỗ mới; mỗi lỗ kín còn lại có một vòng trục quanh nó. Sau đó bóc thêm cell ở góc để đường rộng đúng một
+   cell.
+2. Hai luật cắt nhánh giả của mô tả (ngắn hơn 500 m, nằm trong dải hẹp hơn 400 m) chỉ cắt được 2–59 cell, còn lại 8–34 đầu mút. Phần lớn
+   là nhánh chạy từ trục thẳng ra một góc của biên: nhánh dài hơn 500 m và đi qua cell sâu nên hai luật không bắt được. Bản cài thêm luật
+   thứ ba: nhánh cụt không dài hơn độ sâu của chỗ rẽ nhánh nó treo vào thì cắt, vì nhánh đó nằm gọn trong vòng tròn lớn nhất vẽ được quanh
+   chỗ rẽ nhánh, tức chỉ ứng với một chỗ lồi của biên. Luật này quen dùng khi tỉa trục giữa trong xử lý ảnh. Có nó, còn 2–8 đầu mút và
+   0–8 chỗ rẽ nhánh (ba cell rẽ nhánh kề nhau tính là một).
+
+| Bản đồ | Cell có mạng | Node LoRa (đặt cao) | Chặng LoRa nhiều nhất | Lỗ kín (cell được lấp) | Độ sâu lớn nhất | Điểm neo | Cell sau làm mảnh | Cell trục | Đầu mút | Chỗ rẽ nhánh | Đầu mút khi bỏ luật thứ ba |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 128 | 159 (28) | 3 | 0 (0) | 3 | 69 | 72 | 26 | 2 | 0 | 11 |
+| Kẻ Gỗ 200 | 253 | 235 (42) | 3 | 2 (3) | 4 | 139 | 140 | 46 | 4 | 2 | 18 |
+| Kẻ Gỗ 400 | 500 | 472 (96) | 3 | 3 (4) | 5 | 242 | 260 | 87 | 5 | 3 | 21 |
+| Kẻ Gỗ 816 | 895 | 977 (185) | 3 | 2 (1) | 7 | 407 | 417 | 150 | 8 | 8 | 34 |
+| Algonquin 100 | 125 | 126 (22) | 3 | 1 (2) | 3 | 79 | 79 | 32 | 5 | 2 | 8 |
+| Algonquin 200 | 254 | 257 (49) | 3 | 1 (0) | 5 | 129 | 137 | 59 | 4 | 3 | 15 |
+| Algonquin 400 | 510 | 514 (105) | 3 | 2 (2) | 7 | 239 | 249 | 97 | 5 | 3 | 18 |
+| Algonquin 816 | 904 | 1038 (192) | 3 | 4 (4) | 8 | 365 | 385 | 144 | 4 | 6 | 29 |
+| Bàu Sấu 100 | 119 | 135 (23) | 4 | 0 (0) | 5 | 60 | 62 | 15 | 2 | 0 | 10 |
+| Bàu Sấu 200 | 244 | 238 (42) | 3 | 0 (0) | 6 | 112 | 116 | 34 | 4 | 2 | 13 |
+| Bàu Sấu 400 | 500 | 491 (100) | 3 | 0 (0) | 9 | 188 | 202 | 81 | 6 | 4 | 18 |
+| Bàu Sấu 816 | 886 | 1022 (189) | 3 | 0 (0) | 12 | 297 | 312 | 100 | 6 | 4 | 26 |
+
+Trục luôn liền một mảnh. Kẻ Gỗ 200 còn một trục hình chữ C ôm hồ lớn qua phía bắc, đông và nam, cộng một nhánh xuống mũi đông nam. Thùy phía
+tây của miền (bên trái hồ) không có trục vì nhánh vào đó bị cắt; cell ở đó cách trục khá xa, bước 4 sẽ kiểm khoảng lệch ngang và thêm làn
+nếu cần.
+
+![Hình 20. Bước 3: trục giữa](figures/axis-s3-middle-axis-kego200.png)
+
+Hình 20, từ trái sang phải. Chấm xanh dương là cell cực đại địa phương của độ sâu (điểm neo). Nét đen nối tâm hai cell kề nhau còn lại sau
+khi làm mảnh. Hình phải: nét đen là trục sau khi cắt nhánh giả, nét cam là phần bị cắt.

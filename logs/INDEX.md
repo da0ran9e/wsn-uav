@@ -120,3 +120,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-05_1610-p0-ch-dist/` | thuật toán 2 tách riêng: chọn cụm và CH phân tán giữa các cell, không qua trạm gốc; so với bản tập trung, 350 trường hợp kiểm, hình các bước (mục 467, phần 2) |
 | `2026-12-06_0138-p0-l2-ai/` | layer 2 của pha 0: kiểm lại chọn AI node trên cụm mới, giới hạn của cách cũ, ba thuật toán riêng (chọn AI cell, gán cell phụ thuộc, ước lượng chi phí hợp tác), so 60 bản đồ, các trường hợp, hình (mục 473) |
 | `2026-12-06_0900-problem-tree-layers/` | cây vấn đề J1 theo pha và layer, dạng diagrams.net và ảnh xem trước (mục 468) |
+| `2026-12-06_0411-clusters-axis/` | cài thử chia cụm tập trung theo trục của mạng (REVIEW mục 4.9, 4.10): đồ thị LoRa, độ sâu, trục giữa, thân chính, tour, quy hoạch động cắt cụm kèm chuỗi LoRa; hình từng bước (mục 480) |

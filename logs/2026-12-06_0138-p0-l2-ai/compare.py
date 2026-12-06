@@ -1,4 +1,4 @@
-"""Chatlog 468: layer 2 of phase 0, the three algorithms (p0_aicells.py, p0_aiassign.py, p0_aicost.py) against the AI cells of
+"""Chatlog 473: layer 2 of phase 0, the three algorithms (p0_aicells.py, p0_aiassign.py, p0_aicost.py) against the AI cells of
 p0_ai.py --cells (exact cover, then swaps for the busiest medium; chatlog 464) on the 12 near-even maps, channel seeds 1-5,
 H = 5, cells and clusters of chatlog 467. For both sets of AI cells (old, new) and three assignments: the
 devices into the busiest AI cell, device-weighted hops, cells exactly H hops away, regions not in one piece, and the cost of

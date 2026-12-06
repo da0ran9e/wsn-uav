@@ -1,5 +1,5 @@
 #!/bin/bash
-# Chatlog 468: AI node choice as it is (p0_ai.py --cells, H = 5) on the clusters and CHs of p0_ch.py (chatlog 467), 12 near-even maps,
+# Chatlog 473: AI node choice as it is (p0_ai.py --cells, H = 5) on the clusters and CHs of p0_ch.py (chatlog 467), 12 near-even maps,
 # channel seeds 1-5; seed 1 also at H = 3 and 8. Usage: bash recheck.sh
 cd /home/user/wsn-uav
 S=/tmp/claude-0/s/300327426531/scratchpad/forest

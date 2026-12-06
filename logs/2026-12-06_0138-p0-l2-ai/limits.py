@@ -1,4 +1,4 @@
-"""Chatlog 468: limits of the AI node choice as it is (p0_ai.py --cells, whole-area assignment, H = 5) on the 12 near-even maps,
+"""Chatlog 473: limits of the AI node choice as it is (p0_ai.py --cells, whole-area assignment, H = 5) on the 12 near-even maps,
 seed 1, cells and clusters of chatlog 467. Per map: devices per AI cell under the nearest assignment (max / mean), the best
 possible max over fractional assignments within H (LP) and over whole-cell assignments (MILP); cells exactly H hops away;
 cells pushed beyond H by the loss of one CGW pair (worst pair) or of one AI node (worst AI node); CGW pairs of the AI cells

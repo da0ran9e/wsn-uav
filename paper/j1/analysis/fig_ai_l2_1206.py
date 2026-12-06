@@ -1,4 +1,4 @@
-"""Figure of layer 2 of phase 0 (chatlog 468, paper/j1/P0-DEV-vi.md section 9), without text and -labelled.
+"""Figure of layer 2 of phase 0 (chatlog 473, paper/j1/P0-DEV-vi.md section 9), without text and -labelled.
 
     python3 paper/j1/analysis/fig_ai_l2_1206.py FOREST_DIR CELLS_DIR OLD_AI_CSV [MAP] [FIG_DIR]
 

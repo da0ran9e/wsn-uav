@@ -1,4 +1,4 @@
-"""Layer 2 of phase 0, algorithm 2 (chatlog 468): assign every cell to one AI cell; the devices of the cell send their records
+"""Layer 2 of phase 0, algorithm 2 (chatlog 473): assign every cell to one AI cell; the devices of the cell send their records
 to the AI node of that cell (STATEMENT III.2, x_ca). Runs at the base station after algorithm 1 (p0_aicells.py), on the graph
 of the CGW pairs (p0_cells.py).
 

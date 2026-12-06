@@ -1,4 +1,4 @@
-"""Chatlog 468: tables of compare.json for paper/j1/P0-DEV-vi.md section 9. Usage: python3 tables.py > compare_table.md"""
+"""Chatlog 473: tables of compare.json for paper/j1/P0-DEV-vi.md section 9. Usage: python3 tables.py > compare_table.md"""
 import collections, json, os
 
 import numpy as np

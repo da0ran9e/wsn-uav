@@ -1,4 +1,4 @@
-"""Chatlog 468: cases of the three layer-2 algorithms (p0_aicells.py, p0_aiassign.py, p0_aicost.py). Every run is checked for: it
+"""Chatlog 473: cases of the three layer-2 algorithms (p0_aicells.py, p0_aiassign.py, p0_aicost.py). Every run is checked for: it
 ends (alarm, no error); algorithm 1: every cell within H hops of an AI cell of its own piece of the CGW graph, as few AI cells as
 the exact set cover; algorithm 2: every cell assigned to an AI cell within H, every AI cell to itself, every region in one piece,
 the busiest AI cell at or above the balance bound; with costs: the kept assignment's hottest node no hotter than step 3's, and

@@ -2,7 +2,7 @@
 status: current
 updated: 2026-12-06
 ---
-# Layer 2 của pha 0: chọn AI cell, gán cell phụ thuộc, chi phí hợp tác (chatlog mục 468)
+# Layer 2 của pha 0: chọn AI cell, gán cell phụ thuộc, chi phí hợp tác (chatlog mục 473)
 
 Mục đích: kiểm lại bước chọn AI node trên cụm mới của mục 467, rồi tách layer 2 thành ba thuật toán riêng (chọn tập AI cell, gán cell phụ
 thuộc cho AI cell, ước lượng chi phí hợp tác) và cải tiến, ưu tiên hai thuật toán đầu. Báo cáo: [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9;

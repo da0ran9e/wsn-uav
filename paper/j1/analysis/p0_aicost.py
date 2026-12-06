@@ -1,4 +1,4 @@
-"""Layer 2 of phase 0, algorithm 3 (chatlog 468): the cost of the cooperation between the cells and their AI cell, i.e. of the
+"""Layer 2 of phase 0, algorithm 3 (chatlog 473): the cost of the cooperation between the cells and their AI cell, i.e. of the
 background flow of records (STATEMENT IV.5) for given AI cells (p0_aicells.py) and assignment (p0_aiassign.py), per node and
 per medium, on the routing tables of p0_cells.py.
 

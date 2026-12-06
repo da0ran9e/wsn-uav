@@ -1,4 +1,4 @@
-"""Layer 2 of phase 0, algorithm 1 (chatlog 468): choose the AI cells, the cells that get an AI node. The base station chooses
+"""Layer 2 of phase 0, algorithm 1 (chatlog 473): choose the AI cells, the cells that get an AI node. The base station chooses
 once the cells and clusters are built and the network has run for a while (chatlog 464), on what it measured: the graph of
 the CGW pairs and the devices of every cell (p0_cells.py), the clusters and CHs (p0_ch.py). Any cell with devices may hold an
 AI node (type b, chatlog 449).

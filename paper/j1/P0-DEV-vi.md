@@ -712,7 +712,7 @@ tới CH cao hơn 1–9 % và kích thước cụm kém đều hơn một chút.
 phí gần như không đổi theo mật độ, vì cell ở mọi mức mật độ đều chứa khoảng 22 node; số vòng cân bằng thì tăng theo số cell mỗi cụm. Bước chọn
 AI node (mục 464) chưa chạy lại trên cụm mới, sẽ làm khi chuyển sang bước đó. Tầm LoRa từ CH tới trạm gốc vẫn chờ bạn chọn.
 
-### 8.12 Tóm tắt các bước của hai thuật toán layer 1 (mục 468)
+### 8.12 Tóm tắt các bước của hai thuật toán layer 1 (mục 473)
 
 Layer 1 của pha 0 là tổ chức mạng. Hai thuật toán chạy riêng, nối tiếp nhau; mô tả đầy đủ ở mục 8.6.
 
@@ -750,11 +750,14 @@ không có tin nào tới trạm gốc:
 Chi phí: dựng cell tốn 23–29 khung mỗi node khi có mất khung (mục 8.10); chọn CH tốn 3,8–4,6 khung mỗi node, đã tính phát lại theo
 ETX (mục 8.11).
 
-## 9. Layer 2 của pha 0: chọn AI cell, gán cell phụ thuộc, chi phí hợp tác (mục 468, 06/12)
+## 9. Layer 2 của pha 0: chọn AI cell, gán cell phụ thuộc, chi phí hợp tác (mục 473, 06/12)
 
-Pha 0 chia layer như đề xuất ở mục 454: layer 1 là tổ chức mạng (dựng cell, chọn cụm và CH, mục 8), layer 2 là bố trí nhận dạng (AI node),
-layer 3 là vận hành nền (định tuyến luồng nền, lịch, năng lượng; để sau). Theo mục 468, layer 2 có ba vấn đề, mỗi vấn đề một thuật toán:
-chọn tập AI cell, gán các cell phụ thuộc cho AI cell, ước lượng chi phí hợp tác. Tôi hiểu "tập ứng viên AI cell" như ở mục 464: tập cell
+Pha 0 chia layer như ở mục 454 và cây vấn đề theo layer ([PROBLEM-TREE](PROBLEM-TREE-vi.md), mục 468): layer 1 là tổ chức mạng (loại cấu
+trúc: dựng cell, chọn cụm và CH, mục 8), layer 2 là bố trí nhận dạng (loại nhận dạng: AI node), layer 3 là vận hành nền (loại truyền tải:
+định tuyến luồng nền, lịch, năng lượng). Theo mục 473, layer 2 có ba vấn đề, mỗi vấn đề một thuật toán: chọn tập AI cell, gán các cell phụ
+thuộc cho AI cell, ước lượng chi phí hợp tác; trong cây đó là 0.2a, 0.2b và 0.2c. Thuật toán 3 dưới đây ước lượng chi phí của luồng bản ghi
+nền, tức phần cell hợp tác gửi bản ghi về AI cell hằng ngày; cây vấn đề lại xếp phần này vào layer 3 (0.3a, 0.3c), còn 0.2c là chi phí về
+sau, tức chi phí hợp tác mặt đất ở pha 1. Cần bạn chọn nghĩa (mục 9.6). Tôi hiểu "tập ứng viên AI cell" như ở mục 464: tập cell
 trạm gốc chọn để đặt AI node, trong khi mọi cell có thiết bị đều đặt được AI node loại b. Nếu bạn muốn nói tập cell đủ điều kiện, lọc trước
 khi chọn, thì thuật toán 1 cần thêm một bước lọc. Cả ba thuật toán chạy ở trạm gốc sau layer 1, khi mạng đã chạy một thời gian (mục 464),
 trên dữ liệu đo: đồ thị cặp CGW, số thiết bị mỗi cell, bảng định tuyến trong cell. Log:
@@ -903,3 +906,7 @@ Việc còn mở:
 2. Phần còn lại của đỉnh năng lượng thuộc layer 3: nhiều cặp CGW ở cửa AI cell, xoay vai node chuyển tiếp, đặt AI node mới ở chỗ nối thẳng được
    tới các CGW của AI cell (hiện AI node lấy vị trí CL có sẵn).
 3. ρ trong rừng, bộ nhớ B_a của AI node, tầm LoRa từ AI node và CH về trạm gốc vẫn chờ số liệu hoặc quyết định của bạn.
+4. Nghĩa của "chi phí hợp tác". Nếu là chi phí hợp tác mặt đất ở pha 1 (0.2c của cây vấn đề) thì thuật toán 3 cần làm lại: từ mục 470 pha 0
+   được dùng một đường bay ước lượng, nên ước lượng được mỗi AI cell còn thiếu bao nhiêu gói sau một lượt bay và mạng mặt đất phải chuyển
+   bao xa. Khi đó thuật toán 1 và 2 sẽ chấm theo chi phí đó thay cho năng lượng luồng nền, còn thuật toán 3 hiện nay chuyển sang layer 3.
+5. Mục 470 cho chọn CH chỉ trong số node có LoRa; ứng viên CH hiện là node mạnh, vốn có LoRa (mục 460), nên chưa phải sửa gì ở layer 2.

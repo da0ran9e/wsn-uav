@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-29
+updated: 2026-12-06
 ---
 # J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề
 
@@ -11,6 +11,43 @@ Nhãn nguồn:
 - [repo] kết quả đã có trong repo hoặc bài đã ghi chú;
 - [chung] kết quả quen biết trong lý thuyết, chưa đối chiếu nguồn, cần tra trước khi trích;
 - [cần viết] chưa có, phải tự chứng minh.
+
+## Cây theo pha và layer (mục 454, 468)
+
+Mỗi pha chia thành layer; mỗi layer thuộc một trong ba loại dùng chung cho cả ba pha: cấu trúc (tổ chức mạng, đường bay), nhận dạng (bố
+trí nhận dạng, nhận dạng, suy luận vị trí) và truyền tải (vận hành nền, hợp tác mặt đất). Pha 2 không có layer truyền tải; báo cáo qua
+LoRa nằm ở layer nhận dạng của pha 1. Sơ đồ đầy đủ: `figures/problem-tree-layers.drawio`, ảnh xem trước bên dưới.
+
+![Cây vấn đề theo pha và layer](figures/problem-tree-layers-labelled.png)
+
+| Pha | Layer (loại) | Vấn đề con | Bám vào | Trạng thái | Nút ở cây cũ |
+|---|---|---|---|---|---|
+| 0 | Tổ chức mạng (cấu trúc) | 0.1a miền nhiệm vụ, rải node | lưu vực con khoảng 25 km², hai lớp năng lực (mục 457–460) | có | — |
+| 0 | | 0.1b dựng cấu trúc cell | thuật toán phân tán: CL, cặp CGW, bảng định tuyến (mục 459, 466–467) | đang làm | — |
+| 0 | | 0.1c chọn CH, chia cụm | phân tán giữa các cell, cân theo số cell (mục 460, 467) | đang làm | — |
+| 0 | | 0.1d kênh radio | tô màu 7 kênh, giãn cách cặp CGW | có | — |
+| 0 | Bố trí nhận dạng (nhận dạng) | 0.2a mở AI cell | phủ tối thiểu bằng MILP, H chặng cell (mục 464) | đang làm | 1a |
+| 0 | | 0.2b gán cell có sức chứa | GAP; bộ nhớ, tải theo ETX từng cell (mục 464) | đang làm | 1b |
+| 0 | | 0.2c ước lượng chi phí về sau | surrogate; chưa có cho rừng | chưa có | 1d |
+| 0 | Vận hành nền (truyền tải) | 0.3a định tuyến luồng nền | luồng nhiều hàng, nghẽn nhỏ nhất | chưa có | 1c |
+| 0 | | 0.3b lịch truyền | MAC theo lịch kiểu TSCH (ENERGY-MODEL) | có bản đầu | — |
+| 0 | | 0.3c năng lượng, tuổi thọ pin | máy trạng thái theo bộ phận, module `wsn-energy` | có bản đầu | — |
+| 0 | | 0.3d chi phí dựng pha 0 | beacon đo liên kết, báo bảng liên kết, phát vai | chưa có | — |
+| 1 | Nhận dạng (nhận dạng) | 1.1a truy vấn: thành phần, cỡ, mã | fountain code; ảnh hay vector còn mở (CONTEXT mục 8) | còn mở | — |
+| 1 | | 1.1b đối sánh tại AI node | re-ID mở, mô hình điểm binormal | có | — |
+| 1 | | 1.1c báo cáo về trạm | LoRa, giới hạn chu kỳ phát | có | — |
+| 1 | Đường bay (cấu trúc) | 1.2a bản đồ nhận | Rician, $P_c$ khớp ns-3 | có | 2a |
+| 1 | | 1.2b thứ tự cụm, hình học đường bay | Dubins TSP-N, Định lý 1; CHORD, LM-Tour | có | 2b |
+| 1 | Hợp tác mặt đất (truyền tải) | 1.3a gán nguồn cho đích | LP tải lớn nhất | có | 2c |
+| 1 | | 1.3b lịch chuyển tiếp, năng lượng | MLBS, Mệnh đề 2; River | có | 2d |
+| 1 | | 1.3c sửa trực tuyến | takeover, Mệnh đề 3; vá còn thiếu | có | 2e |
+| 2 | Suy luận vị trí (nhận dạng) | 2.1a vị trí hiện tại | lọc Bayes, tìm mục tiêu di động | chưa có | 3a |
+| 2 | | 2.1b kiểm tra không thấy | cập nhật khi phát hiện sót | chưa có | 3d |
+| 2 | Đường bay xác minh (cấu trúc) | 2.2a xuất phát hay chờ | dừng tối ưu | chưa có | 3b |
+| 2 | | 2.2b thứ tự kiểm tra | độ trễ nhỏ nhất có trọng số (Sitters 2002) | có chính sách tham lam | 3c |
+
+Pha trước giao cho pha sau: pha 0 giao AI cell, CL, CH, cặp CGW và trọng số $w_a$; pha 1 giao điểm số và thời điểm báo cáo. Các mục bên
+dưới là bản cây trước (theo vấn đề V1–V3, mục 438–440), giữ để đối chiếu.
 
 ## Phát biểu tổng quát (mục 437)
 

@@ -29,7 +29,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/P0-MODEL-vi.md`](../paper/j1/P0-MODEL-vi.md) | J1 pha 0: mô hình giả lập | 2026-12-05 |  |
 | [`paper/j1/PLAN-K9-DATA-vi.md`](../paper/j1/PLAN-K9-DATA-vi.md) | Kế hoạch kỹ thuật: node thường gửi gì về AI node, và số critical cell tối ưu | 2026-11-20 |  |
 | [`paper/j1/PLAN-TRACKS-vi.md`](../paper/j1/PLAN-TRACKS-vi.md) | Kế hoạch J1 theo hai nhánh: lý thuyết và kỹ thuật | 2026-11-18 |  |
-| [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-11-29 |  |
+| [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-12-06 |  |
 | [`paper/j1/PROBLEMS-vi.md`](../paper/j1/PROBLEMS-vi.md) | J1 · Ba bài toán cốt lõi, phiên bản rừng (v2, đang bàn) | 2026-12-02 |  |
 | [`paper/j1/REPORT-2026-12-01-vi.md`](../paper/j1/REPORT-2026-12-01-vi.md) | Báo cáo công việc ngày 30/11 và 01/12/2026 (chatlog mục 441–449) | 2026-12-01 |  |
 | [`paper/j1/REVIEW-vi.md`](../paper/j1/REVIEW-vi.md) | Kiểm lại từng phần của mô phỏng J1 bản rừng | 2026-12-05 |  |

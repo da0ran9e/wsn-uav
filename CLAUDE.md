@@ -339,6 +339,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   luồng hoạt động và insight; lịch truyền và năng lượng để sau.
 - Mục 467: chọn CH không gom dữ liệu về trạm gốc (phân tán giữa các cell); CH không bắt buộc là CL, node mạnh được ưu tiên làm CL; chưa cần
   dời cả khối cell; tách hai thuật toán (dựng cell, chọn CH), xử lý từng phần, mỗi thuật toán một luồng riêng.
+- Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
+  layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).

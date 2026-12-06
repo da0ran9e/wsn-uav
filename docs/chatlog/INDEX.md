@@ -473,3 +473,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 465 | 2026-12-05 | yêu cầu · còn lỗi chọn CH (cụm đứt trên đồ thị CGW) thì sửa trước, rồi mới sang bước chọn AI node | [2026-12](2026-12.md) |
 | 466 | 2026-12-05 | kế hoạch · cải tiến tiếp hai thuật toán đầu pha 0 tới khi chạy ổn, trình bày luồng hoạt động và insight, kiểm các trường hợp có thể xảy ra | [2026-12](2026-12.md) |
 | 467 | 2026-12-05 | quyết định, kế hoạch · chọn CH không gom dữ liệu về trạm gốc; CH không bắt buộc là CL, node mạnh được ưu tiên làm CL; chưa cần dời cell; tách hai thuật toán, xử lý từng phần | [2026-12](2026-12.md) |
+| 468 | 2026-12-06 | bài toán · cây vấn đề theo pha và layer | [2026-12](2026-12.md) |

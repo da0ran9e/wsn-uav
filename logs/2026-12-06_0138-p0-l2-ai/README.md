@@ -14,7 +14,7 @@ tóm tắt hai thuật toán layer 1 ở mục 8.12.
 | `limits.py`, `limits.md`, `limits.json` | giới hạn của cách cũ, seed 1, H = 5: tải AI cell, gán tốt nhất cùng bộ AI cell, cell cách đúng H, mất một cặp CGW hay một AI node, CGW của AI cell, vùng đứt | 43 s | AI cell bận nhất nhận hơn trung bình 6–45 % (gán tốt nhất: 0–20 %); mất một AI node làm 29–64 cell ra ngoài H; vùng luôn liền |
 | `compare.py`, `compare.md`, `compare.json` | ba thuật toán mới so với `p0_ai.py`: hai bộ AI cell × ba cách gán (gần nhất, cân tải, theo chi phí) × đường thẳng nhất hay chia đều, 12 bản đồ × 5 seed, H = 5, ρ = 5 | 762 s | node tốn năng lượng nhất giảm còn 0,76–0,81 lần, AI node tốn nhất 0,84–0,93 lần, chặng gần như giữ nguyên, vùng luôn liền |
 | `tables.py`, `compare_table.md` | bảng theo mật độ từ `compare.json` | tức thì | bảng của P0-DEV mục 9.4 |
-| `cases_l2.py`, `cases_l2.md`, `cases_l2.json` | H = 3, 5, 8 và cắt 10, 20, 30 % cặp CGW (3 lần rút) với cả ba thuật toán, dồn thiết bị vào 5 % cell (3 lần rút) và 10 đồ thị dựng tay với thuật toán 1–2; seed 1, 12 bản đồ, 4 điểm xuất phát | đang chạy | chờ kết quả |
+| `cases_l2.py`, `cases_l2.md`, `cases_l2.json` | H = 3, 5, 8 và cắt 10, 20, 30 % cặp CGW (3 lần rút) với cả ba thuật toán, dồn thiết bị vào 5 % cell (3 lần rút) và 10 đồ thị dựng tay với thuật toán 1–2; seed 1, 12 bản đồ, 4 điểm xuất phát | 978 s | 189/190 đạt; Bàu Sấu 816/km² ở H = 3 quá 600 s vì bài phủ có chi phí nâng chậm (chạy lại: `slow_h3`) |
 | `fig.md` | `fig_ai_l2_1206.py` trên Kẻ Gỗ 200/km², seed 1 | vài giây | `paper/j1/figures/n14-ai-l2.png` và bản `-labelled` |
 
 Các thử trong lúc phát triển, chạy trong phiên, số ghi ở P0-DEV mục 9: tìm kiếm đổi chỗ chỉ một điểm xuất phát dừng ở cận cân tải 1589 ở Bàu

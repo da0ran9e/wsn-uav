@@ -14,7 +14,8 @@ Steps:
     AI cells within H of it, an LP) and then the device-weighted hops to the nearest AI cell; for each AI cell in turn the best
     swap, until a whole round finds none;
   4 starts: steps 2-3 again from other smallest sets (the set cover with every cell's cost raised by a small random amount,
-    too small to change the count), --starts sets in all;
+    too small to change the count), --starts sets in all; such a cover gets at most 60 s per piece, and a start whose cover is not
+    found in time or has more AI cells than step 2 found is dropped (the raised costs make the MILP harder, e.g. at H = 3);
   5 pick: each distinct set is handed to algorithm 2 (p0_aiassign.py, with its cost rounds) and its assignment to algorithm 3
     (p0_aicost.py); the set whose hottest node (a relay or an AI node) spends least is kept, ties to the better step-3 score.
     The bound of step 3 is only a stand-in for that energy: the hottest node sits where the flow enters an AI cell.
@@ -66,6 +67,8 @@ def cover(piece, ball, limit, rng=None):
     cost = np.ones(len(piece)) + (rng.random(len(piece)) / (2 * len(piece)) if rng is not None else 0)
     res = milp(cost, constraints=LinearConstraint(A, lb=1, ub=np.inf), integrality=np.ones(len(piece)),
                bounds=Bounds(0, 1), options=dict(time_limit=limit))
+    if res.x is None:
+        return None, int(res.status)
     return [piece[k] for k in np.flatnonzero(res.x > 0.5)], int(res.status)
 
 
@@ -133,21 +136,26 @@ def choose(cells, adj, n, H, starts=8, limit=300.0, judge=None):
     """Steps 1-5 (step 5 when judge, a function of the AI cells giving the hottest node's joules, is given). Returns the AI cells
     and a summary."""
     ball, parts = balls(cells, adj, H), pieces(cells, adj)
-    results = []
+    results, dropped = [], 0
     for k in range(starts):
         rng = np.random.default_rng(k) if k else None
         stats = collections.Counter()
         A, status = [], 0
         for p in parts:
-            s, st = cover(p, ball, limit, rng)
+            s, st = cover(p, ball, limit if k == 0 else min(limit, 60.0), rng)
+            if s is None:
+                break
             A += s
             status = max(status, st)
+        if s is None or (k and len(A) > results[0][2]["fewest"]):
+            dropped += 1
+            continue
         stats["fewest"], stats["status"] = len(A), status
         A, score = spread(A, cells, n, adj, ball, stats)
         results.append((score, A, stats))
     if judge is None:
         (L, hops), A, stats = min(results, key=lambda r: r[0])
-        return A, dict(stats, bound=L, hops=hops, starts=starts, bounds_by_start=[r[0][0] for r in results])
+        return A, dict(stats, bound=L, hops=hops, starts=starts, dropped=dropped, bounds_by_start=[r[0][0] for r in results])
     peak = {}
     for score, A, _ in results:
         if tuple(A) not in peak:
@@ -155,7 +163,7 @@ def choose(cells, adj, n, H, starts=8, limit=300.0, judge=None):
     k = min(range(len(results)), key=lambda k: (peak[tuple(results[k][1])], results[k][0]))
     (L, hops), A, stats = results[k]
     top = min(peak.values())
-    return A, dict(stats, bound=L, hops=hops, starts=starts, kept_start=k, bounds_by_start=[r[0][0] for r in results],
+    return A, dict(stats, bound=L, hops=hops, starts=starts, dropped=dropped, kept_start=k, bounds_by_start=[r[0][0] for r in results],
                    peak_by_start=[round(peak[tuple(r[1])] / top, 4) for r in results])
 
 

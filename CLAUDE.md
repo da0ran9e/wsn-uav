@@ -305,6 +305,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   mục 452).
 - Báo cáo công việc ghi vào `docs/progress/TIMELINE-vi.md`, hạn chế tạo file báo cáo mới (mục 451).
 - Viết đoạn phát biểu bài toán theo mục 8, phần "Đoạn phát biểu bài toán" (mục 426).
+- Phiên bàn thuật toán chỉ thiết kế và cải tiến thuật toán trên giấy; lập trình và chạy là việc của phiên khác, không tự chạy hay sửa mã
+  khi chưa được yêu cầu (mục 483).
 
 ### Các hướng đã đi qua (theo thời gian)
 - Mục 1–8: `uav-sar`, thử A2G và G2G trên dải node.
@@ -376,6 +378,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 479–482: kiểm từng thuật toán của layer 2, mỗi thuật toán theo khuôn: thuật toán đã cài, chỗ hở, đề xuất (mục 481). Thuật toán 1
   (chọn AI cell): bản cải tiến thử `p0_aicells2.py` kém cũ khi giữ số AI cell tối thiểu; thêm AI cell hạ node tốn nhất nhiều nhất
   (P0-DEV mục 9.7–9.8).
+- Mục 483: thuật toán 1 cải tiến bản thiết kế (P0-DEV mục 9.9): các bộ phủ tối thiểu khác nhau có kiểm soát bằng ràng buộc cấm lặp,
+  chấm thật, đổi chỗ quanh AI cell nóng, thêm AI cell cắt nhánh nóng tới khi đạt ngân sách năng lượng; chờ chốt tuổi thọ mục tiêu.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 - Mục 473: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI

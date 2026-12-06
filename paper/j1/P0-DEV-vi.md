@@ -984,7 +984,7 @@ Thời gian: khoảng 3 s ở 100 node/km², khoảng 100 s ở 816 node/km² (t
 
 Cần bạn quyết: tuổi thọ đặt trước số AI cell hay không (đề xuất a); tuổi thọ mục tiêu bao nhiêu năm; độ dư là yêu cầu hay chỉ báo số.
 
-### 9.8 Thuật toán 1 chi tiết hơn và bản cải tiến thử (mục 482)
+### 9.8 Thuật toán 1 chi tiết hơn và bản cải tiến thử (mục 482; lần chạy thử làm ngoài yêu cầu, xem mục 9.9)
 
 Log: [logs/2026-12-06_1500-l2-alg1](../../logs/2026-12-06_1500-l2-alg1/README.md). Dữ liệu đầu vào dựng lại trong phiên này (12 bản đồ gần
 đều, seed kênh 1, dựng cell và chọn CH phân tán như mục 8), vì dữ liệu của lần chạy trước nằm ở scratchpad của phiên khác.
@@ -1063,3 +1063,71 @@ Nhận xét:
    chứa node tốn nhất, để chia luồng của đúng cửa vào đó.
 3. Sửa tải cửa vào cho gần thuật toán 3 hơn: chia luồng theo cây của thuật toán 3 thay vì chia đều.
 Thời gian ước chừng 5 phút mỗi bản đồ dày; cần bạn đồng ý trước khi chạy, và chốt ngân sách năng lượng hay tuổi thọ mục tiêu.
+
+### 9.9 Thuật toán 1 cải tiến, bản thiết kế (mục 483, chưa cài)
+
+Theo mục 483: phiên bàn thuật toán chỉ cải tiến thuật toán trên giấy; lập trình và chạy là việc của phiên khác. Mục 9.8 là một lần chạy thử
+làm ngoài yêu cầu; nó để lại ba dữ kiện dùng cho bản thiết kế này:
+- node tốn nhất nằm trong AI cell (AI node hay CGW của AI cell);
+- thêm một hai AI cell hạ node tốn nhất nhiều hơn mọi cách đổi chỗ trong cùng số AI cell;
+- một đại lượng thay thế nhanh mà giả định cách gán và cách đi khác thuật toán 2 và 3 thì xếp hạng các bộ sai, nên chấm thật vẫn phải là
+  bước quyết định.
+
+#### Khái niệm
+
+- Tầm của một cell: các cell cách nó không quá số chặng tối đa (mặc định 5) trên đồ thị cặp CGW.
+- Mảnh liền: nhóm cell đi được tới nhau qua cặp CGW (mục 9.8).
+- Bộ phủ: tập AI cell mà mọi cell đều có ít nhất một AI cell trong tầm. Bộ phủ tối thiểu: bộ phủ ít AI cell nhất.
+- Chấm thật: chạy thuật toán 2 (gán, có vòng theo năng lượng) rồi thuật toán 3 (chi phí) cho một bộ, lấy năng lượng một năm của node tốn
+  nhất cho luồng bản ghi.
+- AI cell nóng: AI cell chứa node tốn nhất sau khi chấm thật.
+- Nhánh nóng: các cell mà luồng bản ghi của chúng đi qua node tốn nhất; thuật toán 3 biết điều này khi dựng cây luồng.
+- Ngân sách năng lượng: năng lượng một năm tối đa node tốn nhất được tiêu cho luồng bản ghi, suy từ tuổi thọ mục tiêu và dung lượng pin
+  (ví dụ 3 năm, pin 2 AA khoảng 30 kJ, trừ phần nền của thiết bị).
+
+#### Đầu vào, đầu ra
+
+- Đầu vào: đồ thị cặp CGW, số thiết bị mỗi cell, bảng định tuyến trong cell của layer 1, số chặng tối đa, ngân sách năng lượng, số AI cell
+  thêm tối đa, thuật toán 2 và 3 làm hàm chấm.
+- Đầu ra: tập AI cell; bảng theo từng số AI cell đã thử (năng lượng node tốn nhất, số cell mất khi hỏng một AI node); lý do dừng (đạt ngân
+  sách, hay hết số AI cell được thêm).
+
+#### Các bước
+
+1. **Tầm và mảnh liền.** Với mỗi cell, lấy tầm bằng BFS trên đồ thị cặp CGW. Tách đồ thị thành các mảnh liền; các bước sau làm riêng từng
+   mảnh rồi gộp.
+2. **Bộ phủ tối thiểu và các bộ khác nhau có kiểm soát.** Giải bài phủ tập bằng MILP như mục 9.8: mỗi cell một biến 0 hay 1, mỗi cell một
+   ràng buộc "có ít nhất một AI cell trong tầm", mục tiêu là ít AI cell nhất. Sau khi có một bộ, thêm một ràng buộc cấm lặp lại nó: trong
+   các cell của bộ vừa tìm, số cell được chọn lại không quá số AI cell trừ đi một số d (mặc định 2), rồi giải lại với ràng buộc giữ đúng số AI
+   cell tối thiểu. Lặp tới khi có 8 bộ hoặc không còn bộ nào. Cách này thay cho nhiễu ngẫu nhiên của bản cũ: mỗi bộ mới chắc chắn khác các bộ
+   trước ít nhất d AI cell.
+3. **Chấm thật từng bộ, giữ bộ tốt nhất.** Như bước 5 của bản cũ. Nhờ vậy ở số AI cell tối thiểu, bản mới không kém bản cũ.
+4. **Đổi chỗ quanh điểm nóng.** Với bộ đang giữ, tìm AI cell nóng. Ứng viên đổi là các cell kề AI cell nóng (trong 1–2 chặng) mà khi AI cell
+   nóng dời sang đó thì bộ vẫn phủ; thường dưới 20 ứng viên. Chấm thật từng ứng viên, nhận phép đổi tốt nhất nếu nó hạ node tốn nhất. Lặp
+   tới khi không còn phép đổi nào có lợi hoặc tối đa vài vòng. Bước này thay cho đổi chỗ theo cận cân tải của bản cũ: chỉ đổi ở chỗ nóng
+   thật, và chấm bằng chi phí thật.
+5. **Kiểm ngân sách.** Node tốn nhất không quá ngân sách thì dừng, trả bộ đang giữ.
+6. **Thêm một AI cell nhắm vào nhánh nóng.** Ứng viên là các cell thuộc nhánh nóng, xếp theo lượng luồng chúng mang (cell gần AI cell nóng
+   mang nhiều nhất). Lấy khoảng 8 cell đầu, thêm thử từng cell làm AI cell mới, chấm thật, giữ cell làm node tốn nhất thấp nhất. Cell mới
+   cắt nhánh nóng thành hai vùng, nên luồng qua cửa vào đang quá tải giảm. Quay lại bước 4 với bộ mới, rồi bước 5.
+7. **Dừng khi hết số AI cell được thêm.** Nếu đã thêm tới giới hạn mà chưa đạt ngân sách, trả bộ tốt nhất và báo rõ chưa đạt. Phần đỉnh
+   năng lượng còn lại khi đó thuộc layer 3: chọn node làm AI node, thêm cặp CGW ở cửa vào, xoay vai node chuyển tiếp.
+8. **Ghi bảng và độ dư.** Với mỗi số AI cell đã thử, ghi năng lượng node tốn nhất và số cell mất khi hỏng một AI node (cell chỉ có đúng một
+   AI cell trong tầm). Nếu bạn chọn độ dư là yêu cầu, đổi ràng buộc ở bước 2 thành "có ít nhất hai AI cell trong tầm" cho mọi cell hoặc cho
+   các cell có nhiều thiết bị.
+
+#### Chi phí tính, ước lượng
+
+Mỗi lần chấm thật mất cỡ vài giây tới khoảng 10 s ở bản đồ dày (mục 9.3). Bước 3 tốn 8 lần chấm; bước 4 tốn dưới 20 lần mỗi vòng; bước 6 tốn
+khoảng 8 lần mỗi AI cell thêm. Với 4 AI cell thêm và 2 vòng đổi chỗ mỗi lần, cỡ 200 lần chấm, tức vài phút tới nửa giờ ở bản đồ dày. Nếu cần
+nhanh hơn: giảm số vòng đổi chỗ, hoặc chấm thuật toán 2 không có vòng theo năng lượng ở bước 4 và chỉ chấm đủ ở bộ cuối mỗi số AI cell.
+
+#### Việc cần layer 1 làm thêm
+
+Chọn node nào trong AI cell làm AI node (đề xuất e của mục 9.7) cần bảng định tuyến có đường từ mọi node trong cell tới node đó. Hiện bảng
+chỉ có đường tới CL và CGW. Nếu layer 1 tính thêm đường tới vài node ứng viên trong mỗi cell, bước 4 có thể đổi cả vị trí AI node trong cell.
+
+#### Cần bạn quyết
+
+- Tuổi thọ mục tiêu (từ đó ra ngân sách năng lượng), và số AI cell thêm tối đa chấp nhận được.
+- Độ dư: chỉ báo số, hay đặt thành yêu cầu ở bước 2.

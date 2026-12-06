@@ -488,3 +488,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 480 | 2026-12-06 | kế hoạch · cài thử thuật toán chọn CH tập trung (REVIEW mục 4.9), báo cáo tiến độ trong lúc làm, hình từng bước; chỉ làm thuật toán này | [2026-12](2026-12.md) |
 | 481 | 2026-12-06 | kế hoạch · kiểm từng thuật toán layer 2: thuật toán đã cài, chỗ hở, đề xuất | [2026-12](2026-12.md) |
 | 482 | 2026-12-06 | yêu cầu · giải thích mảnh liền, bài MILP; thử cải tiến thuật toán chọn AI cell và mô tả chi tiết | [2026-12](2026-12.md) |
+| 483 | 2026-12-06 | quy tắc · phiên này chỉ cải tiến thuật toán trên giấy; lập trình và chạy là việc của phiên khác | [2026-12](2026-12.md) |

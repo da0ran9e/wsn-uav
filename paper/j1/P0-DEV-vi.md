@@ -926,3 +926,58 @@ Việc còn mở:
    được dùng một đường bay ước lượng, nên ước lượng được mỗi AI cell còn thiếu bao nhiêu gói sau một lượt bay và mạng mặt đất phải chuyển
    bao xa. Khi đó thuật toán 1 và 2 sẽ chấm theo chi phí đó thay cho năng lượng luồng nền, còn thuật toán 3 hiện nay chuyển sang layer 3.
 5. Mục 470 cho chọn CH chỉ trong số node có LoRa; ứng viên CH hiện là node mạnh, vốn có LoRa (mục 460), nên chưa phải sửa gì ở layer 2.
+
+### 9.7 Kiểm lại thuật toán 1, chọn AI cell (mục 479, đề xuất, chưa sửa mã)
+
+Đọc lại `p0_aicells.py` theo cách đã làm với thuật toán chia cụm (REVIEW mục 4): nêu yêu cầu, xem thuật toán đáp ứng tới đâu, chỉ ra chỗ hở,
+đề xuất sửa. Thuật toán 2 và 3 kiểm ở các mục sau.
+
+Khái niệm dùng ở đây:
+- Bộ phủ: tập AI cell sao cho mọi cell cách một AI cell không quá H chặng trên đồ thị cặp CGW.
+- Bộ phủ tối thiểu: bộ phủ ít AI cell nhất; có thể có nhiều bộ cùng số đó.
+- Cận cân tải (bước 3 của thuật toán): số thiết bị lớn nhất một AI cell phải nhận nếu thiết bị của mỗi cell được chia tuỳ ý cho các AI cell trong
+  H chặng; tính bằng một bài LP nhỏ.
+- Cửa vào AI cell: các cặp CGW nối AI cell với cell kề và đường từ các CGW đó tới AI node trong cell; mọi bản ghi của vùng đi qua đây.
+
+#### Yêu cầu, theo mức ưu tiên (đề xuất)
+
+| Mức | Yêu cầu | Thuật toán hiện nay |
+|---|---|---|
+| cứng | A1. Mọi cell cách AI cell của nó không quá H chặng trên đồ thị cặp CGW có thật | có (bước 2, kiểm 190 trường hợp) |
+| cứng | A2. AI cell là cell có thiết bị (AI node loại b đặt được ở mọi cell) | có |
+| ưu tiên 1 | A3. Tuổi thọ: node tốn nhất cho luồng bản ghi đủ sống tới tuổi thọ mục tiêu | chỉ gián tiếp: bước 5 chọn bộ có node tốn nhất ít tốn nhất, trong số bộ phủ tối thiểu |
+| ưu tiên 2 | A4. Ít AI cell (giá thiết bị và công lắp) | đặt lên trên hết: số AI cell luôn bằng bộ phủ tối thiểu |
+| ưu tiên 3 | A5. Mất một AI node thì ít cell ra ngoài H chặng | chưa xét; hiện 29–64 cell ra ngoài (mục 9.2 điểm 4) |
+| ưu tiên 4 | A6. Thuận cho pha 1: AI cell gần trục của tour ước lượng (REVIEW mục 4.3) | chưa xét |
+| ưu tiên 5 | A7. Bộ nhớ AI node đủ cho bản ghi của vùng | chưa xét (bộ nhớ chưa có số) |
+
+Thứ tự A3 trước A4 là đề xuất của tôi, cần bạn chốt: thuật toán hiện nay làm ngược lại.
+
+#### Chỗ hở
+
+1. Số AI cell bị khoá ở mức tối thiểu. Mục 9.6 cho thấy node tốn nhất luôn nằm ở cửa vào AI cell, nên thêm một AI cell sẽ chia luồng cho
+   thêm một cửa vào. Có thể một AI node thêm kéo dài tuổi thọ cả mạng nhiều hơn mọi phép đổi chỗ trong cùng số AI cell, nhưng thuật toán không
+   bao giờ thử. Chưa có số đo cho việc này.
+2. Bước 3 tối ưu một đại lượng thay thế yếu. Cận cân tải tính theo số thiết bị, trong khi chính mục 9.4 đo được cân số thiết bị chỉ hạ node
+   tốn nhất 0–8 %. Cái quyết định là cửa vào: AI cell có ít cặp CGW, hoặc CGW không nối thẳng tới AI node, thì dồn luồng vào ít node. Bước 3
+   không nhìn thấy điều này.
+3. Bước 5 chấm bằng năng lượng thật nhưng chỉ trên tối đa 8 bộ, các bộ này lại được chọn theo đại lượng thay thế ở bước 3. Mục 9.4 cho thấy
+   các bộ phủ tối thiểu chênh nhau tới 30 % ở node tốn nhất, nên 8 bộ có thể bỏ sót bộ tốt.
+4. Vị trí AI node trong cell lấy theo CL có sẵn (mục 9.6 điểm 2). Chọn node nào làm AI node đổi hẳn cửa vào, nhưng việc này nằm ngoài
+   thuật toán.
+5. Không có độ dư: một AI node hỏng là cả vùng mất nhận dạng.
+6. Không dùng thông tin của layer 1 hướng tập trung: trục và tour ước lượng (REVIEW mục 4.9), cũng như CH đã chọn.
+
+#### Đề xuất sửa
+
+1. Đổi đích từ "ít AI cell nhất" sang "ít AI cell nhất mà vẫn đủ tuổi thọ mục tiêu". Tuổi thọ mục tiêu là tham số, ví dụ 3 năm với pin 2 AA
+   khoảng 30 kJ, tức node tốn nhất không quá khoảng 10 kJ một năm cho mọi việc. Thuật toán thử số AI cell từ mức tối thiểu tăng dần, dừng ở số
+   đầu tiên đạt tuổi thọ, và in bảng "số AI cell, năng lượng node tốn nhất, số cell mất khi hỏng một AI node" để người dùng thấy cái giá.
+2. Thay đại lượng thay thế ở bước 3 bằng tải mỗi cửa vào: số thiết bị của vùng chia cho số đường vào AI node (số cặp CGW của AI cell, giảm
+   khi CGW không nối thẳng tới AI node), nhân ETX trung bình của các đường đó. Đại lượng này tính nhanh từ bảng định tuyến của layer 1 và
+   bám đúng chỗ node tốn nhất nằm.
+3. Đưa việc chọn node làm AI node vào thuật toán: trong mỗi AI cell, chọn node có tổng ETX tới các CGW của cell nhỏ nhất.
+4. Bước 5 chấm nhiều bộ hơn bằng cách giữ đại lượng thay thế mới cho vòng lọc nhanh, rồi chỉ đưa vài bộ tốt nhất qua thuật toán 2 và 3.
+5. Thêm hai khoản phụ, bật được bằng tham số: số cell mất khi hỏng một AI node (A5) và khoảng cách từ AI cell tới tour ước lượng (A6).
+
+Cần bạn quyết: thứ tự A3 và A4; tuổi thọ mục tiêu; có đặt yêu cầu độ dư A5 hay chỉ báo số.

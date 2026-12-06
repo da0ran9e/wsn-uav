@@ -475,3 +475,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 467 | 2026-12-05 | quyết định, kế hoạch · chọn CH không gom dữ liệu về trạm gốc; CH không bắt buộc là CL, node mạnh được ưu tiên làm CL; chưa cần dời cell; tách hai thuật toán, xử lý từng phần | [2026-12](2026-12.md) |
 | 468 | 2026-12-06 | bài toán · cây vấn đề theo pha và layer | [2026-12](2026-12.md) |
 | 469 | 2026-12-06 | câu hỏi · trạm gốc chọn CH và cụm thuận tiện cho đường bay pha 1 | [2026-12](2026-12.md) |
+| 470 | 2026-12-06 | quyết định, quy tắc · khảo sát cả chọn cụm tập trung; pha 0 được ước lượng đường bay; CH chỉ từ node có LoRa; hình nội bộ có chữ được nếu tái tạo hoặc sửa được | [2026-12](2026-12.md) |

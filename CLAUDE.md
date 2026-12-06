@@ -100,7 +100,8 @@ Log viết dạng `.md` cho dễ đọc (mục 106): mỗi bước một file `<
 **Lưu ảnh (mục 131):** mọi ảnh sinh ra từ bản build, visualize hay chương trình giả lập đều commit vào
 `docs/figures/` của module tương ứng (kể cả ảnh tạm, vì container bị xoá khi session dừng). Ảnh tạo không có
 chữ (mục 63) để dễ dùng lại; hình đưa người dùng xem, trong chat hay trong tài liệu, là bản không chữ, còn màu, nét và trục giải
-thích bằng chú thích chữ (mục 456); bản có nhãn trục cho paper lưu riêng. Tên file mô tả nội dung (ví dụ
+thích bằng chú thích chữ (mục 456); bản có nhãn trục cho paper lưu riêng. Sơ đồ và hình làm tài liệu nội bộ được có chữ, miễn tái
+tạo được (có script sinh) hoặc sửa được (có tệp nguồn, ví dụ `.drawio`), và tệp nguồn được commit cạnh hình (mục 470). Tên file mô tả nội dung (ví dụ
 `c3-step4-circle-window.png`, không dùng `out1.png`). Mỗi thư mục `figures/` có `INDEX.md`, mỗi ảnh một dòng:
 tên file, mô tả trực quan một câu, lệnh hoặc script sinh ra, tham số chính (bản đồ, seed, binary), ngày, commit.
 Chỉ áp dụng cho ảnh mới; ảnh cũ không đổi tên hay xoá.
@@ -281,7 +282,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 
 ### Quy tắc đã chốt (ngoài các mục 6–8)
 - Chỉ dùng ảnh không chữ cho người dùng, kể cả hình trong tài liệu (giải thích màu, nét bằng chú thích chữ); bản có nhãn lưu riêng;
-  mọi hình làm ra đều commit kèm mô tả trong `figures/INDEX.md` (mục 63, 131, 456).
+  mọi hình làm ra đều commit kèm mô tả trong `figures/INDEX.md` (mục 63, 131, 456). Ngoại lệ: sơ đồ, hình làm tài liệu nội bộ được có
+  chữ nếu tái tạo hoặc sửa được (mục 470).
 - Không sửa đề xuất `research_notes/proposal/SIGDROP-PROPOSAL-vi.md` từ việc thử nghiệm; thử nghiệm ghi file riêng (mục 303).
 - PDF và toàn văn bài báo không commit vào repo này (repo công khai); toàn văn và bản dịch chỉ để ở repo riêng `da0ran9e/sigdrop-fulltext`,
   không chép nội dung sang đây (mục 311, 401–403, 442–443).
@@ -320,7 +322,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   (Kẻ Gỗ, Algonquin, đối chứng Bàu Sấu); R chung cả mạng, chọn theo chất lượng kênh và mật độ, không cố giữ 100 m (mục 444–447); kênh G2G
   rừng theo Azevedo 2011; pha 2 để sau; chưa chạy pha 1, hoàn thiện pha 0 trước (mục 448).
 - Mục 449–452: AI node loại b (chạy pin, chip AI tiết kiệm, đặt được ở mọi cell), H là tham số tự chỉnh (mặc định 5) (mục 449); pha 0
-  một chiều, không dựa vào đường bay, kế hoạch bay tính sau và không quay lại sửa pha 0 (mục 451, thay tiền đề "lặp P0–P1" của mục 415);
+  một chiều, không dựa vào đường bay, kế hoạch bay tính sau và không quay lại sửa pha 0 (mục 451, thay tiền đề "lặp P0–P1" của mục 415;
+  thay một phần bởi mục 470: vẫn một chiều nhưng pha 0 được dùng một đường bay ước lượng trước);
   mô hình năng lượng đầy đủ, mở rộng được nhiều mức chi tiết, module ns-3 `wsn-energy` (mục 451–452, `paper/j1/ENERGY-MODEL-vi.md`).
 - Mục 453: thêm phần tóm tắt này.
 - Mục 454: bàn chia mỗi pha theo layer. Pha 1: nhận dạng, đường bay, hợp tác mặt đất (theo lớp 1, 2, 3 cũ). Đề xuất pha 0: tổ chức
@@ -339,6 +342,9 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   luồng hoạt động và insight; lịch truyền và năng lượng để sau.
 - Mục 467: chọn CH không gom dữ liệu về trạm gốc (phân tán giữa các cell); CH không bắt buộc là CL, node mạnh được ưu tiên làm CL; chưa cần
   dời cả khối cell; tách hai thuật toán (dựng cell, chọn CH), xử lý từng phần, mỗi thuật toán một luồng riêng.
+- Mục 469–470: chọn cụm thuận tiện cho đường bay pha 1: khảo sát song song hướng tập trung (trạm gốc chọn cụm, được dùng đường bay
+  ước lượng ở pha 0, pha 0 vẫn một chiều) và hướng phân tán; CH chỉ chọn trong số node có LoRa; hình nội bộ có chữ được nếu tái tạo
+  hoặc sửa được.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 
@@ -356,7 +362,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   trung bình trong cell không quá 10 % so với node tốt nhất (node mạnh nới tới 30 %, mục 467); trạm gốc chọn CH bằng k-medoids có sức
   chứa, tâm ở cell có ứng viên, cụm liền, số cell mỗi cụm gần bằng nhau; từ mục 465 chạy trên đồ thị cặp CGW có thật, sau khi dựng cell
   (thay bởi mục 467: các cell chọn cụm và CH phân tán qua cặp CGW, không qua trạm gốc; CH là node mạnh của cell tâm, không bắt buộc là
-  CL; `paper/j1/analysis/p0_ch.py`).
+  CL; `paper/j1/analysis/p0_ch.py`). Mục 470: chọn phân tán chỉ là một hướng; hướng chọn cụm tập trung tại trạm gốc vẫn được khảo sát,
+  kể cả chọn cụm theo đường bay ước lượng; chỉ một số node có LoRa được làm CH.
   Dựng cell chịu mất khung: bản tin hàng xóm gửi hai lần, quảng bá theo vùng phủ rồi vá tối đa ba vòng; chọn CH chạy riêng từng mảnh đồ
   thị, K không vượt số cell ứng viên, mỗi cụm giữ cell ứng viên cuối (mục 466).
 - Chọn AI node (mục 464): trạm gốc chọn AI cell sau khi lưới cell và cụm đã dựng và mạng đã chạy một thời gian, trên dữ liệu đo được;

@@ -21,6 +21,7 @@ kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 b�
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 06/12 | 488 | Kiểm lần cài thử chia cụm, chọn CH tập trung | Bản cài khớp mục 4.9; Y6 đo trên chính tour dùng để cắt nên chưa kiểm được; chuỗi LoRa chỉ qua cụm liền trước, chưa lộ nhờ giả định node đặt cao nghe 5 km; tầm và dung lượng LoRa lấy ở hai SF khác nhau; cỡ đích chưa có lý do ở pha 0 | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 4.11 |
 | 06/12 | 487 | Cài đặt thuật toán chọn AI cell theo P0-DEV mục 9.10 (hai bản heuristic và bộ giải), báo cáo từng bước kèm hình | bước 2: bản bộ giải luôn ra số AI cell tối thiểu, bản heuristic thừa 1 ở 5/12 bản đồ; Kẻ Gỗ 200: bản bộ giải đạt ngân sách 10 kJ ở 9 AI cell, heuristic ở 10; chờ đồng ý chạy 12 bản đồ | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.11, [log](../../logs/2026-12-06_1646-l2-alg1-910/README.md) |
 | 06/12 | 486 | Thuật toán 1 layer 2, phát biểu đầy đủ hai bản (heuristic, bộ giải) để giao cài đặt | Hai bản chỉ khác bước tìm bộ phủ tối thiểu; kèm tham số, giao diện cần thêm ở thuật toán 3, bộ kiểm | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.10 |
 | 06/12 | 484–485 | Bộ giải MILP của thuật toán 1: độ tin cậy, lời giải đầu, phương án dự phòng (thiết kế) | Heuristic tham lam, bỏ thừa, gộp cặp làm lời giải đầu; scipy không nạp được nên dùng highspy; bảng giới hạn của bộ giải và luồng chọn lời giải | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.9 |

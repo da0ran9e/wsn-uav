@@ -493,3 +493,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 485 | 2026-12-06 | câu hỏi · nạp heuristic làm lời giải đầu cho MILP; giới hạn của bộ giải và heuristic làm phương án dự phòng | [2026-12](2026-12.md) |
 | 486 | 2026-12-06 | yêu cầu · phát biểu lại thuật toán chọn AI cell hai phiên bản heuristic và bộ giải trước khi giao cài đặt | [2026-12](2026-12.md) |
 | 487 | 2026-12-06 | yêu cầu · cài đặt lại thuật toán chọn AI cell theo P0-DEV mục 9.10, báo cáo từng bước kèm hình như mục 480 | [2026-12](2026-12.md) |
+| 488 | 2026-12-06 | yêu cầu · xem qua phần cài thuật toán chia cụm, chọn CH tập trung (REVIEW mục 4.10) | [2026-12](2026-12.md) |

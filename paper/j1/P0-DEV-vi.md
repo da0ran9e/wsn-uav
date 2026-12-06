@@ -1149,3 +1149,65 @@ chỉ có đường tới CL và CGW. Nếu layer 1 tính thêm đường tới 
 - Đề xuất: giữ MILP cho bước tìm số AI cell ít nhất, vì nó nhanh ở cỡ bài này và cho đúng số tối ưu làm mốc. Dùng heuristic tham lam theo hai
   cách: làm lời giải khởi đầu cho MILP (bộ giải dừng sớm hơn), và làm phương án dự phòng khi MILP chạm giới hạn thời gian, kèm báo khoảng cách
   giữa số AI cell của heuristic và cận dưới LP. Phần còn lại của thuật toán 1 (đổi chỗ, thêm AI cell) vốn là heuristic, nên không cần MILP ở đó.
+
+#### Lời giải đầu cho MILP và phương án dự phòng (mục 485)
+
+Khái niệm dùng ở đây:
+- Lời giải đầu: một bộ phủ khả thi nạp cho bộ giải trước khi chạy. Bộ giải coi nó là lời giải tốt nhất đang có, nên ngay từ đầu đã bỏ được
+  mọi nhánh không thể ít AI cell hơn nó.
+- Cận dưới làm tròn: giá trị bài LP nới (mục 9.8) làm tròn lên số nguyên. Mục tiêu là số AI cell, luôn nguyên, nên không bộ phủ nào ít hơn số này.
+- Khoảng cách theo AI cell: số AI cell của lời giải tốt nhất trừ cận dưới làm tròn. Bằng 0 là tối ưu; bằng 2 nghĩa là lời giải thừa nhiều nhất
+  2 AI cell. Báo theo AI cell dễ đọc hơn phần trăm.
+
+Heuristic sinh lời giải đầu, chạy trong từng mảnh liền:
+1. Tham lam: lặp lại, chọn cell phủ thêm được nhiều cell chưa phủ nhất; hoà thì chọn cell có nhiều thiết bị chưa phủ hơn, còn hoà nữa thì theo
+   thứ tự cell cố định để chạy lại ra cùng kết quả.
+2. Bỏ thừa: duyệt các AI cell theo thứ tự ngược với lúc chọn, bỏ AI cell nào mà mọi cell nó phủ đều đã có AI cell khác phủ. Tham lam hay chọn
+   thừa ở những bước đầu, bước này gỡ phần đó.
+3. Gộp hai thành một: với mỗi cặp AI cell cách nhau không quá 2H chặng, lấy các cell chỉ hai AI cell này phủ; nếu có một cell phủ được hết
+   chúng thì thay cả hai bằng cell đó. Lặp tới khi không gộp được nữa.
+
+Ba bước tốn cỡ phần nghìn tới phần trăm giây ở 904 cell, không đáng kể so với MILP.
+
+Cách nạp lời giải đầu:
+- Kiểm trước khi gọi MILP: giải bài LP nới (dưới 1 s). Nếu số AI cell của heuristic bằng cận dưới làm tròn thì heuristic đã tối ưu, có chứng
+  nhận, bỏ qua MILP.
+- `scipy.optimize.milp` (bản 1.18.1 đang cài) không có chỗ nạp lời giải đầu: tuỳ chọn chỉ gồm `disp`, `node_limit`, `presolve`, `time_limit`,
+  `mip_rel_gap`. Có hai cách:
+  - Dùng `highspy`, giao diện Python chính thức của HiGHS (chưa cài, cài bằng pip), gọi `setSolution` để nạp bộ phủ của heuristic rồi mới giải.
+    Đây là cách đúng nghĩa lời giải đầu, và nên dùng.
+  - Giữ scipy, thêm ràng buộc tổng các biến không quá số AI cell của heuristic trừ 1, tức chỉ hỏi bộ giải có bộ phủ nào ít hơn heuristic không.
+    Bộ giải báo vô nghiệm thì heuristic là tối ưu (cũng là một chứng nhận); chạm trần mà không tìm được thì dùng heuristic. Cách này không cần
+    thư viện mới, nhưng bộ giải không cầm sẵn bộ phủ nào, và chứng minh vô nghiệm có thể lâu ngang chứng minh tối ưu.
+- Ở bước sinh các bộ phủ tối thiểu khác nhau bằng ràng buộc cấm lặp (mục 9.9, bước 1), lời giải đầu cho bài sau là bộ trước đã qua vài phép đổi
+  giữ phủ sao cho khác bộ trước ít nhất 2 AI cell; không tìm được bộ như vậy thì không nạp.
+
+Thuật toán cũ lấy điểm xuất phát khác bằng cách cộng nhiễu nhỏ vào chi phí. Mục tiêu khi đó không còn nguyên, nên bộ giải không dùng được việc làm
+tròn cận dưới để đóng khoảng cách và phải phân biệt các bộ chỉ chênh nhau phần nghìn. Đây có thể là lý do bài có nhiễu ở H = 3 chạm trần trong khi
+bài không nhiễu chỉ mất 25 s (mục 9.5); chưa kiểm. Ràng buộc cấm lặp của mục 9.9 giữ mục tiêu nguyên nên không mắc chỗ này.
+
+Giới hạn của bộ giải, mỗi giới hạn kèm dấu hiệu và cách xử lý:
+
+| Giới hạn | Dấu hiệu | Xử lý |
+|---|---|---|
+| Thời gian: NP-khó nên có bài chạy rất lâu | trạng thái 1, có lời giải | lấy bộ ít AI cell hơn giữa bộ giải và heuristic; báo khoảng cách theo AI cell, cận dưới lấy từ `mip_dual_bound` |
+| | trạng thái 1, không có lời giải | dùng heuristic, báo khoảng cách so với cận dưới LP |
+| Kết quả phụ thuộc máy: cùng trần thời gian, máy chậm dừng ở lời giải kém hơn | khó thấy, chỉ lộ khi so hai lần chạy | trong thí nghiệm, đặt trần theo số nút (`node_limit`) thay cho thời gian; số nút không phụ thuộc máy nên chạy lại ra cùng kết quả |
+| Bộ nhớ: cây nhánh phình ở bài lớn | trạng thái 4, hay tiến trình bị dừng | dùng heuristic; chạy lại với trần số nút nhỏ hơn |
+| Cỡ bài: tầm H chứa tới 3H² + 3H + 1 cell, nên số phần tử khác 0 tăng theo bình phương H; H nhỏ thì cần nhiều AI cell và có nhiều bộ gần bằng nhau, bài khó hơn | thời gian tăng nhanh khi giảm H hay mở rộng miền | đã đo: H = 5 tới 14,5 s; H = 3 tới 25 s, có nhiễu thì chạm trần 60 s. Chưa có số cho H = 2 hay miền lớn hơn 25 km²; trước khi chạy dải tham số mới thì đo thời gian một bản đồ lớn nhất trước |
+| Dung sai: bộ giải dừng khi khoảng cách tương đối dưới `mip_rel_gap` (mặc định 0,0001) | không có | với mục tiêu nguyên 5–40 AI cell, dung sai này nhỏ hơn 1 AI cell nên "tối ưu" là tối ưu thật. Thuật toán 2 dùng 1 %, khi đó phải báo khoảng cách |
+| Không lặp lại giữa phiên bản: đổi phiên bản HiGHS hay số luồng có thể ra bộ phủ tối ưu khác, cùng số AI cell | bộ AI cell khác giữa hai lần chạy | ghi phiên bản scipy hay highspy vào log; so kết quả bằng số AI cell và năng lượng, không bằng danh sách cell |
+
+Luồng chọn lời giải trong mỗi mảnh liền:
+1. Chạy heuristic ba bước được bộ phủ của heuristic; giải bài LP nới được cận dưới làm tròn.
+2. Hai số bằng nhau: dùng bộ của heuristic, ghi nguồn "heuristic, tối ưu".
+3. Ngược lại: chạy MILP có nạp lời giải đầu, trần thời gian mặc định 300 s cho bài đầu (trong thí nghiệm dùng trần số nút).
+4. Bộ giải báo tối ưu: dùng lời giải của bộ giải.
+5. Chạm trần: dùng bộ ít AI cell hơn giữa bộ giải và heuristic, ghi nguồn "chạm trần" cùng khoảng cách theo AI cell.
+6. Trạng thái khác hay lỗi: dùng bộ của heuristic, ghi khoảng cách so với cận dưới.
+7. Mọi trường hợp đều ghi vào bảng đầu ra: nguồn lời giải, số AI cell, cận dưới, khoảng cách, thời gian, số nút, phiên bản bộ giải.
+
+Khoảng cách khác 0 ít ảnh hưởng tới kết quả cuối của thuật toán 1, vì số AI cell tối thiểu chỉ là điểm xuất phát; các bước sau vẫn thêm AI cell
+tới khi node tốn nhất đạt ngân sách năng lượng. Thứ bị ảnh hưởng là con số "thêm bao nhiêu AI cell so với tối thiểu" trong bảng kết quả, nên con
+số đó tính so với cận dưới làm tròn, không so với lời giải. Bài MILP của thuật toán 2 (cân tải có ràng buộc vùng liền) dùng được cùng cách,
+lời giải đầu là gán mỗi cell về AI cell gần nhất rồi sửa cho liền; phần đó bàn khi kiểm thuật toán 2.

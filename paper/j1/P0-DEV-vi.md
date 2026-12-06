@@ -1049,7 +1049,7 @@ Nhận xét:
   hai bản đồ thì năm node tốn nhất đều nằm trong AI cell (AI node hay CGW, `07-hotspot.txt`). Nhưng nó giả định gán gần nhất và chia đều qua
   cửa vào, khác cách thuật toán 2 gán theo năng lượng và thuật toán 3 dựng cây luồng, nên xếp hạng các bộ sai. Thêm nữa, phép đổi có ép chỉ
   ra 3–6 bộ khác nhau, ít hơn 8 bộ của cách cũ.
-- Thêm AI cell là đòn bẩy lớn. So với cách cũ, thêm 1 AI cell hạ node tốn nhất 6–21 % (trừ Algonquin 400), thêm 2 AI cell hạ 12–38 %. Số cell
+- Thêm AI cell hạ node tốn nhất nhiều hơn mọi cách đổi chỗ. So với cách cũ, thêm 1 AI cell hạ node tốn nhất 6–21 % (trừ Algonquin 400), thêm 2 AI cell hạ 12–38 %. Số cell
   mất khi hỏng một AI node cũng giảm, ví dụ Bàu Sấu 100 từ 36 xuống 4 khi có 5 AI cell.
 - Ngân sách 10 kJ một năm đạt ở cả 6 bản đồ 100 và 200/km² với 2–3 AI cell thêm; ở 400 và 816/km² chưa đạt sau 4 AI cell thêm (tốt nhất
   10,2–17,1 kJ).

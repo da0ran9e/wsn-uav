@@ -21,6 +21,7 @@ kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 b�
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 06/12 | 486 | Thuật toán 1 layer 2, phát biểu đầy đủ hai bản (heuristic, bộ giải) để giao cài đặt | Hai bản chỉ khác bước tìm bộ phủ tối thiểu; kèm tham số, giao diện cần thêm ở thuật toán 3, bộ kiểm | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.10 |
 | 06/12 | 484–485 | Bộ giải MILP của thuật toán 1: độ tin cậy, lời giải đầu, phương án dự phòng (thiết kế) | Heuristic tham lam, bỏ thừa, gộp cặp làm lời giải đầu; scipy không nạp được nên dùng highspy; bảng giới hạn của bộ giải và luồng chọn lời giải | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.9 |
 | 06/12 | 483 | Thuật toán 1 layer 2 cải tiến, bản thiết kế (không chạy) | 8 bước: bộ phủ khác nhau có kiểm soát, chấm thật, đổi chỗ quanh AI cell nóng, thêm AI cell cắt nhánh nóng tới ngân sách năng lượng | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.9 |
 | 06/12 | 482 | Thuật toán 1 layer 2: giải thích mảnh liền và MILP, bản cải tiến thử trên 12 bản đồ | cùng số AI cell thì bản thử kém cũ ở 8/12 bản đồ; thêm 1–2 AI cell hạ node tốn nhất 6–38 % và giảm số cell mất khi hỏng một AI node; ngân sách 10 kJ/năm đạt ở 100–200/km² | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.8, [log](../../logs/2026-12-06_1500-l2-alg1/README.md) |

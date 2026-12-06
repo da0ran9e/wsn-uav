@@ -1211,3 +1211,165 @@ Khoảng cách khác 0 ít ảnh hưởng tới kết quả cuối của thuật
 tới khi node tốn nhất đạt ngân sách năng lượng. Thứ bị ảnh hưởng là con số "thêm bao nhiêu AI cell so với tối thiểu" trong bảng kết quả, nên con
 số đó tính so với cận dưới làm tròn, không so với lời giải. Bài MILP của thuật toán 2 (cân tải có ràng buộc vùng liền) dùng được cùng cách,
 lời giải đầu là gán mỗi cell về AI cell gần nhất rồi sửa cho liền; phần đó bàn khi kiểm thuật toán 2.
+
+### 9.10 Thuật toán 1, phát biểu đầy đủ hai phiên bản để giao cài đặt (mục 486, chưa cài)
+
+Mục này gộp mục 9.9 và phần bộ giải (mục 484–485) thành một bản phát biểu đủ để phiên cài đặt làm theo mà không phải đọc lại các mục trước.
+Có hai phiên bản. Bản heuristic không gọi bộ giải nào trong thuật toán 1. Bản bộ giải dùng MILP cho phần tìm bộ phủ tối thiểu, heuristic làm
+lời giải đầu và phương án dự phòng. Hai bản chỉ khác ở bước 2; các bước còn lại vốn là heuristic và giống hệt nhau.
+
+#### Khái niệm
+
+- Tầm của một cell: các cell cách nó không quá số chặng tối đa trên đồ thị cặp CGW.
+- Mảnh liền: nhóm cell đi được tới nhau qua cặp CGW.
+- Bộ phủ: tập AI cell mà mọi cell có ít nhất một AI cell trong tầm. Bộ phủ tối thiểu là bộ ít AI cell nhất.
+- Phép đổi giữ phủ: thay một AI cell bằng một cell khác mà bộ vẫn là bộ phủ. Cell thay được phải nằm trong tầm của mọi cell mà chỉ AI cell bị
+  thay phủ.
+- Chấm thật: chạy thuật toán 2 rồi thuật toán 3 cho một bộ AI cell, lấy năng lượng một năm của node tốn nhất cho luồng bản ghi.
+- AI cell nóng: AI cell chứa node tốn nhất sau khi chấm thật.
+- Nhánh nóng: các cell có luồng bản ghi đi qua node tốn nhất.
+- Ngân sách năng lượng: năng lượng một năm tối đa node tốn nhất được tiêu cho luồng bản ghi.
+- Cận dưới: số AI cell mà không bộ phủ nào ít hơn được. Bản bộ giải lấy từ bài LP nới; bản heuristic lấy từ tập cell rời (dưới đây).
+- Tập cell rời: các cell từng đôi cách nhau hơn hai lần số chặng tối đa. Tầm của chúng không chồng nhau, nên mỗi cell cần một AI cell riêng, và
+  số cell của tập là một cận dưới.
+
+#### Đầu vào, đầu ra, tham số
+
+Đầu vào: đồ thị cặp CGW có thật, số thiết bị mỗi cell, bảng định tuyến trong cell của layer 1, thuật toán 2 và 3 làm hàm chấm.
+
+Thuật toán 3 phải trả thêm hai thứ mà bản hiện tại chưa trả: node tốn nhất nằm ở cell nào, và danh sách cell nguồn có luồng đi qua node đó
+kèm lượng luồng của từng cell.
+
+Đầu ra:
+- tập AI cell, kèm cờ AI cell trùng cell tâm cụm;
+- bảng theo từng số AI cell đã thử, ghi năng lượng node tốn nhất, AI cell nóng, số cell mất khi hỏng một AI node (lớn nhất và trung bình);
+- lý do dừng: đạt ngân sách, hay hết số AI cell được thêm;
+- cận dưới và khoảng cách theo AI cell ở bước 2, cùng nguồn của bộ phủ (heuristic, MILP tối ưu, MILP chạm trần);
+- số lần chấm thật, thời gian từng bước, hạt ngẫu nhiên, phiên bản bộ giải.
+
+| Tham số | Mặc định | Dùng ở |
+|---|---|---|
+| số chặng tối đa | 5 | mọi bước |
+| ngân sách năng lượng | chờ bạn quyết | bước 5 |
+| số AI cell thêm tối đa | chờ bạn quyết, tạm 4 | bước 7 |
+| độ dư (báo số hay yêu cầu phủ hai lần) | báo số | bước 2, 8 |
+| số bộ phủ khác nhau | 8 | bước 2, 3 |
+| hai bộ khác nhau ít nhất | 2 AI cell | bước 2 |
+| vùng ứng viên đổi chỗ quanh AI cell nóng | 2 chặng | bước 4 |
+| số vòng đổi chỗ tối đa | 3 | bước 4 |
+| số ứng viên thêm AI cell | 8 | bước 6 |
+| hạt ngẫu nhiên | 1 | bước 2 bản heuristic |
+| số lần thử tham lam ngẫu nhiên | 200 | bước 2 bản heuristic |
+| trần bộ giải | 300 s bài đầu, 60 s bài sau; trong thí nghiệm dùng trần số nút | bước 2 bản bộ giải |
+
+Khi chấm thật hoà nhau, ưu tiên bộ có ít cell mất khi hỏng một AI node hơn, rồi bộ có tổng năng lượng luồng bản ghi thấp hơn.
+
+#### Bước 1. Tầm và mảnh liền (chung)
+
+BFS từ mỗi cell trên đồ thị cặp CGW, dừng ở số chặng tối đa, được tầm của cell. Tách đồ thị thành các mảnh liền. Bước 2 làm riêng từng mảnh;
+từ bước 3 trở đi làm trên cả đồ thị, vì thuật toán 2 và 3 đã xử lý nhiều mảnh.
+
+#### Bước 2, bản heuristic. Bộ phủ tối thiểu và các bộ khác nhau
+
+Trong mỗi mảnh liền:
+1. Tham lam: lặp lại, chọn cell phủ thêm được nhiều cell chưa phủ nhất; hoà thì chọn cell có nhiều thiết bị chưa phủ hơn, còn hoà thì theo thứ
+   tự cell cố định.
+2. Bỏ thừa: duyệt AI cell theo thứ tự ngược lúc chọn, bỏ AI cell nào mà mọi cell nó phủ đều có AI cell khác phủ.
+3. Gộp hai thành một: với mỗi cặp AI cell cách nhau không quá hai lần số chặng tối đa, lấy các cell chỉ hai AI cell này phủ; có một cell phủ
+   được hết chúng thì thay cả hai bằng cell đó. Lặp tới khi không gộp được.
+4. Tham lam ngẫu nhiên: làm lại 1–3 nhiều lần (200 lần), mỗi lần ở bước 1 chọn ngẫu nhiên trong ba cell phủ thêm nhiều nhất thay vì luôn lấy
+   cell đầu, và ở bước 2 duyệt theo thứ tự ngẫu nhiên. Giữ các bộ có số AI cell ít nhất đã gặp.
+5. Lọc khác nhau: trong các bộ ít AI cell nhất, giữ lần lượt bộ nào khác mọi bộ đã giữ ít nhất 2 AI cell, tới khi đủ 8 bộ. Chưa đủ 8 thì sinh
+   thêm từ các bộ đã giữ bằng chuỗi phép đổi giữ phủ ngẫu nhiên, mỗi chuỗi tới khi bộ mới khác bộ gốc ít nhất 2 AI cell.
+6. Cận dưới: dựng tập cell rời bằng tham lam (lấy cell xa nhất các cell đã lấy, tới khi không còn cell nào cách mọi cell đã lấy hơn hai lần số
+   chặng tối đa). Ghi khoảng cách giữa số AI cell của bộ tốt nhất và số cell của tập này.
+
+Gộp các mảnh: bộ thứ k của cả đồ thị là hợp bộ thứ k của từng mảnh; mảnh nào ít bộ hơn thì dùng lại bộ đầu của mảnh đó.
+
+Nếu độ dư là yêu cầu: các bước trên đổi "phủ" thành "phủ hai lần" với các cell phải dư; bước 2 chỉ bỏ AI cell khi mọi cell vẫn đủ số lần phủ;
+cận dưới từ tập cell rời nhân hai.
+
+Bản này không bảo đảm số AI cell tối thiểu; nó báo khoảng cách so với cận dưới. Cận dưới từ tập cell rời thường lỏng hơn cận LP, nên khoảng
+cách báo ra có thể lớn hơn khoảng cách thật.
+
+#### Bước 2, bản bộ giải. Bộ phủ tối thiểu và các bộ khác nhau
+
+Trong mỗi mảnh liền:
+1. Chạy bước 2.1–2.3 của bản heuristic, được bộ phủ của heuristic.
+2. Giải bài LP nới của bài phủ tập (mỗi cell một biến từ 0 tới 1, mỗi cell một ràng buộc có tổng các biến trong tầm ít nhất 1, mục tiêu tổng
+   các biến nhỏ nhất), làm tròn lên được cận dưới. Bằng số AI cell của heuristic thì dùng bộ của heuristic, ghi "heuristic, tối ưu".
+3. Ngược lại giải MILP cùng bài với biến 0 hay 1, nạp bộ của heuristic làm lời giải đầu (`highspy`, hàm `setSolution`). Chi phí mỗi biến bằng 1,
+   không cộng nhiễu.
+4. Theo trạng thái: tối ưu thì dùng lời giải MILP; chạm trần thì dùng bộ ít AI cell hơn giữa MILP và heuristic, ghi khoảng cách theo AI cell;
+   lỗi hay trạng thái khác thì dùng bộ heuristic, ghi khoảng cách so với cận dưới LP.
+5. Bộ khác nhau: thêm ràng buộc cấm lặp cho bộ vừa có (trong các cell của bộ đó, số cell được chọn lại không quá số AI cell trừ 2) và ràng buộc
+   giữ đúng số AI cell của bộ đầu, giải lại. Lời giải đầu cho mỗi lần giải lại là một bộ sinh từ bộ trước bằng chuỗi phép đổi giữ phủ, khác mọi
+   bộ đã có ít nhất 2 AI cell; không tìm được thì không nạp. Dừng khi đủ 8 bộ, khi bộ giải báo vô nghiệm (hết bộ cùng số AI cell), hay khi chạm
+   trần; chạm trần thì bổ sung bằng bước 2.5 của bản heuristic.
+
+Gộp các mảnh như bản heuristic. Nếu độ dư là yêu cầu: vế phải của ràng buộc phủ bằng 2 với các cell phải dư.
+
+Nếu không muốn thêm thư viện `highspy`, giữ `scipy.optimize.milp` và thay bước 3 bằng: thêm ràng buộc tổng các biến không quá số AI cell của
+heuristic trừ 1; vô nghiệm thì heuristic tối ưu, chạm trần mà không có lời giải thì dùng heuristic.
+
+#### Bước 3. Chấm thật các bộ, giữ bộ tốt nhất (chung)
+
+Chấm thật 8 bộ của bước 2, giữ bộ có node tốn nhất thấp nhất. Ghi dòng đầu của bảng đầu ra.
+
+#### Bước 4. Đổi chỗ quanh điểm nóng (chung)
+
+1. Lấy AI cell nóng của bộ đang giữ.
+2. Ứng viên: các cell trong 2 chặng quanh AI cell nóng mà phép đổi AI cell nóng sang đó giữ phủ. Thường dưới 20 cell.
+3. Chấm thật từng ứng viên; nhận ứng viên tốt nhất nếu nó hạ node tốn nhất.
+4. Đổi xong, AI cell nóng có thể sang chỗ khác; lặp lại từ 4.1, tối đa 3 vòng hay tới khi không còn phép đổi có lợi.
+
+#### Bước 5. Kiểm ngân sách (chung)
+
+Node tốn nhất không quá ngân sách thì dừng, trả bộ đang giữ, lý do "đạt ngân sách".
+
+#### Bước 6. Thêm một AI cell nhắm vào nhánh nóng (chung)
+
+1. Ứng viên: các cell của nhánh nóng, xếp theo lượng luồng đi qua node tốn nhất, lấy 8 cell đầu. Bỏ cell đã là AI cell.
+2. Thêm thử từng ứng viên làm AI cell mới, chấm thật; giữ ứng viên làm node tốn nhất thấp nhất.
+3. Ghi một dòng vào bảng đầu ra, rồi quay lại bước 4 với bộ mới, sau đó bước 5.
+
+#### Bước 7. Dừng khi hết số AI cell được thêm (chung)
+
+Đã thêm tới giới hạn mà chưa đạt ngân sách thì trả bộ tốt nhất đã gặp, lý do "chưa đạt", kèm năng lượng node tốn nhất. Phần đỉnh năng lượng còn
+lại khi đó thuộc layer 3.
+
+#### Bước 8. Độ dư (chung)
+
+Với bộ trả về và mỗi dòng của bảng: đếm, cho từng AI cell, số cell chỉ có đúng AI cell đó trong tầm; ghi số lớn nhất và trung bình.
+
+#### So sánh hai phiên bản
+
+| | Bản heuristic | Bản bộ giải |
+|---|---|---|
+| Số AI cell tối thiểu | không bảo đảm; báo khoảng cách so với cận từ tập cell rời | bảo đảm khi bộ giải báo tối ưu; chạm trần thì báo khoảng cách so với cận LP |
+| Bộ khác nhau | lọc từ các lần tham lam ngẫu nhiên và chuỗi phép đổi; có thể không đủ 8 bộ cùng số tối thiểu | ràng buộc cấm lặp, chắc chắn khác nhau và cùng số tối thiểu |
+| Thời gian bước 2 | dưới vài giây | đã đo tới 14,5 s mỗi bài ở số chặng tối đa 5; mỗi bộ khác nhau một lần giải |
+| Phụ thuộc | không thư viện tối ưu | `highspy`, hay `scipy` với cách thay ở trên |
+| Chạy lại ra cùng kết quả | có, khi cố định hạt ngẫu nhiên | có khi dùng trần số nút và cùng phiên bản bộ giải |
+| Tổng thời gian | do chấm thật quyết định (cỡ 200 lần chấm), hai bản gần như nhau | như bên trái |
+
+Thuật toán 1 dùng thuật toán 2 để chấm, mà thuật toán 2 hiện giải MILP. Vì vậy bản heuristic của thuật toán 1 chỉ không dùng bộ giải ở phần của
+riêng nó; muốn cả chuỗi không dùng bộ giải thì thuật toán 2 cần bản heuristic, sẽ bàn khi kiểm thuật toán 2.
+
+#### Kiểm cho phiên cài đặt
+
+- Bộ kiểm cũ của mục 9.5 (đồ thị dựng tay, cắt cặp CGW, dồn thiết bị, số chặng 3, 5, 8): mọi bộ trả về là bộ phủ, phủ hai lần khi độ dư là yêu
+  cầu.
+- Bản bộ giải: trên đồ thị dựng tay biết sẵn số tối thiểu, bước 2 ra đúng số đó; cận dưới LP không lớn hơn số AI cell.
+- Bản heuristic: cận từ tập cell rời không lớn hơn số AI cell; so số AI cell với bản bộ giải trên 12 bản đồ.
+- Ở số AI cell tối thiểu, node tốn nhất không cao hơn thuật toán cũ (`p0_aicells.py`) trên cùng bản đồ, vì bước 3 có thể chọn lại bộ của thuật
+  toán cũ nếu thêm nó vào danh sách chấm.
+- Mỗi dòng bảng đầu ra: node tốn nhất không tăng khi số AI cell tăng (bước 6 chỉ giữ ứng viên tốt nhất, nhưng có thể không hạ được; khi đó ghi
+  rõ).
+- Cùng hạt ngẫu nhiên và cùng trần số nút thì chạy lại ra cùng tập AI cell.
+
+#### Cần bạn quyết trước khi giao
+
+- Ngân sách năng lượng (hay tuổi thọ mục tiêu) và số AI cell thêm tối đa.
+- Độ dư: báo số hay yêu cầu.
+- Giao cả hai bản để so, hay chỉ một bản.

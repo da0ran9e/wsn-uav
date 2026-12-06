@@ -1192,3 +1192,61 @@ mạng; cách phân tán không cần (mục 467).
 5. Trọng số các khoản phạt và mức thưởng chưa quét (vấn đề mở 5 của mục 4.9); bề ngang mới là bề ngang trung bình, chưa phải bề ngang nhỏ
    nhất.
 6. Mới so với `p0_ch.py` trên một seed; chưa so với k-medoids có sức chứa chạy tại BS, chưa chạy nhiều seed.
+
+### 4.11 Kiểm lần cài thử của mục 4.10 (mục 488)
+
+Đọc mã [`analysis/p0_axis.py`](analysis/p0_axis.py), bảng và hình của mục 4.10, đối chiếu với mục 4.9. Theo khuôn của mục 481: thuật toán đã
+cài, chỗ hở, đề xuất. Không chạy lại.
+
+#### Thuật toán đã cài, chỗ khác mục 4.9
+
+Bản cài theo đúng mười bước của mục 4.9. Những chỗ khác đều có lý do ghi trong mục 4.10 và hợp lý:
+- Bước 3: làm mảnh cả vùng có mạng, giữ cell cực đại làm điểm neo, thay cho làm mảnh riêng tập cell cực đại (tập này rời thành chấm). Thêm luật
+  cắt thứ ba: nhánh cụt không dài hơn độ sâu chỗ rẽ thì cắt. Cả hai là cách quen dùng khi lấy trục giữa trong xử lý ảnh.
+- Bước 4: mức ưu tiên cell sâu đặt 0,5; thêm làn cho vùng vượt khoảng lệch ngang.
+- Bước 7: CH của một cụm gửi qua CH của cụm đứng ngay trước trên tour hoặc thẳng về BS; mỗi đoạn xét 8 node sát đất và 8 node đặt cao gần giữa
+  đoạn; thưởng điểm cắt hạ còn 0,05; mỗi trạng thái chỉ giữ cách có chi phí nhỏ nhất, không giữ tải.
+- Bước 8: cell chuyển khi cân lại phải nằm trong khoảng lệch tối đa tới trục của cụm nhận.
+- Bước 10: dùng bề ngang trung bình thay bề ngang nhỏ nhất.
+
+Kết quả theo yêu cầu: Y1 đạt cả 12 bản đồ; Y2 đạt cả 12; Y3 không lần nào chạm; Y4 còn một cell lệch 4 chặng và hai cụm ngắn sát mức; Y5 còn
+cụm ôm vùng trống ở năm bản đồ; Y6 đạt trừ một cụm; Y7 lệch cỡ cụm tới 0,27, có cụm 109 cell khi cỡ đích 73.
+
+Mã khớp phần mô tả ở những chỗ đã đọc kỹ (quy hoạch động bước 7, cân lại bước 8, chốt CH bước 9). Quy hoạch động tính đúng số chặng và tải dọc
+chuỗi: mỗi chuỗi là một dãy cụm liền nhau trên tour, cụm đầu dãy gửi thẳng về BS, cụm thứ k cách BS k chặng.
+
+#### Chỗ hở
+
+| # | Ở đâu | Chỗ hở |
+|---|---|---|
+| 1 | so sánh | Y6 và cột "cụm tour không đi qua" đo trên chính tour ước lượng dùng để cắt cụm. Cụm là các đoạn liền của tour đó, nên "tour vào mỗi cụm đúng một lần" gần như đúng theo cách dựng; cách phân tán bị chấm bằng tour của cách theo trục. Bảng so sánh chưa cho biết cụm có thuận cho một đường bay khác hay không. |
+| 2 | bước 7, thiết kế 4.9 | CH chỉ được gửi về CH của cụm đứng ngay trước trên tour. Hạn chế này có từ mục 4.9. Cụm đứng trước trên tour chưa chắc gần BS hơn: ở Kẻ Gỗ 200 tour bắt đầu ở mũi tây, còn BS ở phía nam. Hiện chưa lộ vì node đặt cao nghe 5 km: 90 trên 92 CH gửi thẳng về BS là node đặt cao, Kẻ Gỗ 200 có 7 trên 12 CH gửi thẳng. Khi tầm còn 2–3 km, nhiều cách cắt sẽ bị loại dù vẫn có cây chuyển tiếp qua CH khác dùng được. |
+| 3 | tham số | Tầm và dung lượng LoRa lấy ở hai SF khác nhau. Tầm 0,86–2,05 km là số đo chưa rõ SF, tầm xa thường đi với SF cao; dung lượng 652 cell lại tính ở SF7 trong một giờ. Ở SF12 một giờ chỉ được khoảng 21 cell, khi đó Y3 chặn mọi cụm (tải 29–348 cell). Cửa sổ một giờ cũng chưa có lý do, vì dữ liệu pha 0 không gấp (mục 4.7). |
+| 4 | bước 1 | Node đặt cao rút ngẫu nhiên 20 % node LoRa với tầm 5 km. Thực tế chỗ đặt cao (đồi, cây cao, cột) là chọn có chủ đích và ít. Kết quả bước 7 gần như do giả định này quyết định. |
+| 5 | bước 7 | Cỡ đích 2,08 km² lấy từ `p0_ch.py`; con số này gốc là trần 80 cell ở R = 100 m, sinh từ quãng bay của một bản truy vấn. Mục 471 đã bỏ việc gắn cỡ cụm với quãng bay, nên cỡ đích ở pha 0 chưa có lý do riêng, trong khi số cụm 11–14 do nó quyết định. |
+| 6 | bước 7 | Mỗi trạng thái chỉ giữ cách rẻ nhất, bỏ cách rẻ hơn về tải. Đúng khi Y3 không chặn; sai khi chặn (mục 4.10 đã nêu). |
+| 7 | bước 8 | Chuyển cell khi cân lại không kiểm Y3, chỉ tính lại tải sau đó; phần gộp mảnh đứt không kiểm khoảng lệch. Bước 10 có kiểm. Nhẹ, vì Y3 chưa chặn. |
+| 8 | bước 10 | Bề ngang trung bình để lọt cụm hình quả tạ: hai đầu rộng, giữa thắt một cell. |
+| 9 | bước 5 | Quãng chuyển tới 39 % tour; thứ tự nhánh trước, thân sau có chỗ bay đè lên thân chính (mục 4.10 đã nêu). Tour chỉ dùng để chia cụm, pha 1 tính lại, nhưng hình dạng cụm đi theo nó. |
+| 10 | so sánh | Mới một seed, chỉ so với `p0_ch.py`, mà `p0_ch.py` không biết node nào đặt cao. Cột "CH không có chuỗi LoRa" vì vậy nghiêng về cách theo trục. |
+
+#### Đề xuất
+
+| # | Sửa chỗ hở | Đề xuất |
+|---|---|---|
+| a | 1, 10 | Đo Y6 bằng một tour độc lập với cách chia cụm, ví dụ tour đi qua tâm mọi cell có mạng giải như bài người bán hàng, hay bộ dựng đường bay pha 1 hiện có, áp cho cả hai cách. Cho `p0_ch.py` ưu tiên node đặt cao khi chọn CH rồi so lại. Chạy 5 seed. |
+| b | 2 | Tách chuỗi LoRa khỏi ràng buộc "cụm liền trước". Quy hoạch động vẫn cắt và chọn CH, nhưng thay ràng buộc chuỗi bằng một khoản phạt mềm theo số chặng của ứng viên tới BS trên đồ thị LoRa của mọi ứng viên (bước 1 đã có). Sau khi cắt, dựng cây chuyển tiếp trên đồ thị chỉ gồm các CH và BS bằng BFS theo số chặng, kiểm Y2 và Y3; CH nào chưa có đường thì đổi CH trong cụm đó sang ứng viên nghe được một CH đã có đường, không được nữa thì dời điểm cắt kề. Bản cài hiện tại giữ làm phương án khi cây BFS không khả thi. |
+| c | 3, 6 | Chốt SF và cửa sổ báo cáo cho dữ liệu pha 0, lấy tầm và dung lượng ở cùng một SF. Nếu cửa sổ là một ngày thì ở SF12 một CH báo được khoảng 14 gói 51 B mỗi giờ, nhân 24 giờ, chia 34 B mỗi cell, tức khoảng 500 cell [tính], vẫn trên tải lớn nhất đã gặp (348). Khi đó Y3 không chặn ở cả hai SF, có thể bỏ tải khỏi trạng thái quy hoạch động và chỉ kiểm lại ở cuối; báo cáo nhiệm vụ 20–40 B đi riêng. |
+| d | 4 | Quét tầm node đặt cao 2–3 km và tỉ lệ 5–10 % như mục 4.10 đã đề nghị, thêm một kịch bản đặt có chủ đích: chọn ít chỗ cao nhất theo mô hình độ cao của miền thay cho rút ngẫu nhiên. |
+| e | 5 | Cỡ đích cần bạn quyết (dưới đây). |
+| f | 7, 8 | Bước 8 kiểm Y3 trước mỗi lần chuyển. Bề ngang đo tại từng vị trí tour bằng số cell gắn vào vị trí đó nhân diện tích cell chia khoảng cách hai cell; lấy giá trị nhỏ nhất trong cụm, bỏ hai đầu. |
+| g | 9 | Để sau: tour ước lượng chỉ cần đủ để chia cụm. |
+
+Thứ tự đề nghị giao phiên cài đặt: c (chỉ là chốt tham số), a (để biết kết quả có thật không), rồi b và d cùng lúc vì b chỉ có ý nghĩa khi tầm node
+đặt cao nhỏ đi.
+
+#### Cần bạn quyết
+
+- Cỡ đích của cụm ở pha 0. Có ba cách: giữ 2,08 km² làm quy ước; lấy theo tầm LoRa sát đất (cụm dài không quá tầm, mục 4.9 vấn đề mở về cận trên
+  chiều dài); hay lấy theo số cụm mong muốn cho cả miền.
+- SF và cửa sổ báo cáo của dữ liệu pha 0.

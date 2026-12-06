@@ -476,3 +476,5 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 468 | 2026-12-06 | bài toán · cây vấn đề theo pha và layer | [2026-12](2026-12.md) |
 | 469 | 2026-12-06 | câu hỏi · trạm gốc chọn CH và cụm thuận tiện cho đường bay pha 1 | [2026-12](2026-12.md) |
 | 470 | 2026-12-06 | quyết định, quy tắc · khảo sát cả chọn cụm tập trung; pha 0 được ước lượng đường bay; CH chỉ từ node có LoRa; hình nội bộ có chữ được nếu tái tạo hoặc sửa được | [2026-12](2026-12.md) |
+| 471 | 2026-12-06 | thiết kế · chia cụm khi chưa biết cỡ truy vấn: yêu cầu ưu tiên rồi thuật toán | [2026-12](2026-12.md) |
+| 472 | 2026-12-06 | thiết kế · chưa cài đặt | [2026-12](2026-12.md) |

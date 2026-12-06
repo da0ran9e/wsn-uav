@@ -345,6 +345,9 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 469–470: chọn cụm thuận tiện cho đường bay pha 1: khảo sát song song hướng tập trung (trạm gốc chọn cụm, được dùng đường bay
   ước lượng ở pha 0, pha 0 vẫn một chiều) và hướng phân tán; CH chỉ chọn trong số node có LoRa; hình nội bộ có chữ được nếu tái tạo
   hoặc sửa được.
+- Mục 471–472: pha 0 chưa biết cỡ truy vấn nên cỡ cụm không gắn với quãng bay của một bản truy vấn; đề xuất chia cụm tập trung theo
+  xương sống vùng đất, yêu cầu ưu tiên: cụm liền, có node LoRa, cỡ cụm theo tải LoRa, không quá hẹp, hạn chế bay trên vùng trống
+  (`paper/j1/REVIEW-vi.md` mục 4); chưa cài đặt.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 

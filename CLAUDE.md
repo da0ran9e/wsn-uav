@@ -253,6 +253,15 @@ dụ trước/sau), `slides.md` (slide, lời thuyết trình, tài liệu dài)
   nhân hoá thì đọc `docs/style/chat.md`. Sửa văn dài thì rà theo `docs/style/patterns.md`, nhất là nhóm I (cả bài) và
   nhóm K (văn dịch).
 
+### Ký hiệu, viết tắt và khái niệm mới (mục 478)
+- Khi trao đổi với người dùng, không dùng ký hiệu toán; gọi đại lượng bằng tên ("tầm LoRa", "khoảng lệch ngang tối đa"). Ký hiệu chỉ dùng
+  trong phần công thức của bài báo hay tài liệu phát biểu bài toán.
+- Viết tắt quen dùng thì dùng thẳng khi nói chuyện và trong tài liệu nội bộ: BS (trạm gốc), CH, CL, CGW, AI node, AI cell, ETX, LoRa, UAV,
+  SF, MAC, TSCH, ns-3.
+- Khái niệm mới (do mình đặt hay mới đưa vào bài) thì giải thích một câu ngay chỗ xuất hiện lần đầu; tài liệu dài thì gom thành một mục
+  "khái niệm mới" ở đầu phần.
+- Một vật chỉ có một tên; đổi tên thì ghi rõ tên cũ (ví dụ bộ thu LoRa của BS, bản cũ gọi là gateway).
+
 ### Đoạn phát biểu bài toán, tóm tắt ngắn (mục 417–426)
 Rút từ tám lần viết lại một đoạn phát biểu bài toán (chatlog mục 417–425). Áp dụng cho đoạn phát biểu vấn đề, tóm tắt, câu mở
 đầu của mục.
@@ -353,13 +362,15 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   LoRa; thêm ràng buộc cụm không quá ngắn, không quá hẹp, không quá rộng (REVIEW mục 4.2–4.6).
 - Mục 475: đường báo cáo cho node xa trạm gốc: tách báo cáo nhiệm vụ (nhỏ, gấp) với dữ liệu pha 0 (lớn, không gấp); đề xuất UAV làm
   trạm chuyển tiếp LoRa trong nhiệm vụ, dự phòng gateway cao hay trạm chuyển tiếp; đánh thức vẫn cần đường không qua UAV (REVIEW mục 4.7); đề xuất UAV chuyển tiếp không được chọn, thay bởi mục 476.
-- Mục 476: chốt đường LoRa về trạm gốc: gateway cao (a), dời trạm gốc tới điểm thật gần miền (h), CH chuyển tiếp LoRa cho nhau (c).
+- Mục 476: chốt đường LoRa về trạm gốc: anten LoRa của BS đặt cao (a), dời BS tới điểm thật gần miền (h), CH chuyển tiếp LoRa cho nhau (c).
   Thuật toán chia cụm tập trung gộp ý tưởng trục A–B của người dùng (quét xa nhất hai lần) chạy trên đồ thị cặp CGW, đường A–B đẩy vào
   giữa theo độ sâu, nhánh cho phần xa trục, cắt bằng quy hoạch động có chuỗi chuyển tiếp LoRa giữa CH (REVIEW mục 4.8, chưa cài; thuật toán thay bởi mục 477).
 - Mục 477: c là LoRa nhiều chặng qua các CH, không gắn thêm gateway; một số node LoRa vốn đặt ở chỗ cao. Thuật toán chia cụm tập trung
   bản gộp (REVIEW mục 4.9, chưa cài): trục giữa theo độ sâu (vùng trống, BFS, cực đại địa phương, làm mảnh, cắt nhánh giả, vòng quanh hồ);
   thân chính và thứ tự nhánh bằng quét xa nhất hai lần trên đồ thị trục; tour; chiếu cell; quy hoạch động cắt tour kèm chọn CH theo
   chuỗi LoRa và tải chuyển tiếp; sửa liền, cân lại; đo hình dạng.
+- Mục 478: thuật toán chia cụm bỏ chữ gateway, bộ thu LoRa của BS gọi thẳng là BS (REVIEW mục 4.9 viết lại, có mục khái niệm mới);
+  quy tắc: không dùng ký hiệu khi trao đổi, dùng BS và viết tắt quen dùng, giải thích khái niệm mới (CLAUDE.md mục 8).
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 - Mục 473: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI

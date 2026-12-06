@@ -483,3 +483,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 475 | 2026-12-06 | thiết kế · các cách gửi báo cáo về trạm gốc cho node ở xa | [2026-12](2026-12.md) |
 | 476 | 2026-12-06 | quyết định, thiết kế · LoRa theo a, h, c; gộp ý tưởng trục A–B (quét xa nhất hai lần) với trục theo độ sâu thành một thuật toán chia cụm | [2026-12](2026-12.md) |
 | 477 | 2026-12-06 | quyết định, thiết kế · LoRa nhiều chặng qua CH, không thêm gateway, một số node LoRa đặt cao; viết lại thuật toán chia cụm gộp | [2026-12](2026-12.md) |
+| 478 | 2026-12-06 | quy tắc · bỏ chữ gateway ở thuật toán chia cụm; không dùng ký hiệu khi trao đổi; dùng BS và viết tắt thông dụng; giải thích khái niệm mới | [2026-12](2026-12.md) |

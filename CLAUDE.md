@@ -352,7 +352,7 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   độ sâu của mạng (khoảng cách chặng tới vùng trống), không theo AI node (chưa chọn ở layer 1); tải LoRa của CH nhỏ, thứ giới hạn là tầm
   LoRa; thêm ràng buộc cụm không quá ngắn, không quá hẹp, không quá rộng (REVIEW mục 4.2–4.6).
 - Mục 475: đường báo cáo cho node xa trạm gốc: tách báo cáo nhiệm vụ (nhỏ, gấp) với dữ liệu pha 0 (lớn, không gấp); đề xuất UAV làm
-  trạm chuyển tiếp LoRa trong nhiệm vụ, dự phòng gateway cao hay trạm chuyển tiếp; đánh thức vẫn cần đường không qua UAV (REVIEW mục 4.7); thay bởi mục 476).
+  trạm chuyển tiếp LoRa trong nhiệm vụ, dự phòng gateway cao hay trạm chuyển tiếp; đánh thức vẫn cần đường không qua UAV (REVIEW mục 4.7); đề xuất UAV chuyển tiếp không được chọn, thay bởi mục 476.
 - Mục 476: chốt đường LoRa về trạm gốc: gateway cao (a), dời trạm gốc tới điểm thật gần miền (h), CH chuyển tiếp LoRa cho nhau (c).
   Thuật toán chia cụm tập trung gộp ý tưởng trục A–B của người dùng (quét xa nhất hai lần) chạy trên đồ thị cặp CGW, đường A–B đẩy vào
   giữa theo độ sâu, nhánh cho phần xa trục, cắt bằng quy hoạch động có chuỗi chuyển tiếp LoRa giữa CH (REVIEW mục 4.8, chưa cài).

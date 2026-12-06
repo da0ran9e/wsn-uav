@@ -18,6 +18,23 @@ Steps (each returns its intermediate results, kept in a dict for the step figure
     branch goes when it is shorter than --min-len, lies in a strip narrower than --min-width (the two rules of REVIEW 4.9), or is no
     longer than the depth of the junction it hangs from (added: it stays inside the largest disc around the junction, so it is only a
     bump of the edge).
+  4 trunk: from the axis cell nearest the BS the farthest axis end A, from A the farthest end B (hops along the axis); the trunk is
+    the cheapest axis path A-B where a cell costs 1 + --deep x (1 - its depth / the largest depth), so among paths of about the same
+    length the deeper one wins; the end nearer the BS starts the tour; the other axis cells form branches, each hanging from the
+    trunk cells next to it (two or more for a ring around a hole). Then the lateral offset of every networked cell, its CGW hops to
+    the nearest axis cell, is checked against --relay-hops plus the cell spacings within --cov (the A2G coverage): while some cells
+    are beyond, a lane is added in the largest piece of them (the double sweep again, on the CGW pairs inside the piece) and joined
+    to the axis by the shortest CGW path from the lane.
+  5 estimated tour: the productive order walks the trunk from its start; at every trunk cell it first goes through the branches
+    hanging there (a depth-first walk over the non-trunk axis cells, never stepping back onto the trunk, which keeps rings whole),
+    then moves on along the trunk. Between two cells of the order that are not adjacent the UAV takes the shortest path over the
+    networked area (a transit leg): back along the branch, or across to the next part when that is shorter. The order of the
+    children at every fork is chosen by trying all permutations, fork after fork, while the total length falls. Every productive
+    piece and every transit leg is then simplified (Douglas-Peucker, tolerance the larger of 0.6 R and half the turn radius) and its
+    corners rounded with arcs of --turn radius, or smaller where two corners are too close (tight corners); a reversal over 150
+    degrees, inside a piece or where two pieces meet, is a turn-around, counted with an extra pi x --turn of flight;
+  6 projection: every networked cell takes the axis cell nearest in CGW hops (BFS from all axis cells, ties to the earlier one on the
+    tour); its tour position is that cell's place in the productive order, its lateral offset the hops.
 Writes OUT_DIR/<map>-axis.json (summary per step).
 """
 import argparse, collections, csv, heapq, json, math, os, sys
@@ -227,9 +244,300 @@ def groups(c, cells):
     return out
 
 
-def run(cells_dir, map_dir, m, a, upto=3):
+def bfs(sources, step):
+    """Multi-source BFS; step(h) gives the cells one move from h. Returns hops and parent."""
+    d, par, todo = {}, {}, collections.deque()
+    for h in sources:
+        if h not in d:
+            d[h], par[h] = 0, None
+            todo.append(h)
+    while todo:
+        h = todo.popleft()
+        for g in step(h):
+            if g not in d:
+                d[g], par[g] = d[h] + 1, h
+                todo.append(g)
+    return d, par
+
+
+def cheapest(src, dst, step, cost):
+    """Dijkstra path src -> dst, entering cell h costs cost(h)."""
+    d, par, heap = {src: 0.0}, {src: None}, [(0.0, src)]
+    while heap:
+        k, h = heapq.heappop(heap)
+        if h == dst:
+            break
+        if k > d[h]:
+            continue
+        for g in step(h):
+            v = k + cost(g)
+            if v < d.get(g, math.inf) - 1e-12:
+                d[g], par[g] = v, h
+                heapq.heappush(heap, (v, g))
+    path = [dst]
+    while par[path[-1]] is not None:
+        path.append(par[path[-1]])
+    return path[::-1]
+
+
+def trace(par, h):
+    out = [h]
+    while par[out[-1]] is not None:
+        out.append(par[out[-1]])
+    return out
+
+
+def step4(c):
+    """Trunk by the double sweep, branches, lanes where the area is too wide."""
+    a = c.a
+    ax = set(c.axis)
+    on_axis = lambda h: [g for g in nbrs(h) if g in ax]  # noqa: E731
+    deg = {h: len(on_axis(h)) for h in ax}
+    ends = sorted(h for h in ax if deg[h] == 1) or sorted(ax)
+    far = lambda h: float(np.linalg.norm(np.array(centre(h, c.R)) - c.bs))  # noqa: E731
+    s0 = min(ax, key=lambda h: (far(h), h))
+    d0, _ = bfs([s0], on_axis)
+    A = max(ends, key=lambda h: (d0[h], h))
+    dA, _ = bfs([A], on_axis)
+    B = max((h for h in (ends if len(ends) > 1 else sorted(ax)) if h != A), key=lambda h: (dA[h], h))
+    top = max(c.depth.values())
+    trunk = cheapest(A, B, on_axis, lambda h: 1 + a.deep * (1 - c.depth.get(h, 0) / top))
+    if far(trunk[-1]) < far(trunk[0]):
+        trunk.reverse()
+    c.offmax = a.relay_hops + int(a.cov // c.spacing)
+    net = set(c.cells)
+    cgw = lambda h: c.adj[h]  # noqa: E731
+    full, lanes, rounds = set(ax), [], []
+    while True:
+        off, par = bfs(sorted(h for h in full if h in net), cgw)
+        beyond = {h for h in net if off.get(h, math.inf) > c.offmax}
+        rounds.append(len(beyond))
+        if not beyond or len(lanes) >= 20:
+            break
+        piece = max(groups_on(beyond, lambda h: [g for g in c.adj[h] if g in beyond]), key=lambda g: (len(g), min(g)))
+        inside = lambda h: [g for g in c.adj[h] if g in piece]  # noqa: E731
+        e0 = min(piece, key=lambda h: (off[h], h))
+        dd, _ = bfs([e0], inside)
+        A2 = max(piece, key=lambda h: (dd[h], h))
+        dd, pp = bfs([A2], inside)
+        B2 = max(piece, key=lambda h: (dd[h], h))
+        lane = trace(pp, B2)
+        join = min(lane, key=lambda h: (off[h], h))
+        link = trace(par, join)[1:]           # from the lane back to the axis, without the lane cell itself
+        lanes.append(dict(lane=lane, link=link))
+        full |= set(lane) | set(link)
+    c.off_before = bfs(sorted(h for h in ax if h in net), cgw)[0]
+    c.off = off
+    rest = full - set(trunk)
+    branches = []
+    for g in groups(c, rest):
+        att = sorted({k for k, t in enumerate(trunk) if any(x in g for x in nbrs(t))})
+        branches.append(dict(cells=g, attach=att))
+    c.trunk, c.branches, c.lanes, c.full = trunk, branches, lanes, full
+    c.ends_AB = (A, B)
+    c.steps[4] = dict(trunk=len(trunk), trunk_m=round((len(trunk) - 1) * c.spacing), branches=len(branches),
+                      branch_cells=sorted((len(b["cells"]) for b in branches), reverse=True),
+                      rings=sum(len(b["attach"]) > 1 for b in branches), offmax=c.offmax,
+                      beyond_before=rounds[0], lanes=len(lanes), lane_cells=sum(len(L["lane"]) + len(L["link"]) for L in lanes),
+                      beyond_after=rounds[-1], max_offset=max(off.get(h, -1) for h in net))
+
+
+def step5(c):
+    """Estimated tour: productive order over the axis cells, transit legs, smoothed flight path."""
+    a = c.a
+    G, TS = c.full, set(c.trunk)
+    on_g = lambda h: [g for g in nbrs(h) if g in G]  # noqa: E731
+    area_step = lambda h: [g for g in nbrs(h) if g in c.area]  # noqa: E731
+    cache = {}
+
+    def hop(u, v):
+        if u not in cache:
+            cache[u] = bfs([u], area_step)
+        return cache[u][0].get(v, math.inf)
+
+    kids, seen = collections.defaultdict(list), set(TS)
+    for t in c.trunk:                       # depth-first trees over the non-trunk cells, entered from the trunk in its order
+        stack = [(t, None)]
+        while stack:
+            h, came = stack.pop()
+            nxt = [g for g in on_g(h) if g not in seen]
+            straight = (2 * h[0] - came[0], 2 * h[1] - came[1]) if came else None
+            nxt.sort(key=lambda g: (g != straight, g))
+            for g in reversed(nxt):
+                if g not in seen:
+                    seen.add(g)
+                    kids[h].append(g)
+                    stack.append((g, h))
+        # kids of a cell were appended in the order they were reached; a child reached deeper first is fine for a start
+
+    def order():
+        out = []
+
+        def visit(h):
+            out.append(h)
+            for g in kids[h]:
+                visit(g)
+        for t in c.trunk:
+            out.append(t)
+            for g in kids[t]:
+                visit(g)
+        return out
+
+    def length(o):
+        return sum(hop(u, v) for u, v in zip(o, o[1:]))
+
+    import itertools
+    import sys as _s
+    _s.setrecursionlimit(10000)
+    o = order()
+    best = length(o)
+    first = best
+    better = True
+    while better:
+        better = False
+        for h in [x for x in o if len(kids[x]) >= 2]:
+            ks = kids[h]
+            perms = itertools.permutations(ks) if len(ks) <= 5 else [tuple(ks), tuple(reversed(ks))]
+            for pm in perms:
+                kids[h] = list(pm)
+                v = length(order())
+                if v < best - 1e-9:
+                    best, ks, better = v, list(pm), True
+            kids[h] = list(ks)
+    o = order()
+    legs, transit = [], 0
+    for u, v in zip(o, o[1:]):
+        if v in nbrs(u):
+            legs.append(([u, v], False))
+        else:
+            path = trace(cache[u][1], v)[::-1]
+            legs.append((path, True))
+            transit += len(path) - 1
+    flight = [o[0]] + [h for path, _ in legs for h in path[1:]]
+    runs = []                                   # maximal pieces of productive legs, and every transit leg on its own
+    for path, tr in legs:
+        if runs and not tr and not runs[-1][1]:
+            runs[-1][0].extend(path[1:])
+        else:
+            runs.append((list(path), tr))
+    tol = max(0.6 * c.R, a.turn / 2)
+    curves, tight, turnaround, corners, L, prev = [], 0, 0, 0, 0.0, None
+    for cells, tr in runs:
+        simple = douglas_peucker([np.array(centre(h, c.R)) for h in cells], tol)
+        cu, t1, b1 = fillet(simple, a.turn)
+        corners += len(simple) - 2
+        tight, turnaround = tight + t1, turnaround + b1
+        if prev is not None:                    # the joint between two pieces
+            u, v = prev[-1] - prev[-2], simple[1] - simple[0]
+            cosang = float(u @ v) / (float(np.linalg.norm(u)) * float(np.linalg.norm(v)) + 1e-12)
+            turnaround += cosang < math.cos(math.radians(150))
+        prev = simple
+        curves.append((np.array(cu), tr))
+        L += sum(float(np.linalg.norm(q - p)) for p, q in zip(cu, cu[1:]))
+    L += turnaround * math.pi * a.turn
+    c.order, c.legs, c.flight, c.curves = o, legs, flight, curves
+    c.pos = {h: k for k, h in enumerate(o)}
+    c.steps[5] = dict(productive=len(o), transit_hops=transit, start_hops=first, hops=best, flight_hops=len(flight) - 1,
+                      flight_km=round(L / 1000, 2), productive_km=round((len(o) - 1 - sum(1 for _, t in legs if t)) * c.spacing
+                                                                         / 1000, 2),
+                      transit_km=round(sum(len(p) - 1 for p, t in legs if t) * c.spacing / 1000, 2),
+                      corners=corners, tight=tight, turnarounds=turnaround)
+
+
+def douglas_peucker(pts, tol):
+    if len(pts) < 3:
+        return list(pts)
+    p, q = pts[0], pts[-1]
+    d = q - p
+    n = float(np.linalg.norm(d))
+    if n < 1e-9:
+        dist = [float(np.linalg.norm(x - p)) for x in pts]
+    else:
+        dist = [abs(float(d[0] * (x - p)[1] - d[1] * (x - p)[0])) / n for x in pts]
+    k = int(np.argmax(dist))
+    if dist[k] <= tol:
+        return [p, q]
+    return douglas_peucker(pts[:k + 1], tol)[:-1] + douglas_peucker(pts[k:], tol)
+
+
+def fillet(pts, r):
+    """Round every corner with an arc of radius r, smaller where the legs are too short (tight); a reversal over 150 degrees
+    stays a point (turn-around)."""
+    out, tight, back = [pts[0]], 0, 0
+    for i in range(1, len(pts) - 1):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[i + 1]
+        u, v = p0 - p1, p2 - p1
+        lu, lv = float(np.linalg.norm(u)), float(np.linalg.norm(v))
+        if lu < 1e-9 or lv < 1e-9:
+            continue
+        u, v = u / lu, v / lv
+        inner = math.acos(max(-1.0, min(1.0, float(u @ v))))     # angle between the legs at the corner
+        turn = math.pi - inner
+        if turn < 1e-3:
+            out.append(p1)
+            continue
+        if turn > math.radians(150):
+            back += 1
+            out.append(p1)
+            continue
+        t = r * math.tan(turn / 2)
+        lim = 0.5 * min(lu, lv)
+        rr = r
+        if t > lim:
+            tight += 1
+            t, rr = lim, lim / math.tan(turn / 2)
+        a0, b0 = p1 + u * t, p1 + v * t
+        w = u + v
+        w = w / float(np.linalg.norm(w))
+        o = p1 + w * (rr / math.sin(inner / 2))
+        a_ang, b_ang = math.atan2(*(a0 - o)[::-1]), math.atan2(*(b0 - o)[::-1])
+        dang = (b_ang - a_ang + math.pi) % (2 * math.pi) - math.pi
+        for k in range(9):
+            g = a_ang + dang * k / 8
+            out.append(o + rr * np.array([math.cos(g), math.sin(g)]))
+    out.append(pts[-1])
+    return out, tight, back
+
+
+def step6(c):
+    """Projection of every networked cell onto the tour: nearest axis cell in CGW hops, ties to the earlier on the tour."""
+    net = set(c.cells)
+    heap = [(0, c.pos[h], h, h) for h in c.order if h in net]
+    heapq.heapify(heap)
+    proj = {}
+    while heap:
+        d, p, h, root = heapq.heappop(heap)
+        if h in proj:
+            continue
+        proj[h] = (root, p, d)
+        for g in c.adj[h]:
+            if g not in proj:
+                heapq.heappush(heap, (d + 1, p, g, root))
+    c.proj = proj
+    offs = collections.Counter(v[2] for v in proj.values())
+    per = collections.Counter(v[0] for v in proj.values())
+    c.steps[6] = dict(cells=len(proj), missing=len(net) - len(proj), offsets=dict(sorted(offs.items())),
+                      cells_per_axis_cell=round(len(proj) / max(1, len(per)), 1), most_on_one=max(per.values()))
+
+
+def groups_on(cells, step):
+    """Pieces of a set of cells under a move function."""
+    left, out = set(cells), []
+    while left:
+        g = {left.pop()}
+        todo = list(g)
+        while todo:
+            h = todo.pop()
+            for x in step(h):
+                if x in left:
+                    left.discard(x); g.add(x); todo.append(x)
+        out.append(g)
+    return out
+
+
+def run(cells_dir, map_dir, m, a, upto=6):
     c = Ctx(cells_dir, map_dir, m, a)
-    for k, f in ((1, step1), (2, step2), (3, step3)):
+    for k, f in ((1, step1), (2, step2), (3, step3), (4, step4), (5, step5), (6, step6)):
         if k <= upto:
             f(c)
     return c
@@ -247,6 +555,10 @@ def args(argv=None):
     ap.add_argument("--void", type=int, default=3, help="enclosed empty patches smaller than this count as networked")
     ap.add_argument("--min-len", type=float, default=500.0, help="metres: twice the turn radius")
     ap.add_argument("--min-width", type=float, default=400.0, help="metres: twice the A2G coverage")
+    ap.add_argument("--deep", type=float, default=0.5, help="extra cost of an axis cell at depth 0 over the deepest, trunk search")
+    ap.add_argument("--cov", type=float, default=200.0, help="A2G coverage of the UAV, metres")
+    ap.add_argument("--relay-hops", type=int, default=3, help="cell hops of ground relay allowed beyond the A2G coverage")
+    ap.add_argument("--turn", type=float, default=250.0, help="turn radius of the UAV, metres (50 m/s)")
     return ap.parse_args(argv)
 
 

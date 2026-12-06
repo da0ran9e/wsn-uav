@@ -986,3 +986,80 @@ nếu cần.
 
 Hình 20, từ trái sang phải. Chấm xanh dương là cell cực đại địa phương của độ sâu (điểm neo). Nét đen nối tâm hai cell kề nhau còn lại sau
 khi làm mảnh. Hình phải: nét đen là trục sau khi cắt nhánh giả, nét cam là phần bị cắt.
+
+#### Bước 4. Thân chính, nhánh và làn
+
+Cài như mô tả, thêm tham số mức ưu tiên cell sâu bằng 0,5: mỗi cell trục tính chi phí 1 cộng 0,5 lần phần độ sâu còn thiếu so với cell sâu
+nhất, và thân chính là đường A–B rẻ nhất theo chi phí đó. Đầu A, B là đầu mút xa nhất đo bằng số cell dọc trục. Khoảng lệch ngang tối đa là
+3 chặng cộng số khoảng cách cell nằm lọt trong tầm phủ A2G 200 m, tức 3 chặng ở R = 140–285 m và 4 chặng ở R = 105 m. Trước khi thêm làn có
+0–265 cell vượt mức này; mỗi làn là đường quét xa nhất hai lần trên cặp CGW trong mảnh lớn nhất của các cell vượt, nối vào trục bằng đường
+CGW ngắn nhất. Sau 0–8 làn, mọi cell của cả 12 bản đồ nằm trong khoảng lệch tối đa.
+
+Kẻ Gỗ 200: thân chính 35 cell (11,8 km) theo chữ C ôm hồ, đầu bắt đầu tour ở phía tây vì gần BS hơn; năm làn vào thùy phía tây, thùy tây
+nam, mũi phía bắc và dải đất giữa hồ. Cột "vòng" đếm nhánh chạm thân chính ở hai chỗ trở lên: vòng quanh lỗ kín, hoặc làn đi sát thân chính
+mà không có cặp CGW nối thẳng sang.
+
+| Bản đồ | Thân chính, cell (km) | Nhánh (vòng) | Cell vượt khoảng lệch trước khi thêm làn | Làn (cell) | Khoảng lệch tối đa, chặng |
+|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 26 (12,3) | 0 (0) | 0 | 0 (0) | 3 |
+| Kẻ Gỗ 200 | 35 (11,8) | 6 (0) | 19 | 5 (34) | 3 |
+| Kẻ Gỗ 400 | 63 (15,0) | 8 (2) | 67 | 8 (76) | 3 |
+| Kẻ Gỗ 816 | 85 (15,3) | 9 (3) | 75 | 4 (60) | 4 |
+| Algonquin 100 | 18 (8,4) | 3 (2) | 11 | 3 (20) | 3 |
+| Algonquin 200 | 36 (12,1) | 3 (2) | 23 | 2 (21) | 3 |
+| Algonquin 400 | 55 (13,1) | 5 (4) | 58 | 6 (52) | 3 |
+| Algonquin 816 | 77 (13,8) | 8 (5) | 127 | 7 (81) | 4 |
+| Bàu Sấu 100 | 15 (6,9) | 2 (0) | 21 | 2 (19) | 3 |
+| Bàu Sấu 200 | 20 (6,6) | 3 (1) | 48 | 5 (44) | 3 |
+| Bàu Sấu 400 | 38 (9,0) | 4 (2) | 108 | 4 (51) | 3 |
+| Bàu Sấu 816 | 49 (8,7) | 6 (3) | 265 | 5 (95) | 4 |
+
+![Hình 21. Bước 4: thân chính, nhánh, làn](figures/axis-s4-trunk-kego200.png)
+
+Hình 21. Trái: nét đen đậm là thân chính, chấm xanh lá là đầu bắt đầu tour, chấm đỏ là đầu kia; nét xanh dương là nhánh; nét cam là làn
+thêm cho vùng quá rộng; ô vuông đen là BS. Phải: cell tô tím theo khoảng lệch ngang sau khi thêm làn (đậm là xa trục), gạch đỏ là cell vượt
+khoảng lệch tối đa trước khi thêm làn, nét đen là trục kèm làn. Nền xám nhạt là cell có mạng, xanh nhạt là hồ.
+
+#### Bước 5. Tour ước lượng
+
+Cài theo mô tả bằng một cách làm chung. Thứ tự đi qua cell trục là đi dọc thân chính; tới mỗi cell thân chính thì đi hết các nhánh và làn treo
+ở đó trước, theo chiều sâu và không bước ngược lên thân chính (nên vòng quanh hồ được đi trọn), rồi mới đi tiếp. Giữa hai cell liên tiếp
+không kề nhau, UAV bay đường ngắn nhất qua vùng có mạng; đường đó tự thành quay lại theo nhánh hay nối tắt sang phần kế tiếp, lấy cái ngắn
+hơn như mô tả. Thứ tự vào các nhánh ở mỗi chỗ rẽ được chọn bằng cách thử hết các hoán vị, hết chỗ rẽ này tới chỗ rẽ khác, tới khi tổng quãng
+không giảm nữa; cách này rút tổng quãng 0–11 % (Kẻ Gỗ 816: từ 304 xuống 280 chặng). Đường bay được rút gọn (Douglas–Peucker, sai số bằng số
+lớn hơn giữa 0,6 R và nửa bán kính quay) rồi bo góc bằng cung có bán kính quay 250 m; chỗ hai góc quá gần thì bo bằng cung nhỏ hơn (góc gắt),
+chỗ quay ngược quá 150° là một lần quay đầu, cộng thêm nửa vòng tròn bán kính quay.
+
+| Bản đồ | Cell trên tour | Tour, km | Quãng chuyển, km | Quay đầu | Góc gắt |
+|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 26 | 11,8 | 0 | 0 | 0 |
+| Kẻ Gỗ 200 | 75 | 36,0 | 10,4 | 4 | 0 |
+| Kẻ Gỗ 400 | 155 | 56,2 | 17,9 | 8 | 22 |
+| Kẻ Gỗ 816 | 206 | 51,5 | 15,8 | 5 | 9 |
+| Algonquin 100 | 49 | 31,6 | 9,9 | 2 | 1 |
+| Algonquin 200 | 78 | 35,0 | 8,0 | 5 | 1 |
+| Algonquin 400 | 143 | 46,3 | 12,1 | 5 | 12 |
+| Algonquin 816 | 218 | 57,0 | 17,3 | 8 | 15 |
+| Bàu Sấu 100 | 32 | 22,2 | 7,9 | 1 | 0 |
+| Bàu Sấu 200 | 73 | 37,7 | 13,5 | 4 | 3 |
+| Bàu Sấu 400 | 128 | 48,3 | 18,2 | 5 | 14 |
+| Bàu Sấu 816 | 190 | 54,6 | 21,5 | 4 | 13 |
+
+Tour dài 12–57 km, tức tới 19 phút ở 50 m/s; quãng chuyển chiếm tới 39 %, vì mỗi nhánh cụt và mỗi làn phải bay về. Ở Kẻ Gỗ 200, quãng
+chuyển từ đầu làn tây nam về thân chính bay đè lên ba cell thân chính sắp đi tới; đây là hệ quả của thứ tự "nhánh trước, thân sau", chưa
+sửa. Góc gắt chỉ nhiều ở R = 105–140 m, vì khoảng cách giữa hai cell kề (180–240 m) ngắn hơn bán kính quay.
+
+![Hình 22. Bước 5: tour ước lượng](figures/axis-s5-tour-kego200.png)
+
+Hình 22. Tour ước lượng đã làm trơn: phần bay qua cell trục tô xanh dương, nhạt ở đầu tour và đậm dần về cuối; nét đứt xám là quãng chuyển;
+chấm xanh lá là đầu tour, chấm đỏ là cuối tour; ô vuông đen là BS.
+
+#### Bước 6. Chiếu cell lên tour
+
+Cài đúng mô tả: BFS trên cặp CGW từ mọi cell trục, cell cách đều thì theo cell trục đứng trước trên tour. Đồ thị cặp CGW liền một mảnh ở cả
+12 bản đồ nên mọi cell có mạng đều gắn được. Khoảng lệch 0–4 chặng; mỗi cell trục nhận trung bình 2,6–4,9 cell, nhiều nhất 7–13.
+
+![Hình 23. Bước 6: vị trí trên tour của mọi cell](figures/axis-s6-projection-kego200.png)
+
+Hình 23. Cell tô theo vị trí trên tour của cell trục nó gắn vào: vàng nhạt ở đầu tour, qua xanh lục, xanh đậm ở cuối; nét đen nối các cell
+trục liên tiếp theo thứ tự tour; xanh nhạt nhất là hồ.

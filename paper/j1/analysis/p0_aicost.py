@@ -45,11 +45,14 @@ def tables(C, m):
     return route, gw, members
 
 
-def cost(C, m, A, x, adj, info, R, rule="even"):
+def cost(C, m, A, x, adj, info, R, rule="even", trace=None):
     """Steps 2-4 per unit rate (one frame per second from every device). Returns per-node attempts sent, frames received,
-    attempts heard without success (dicts), per-medium attempts (dict), the cell path length of every cell."""
+    attempts heard without success (dicts), per-medium attempts (dict), the cell path length of every cell. With trace (a node),
+    also {"through": source cell -> frames per second of its records passing that node, "carried": cell -> frames per second it
+    carries, on their way to that node, of records that pass it} (P0-DEV 9.9-9.10, the hot branch)."""
     route, gw, members = tables(C, m)
     tx, rx, rxf, medium = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+    through, carried = collections.Counter(), collections.Counter()
 
     def walk(cell, s, t, f):
         while s != t:
@@ -100,6 +103,29 @@ def cost(C, m, A, x, adj, info, R, rule="even"):
                 walk(c, s, g_out, f)
             tx[g_out] += tot * e; rx[g_in] += tot; rxf[g_in] += tot * (e - 1); medium[tuple(sorted((c, p)))] += tot * e
             inflow[p][g_in] += tot
+        if trace is not None:
+            for c0 in by[a]:                      # follow the records of every source cell on their own
+                f0, c, ins, path, got = float(len(members[c0])), c0, {j: 1.0 for j in members[c0]}, [], 0.0
+                while True:
+                    path.append(c)
+                    t = int(info[a]["cl"]) if c == a else gw[(c, nxt[c])][0]
+                    for s0, f in ins.items():
+                        u = s0
+                        hit = u == trace
+                        while u != t and not hit:
+                            u = route[(u, t)][0]
+                            hit = u == trace
+                        if hit:
+                            got += f
+                    if got > 0 or c == a:
+                        break
+                    c, ins = nxt[c], {gw[(c, nxt[c])][1]: f0}   # the walk in the next cell starts at the CGW it came in by
+                if got > 0:
+                    through[c0] += got
+                    for c1 in path:                   # every cell the records cross before the node carries them
+                        carried[c1] += got
+    if trace is not None:
+        return tx, rx, rxf, medium, hops, dict(through=dict(through), carried=dict(carried))
     return tx, rx, rxf, medium, hops
 
 

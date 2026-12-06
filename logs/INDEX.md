@@ -122,3 +122,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-06_0900-problem-tree-layers/` | cây vấn đề J1 theo pha và layer, dạng diagrams.net và ảnh xem trước (mục 468) |
 | `2026-12-06_0411-clusters-axis/` | cài thử chia cụm tập trung theo trục của mạng (REVIEW mục 4.9, 4.10): đồ thị LoRa, độ sâu, trục giữa, thân chính, tour, quy hoạch động cắt cụm kèm chuỗi LoRa; hình từng bước (mục 480) |
 | `2026-12-06_1500-l2-alg1/` | thuật toán 1 layer 2: dựng lại dữ liệu, bản cải tiến thử, so 12 bản đồ (mục 482) |
+| `2026-12-06_1646-l2-alg1-910/` | cài đặt thuật toán 1 của layer 2 (chọn AI cell) theo P0-DEV mục 9.10, hai bản heuristic và bộ giải; bước 2 trên 12 bản đồ và bộ trường hợp; chạy trọn trên Kẻ Gỗ 200; hình từng bước (mục 487) |

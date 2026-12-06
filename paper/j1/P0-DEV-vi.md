@@ -1212,7 +1212,7 @@ tới khi node tốn nhất đạt ngân sách năng lượng. Thứ bị ảnh 
 số đó tính so với cận dưới làm tròn, không so với lời giải. Bài MILP của thuật toán 2 (cân tải có ràng buộc vùng liền) dùng được cùng cách,
 lời giải đầu là gán mỗi cell về AI cell gần nhất rồi sửa cho liền; phần đó bàn khi kiểm thuật toán 2.
 
-### 9.10 Thuật toán 1, phát biểu đầy đủ hai phiên bản để giao cài đặt (mục 486, chưa cài)
+### 9.10 Thuật toán 1, phát biểu đầy đủ hai phiên bản để giao cài đặt (mục 486; cài ở mục 9.11)
 
 Mục này gộp mục 9.9 và phần bộ giải (mục 484–485) thành một bản phát biểu đủ để phiên cài đặt làm theo mà không phải đọc lại các mục trước.
 Có hai phiên bản. Bản heuristic không gọi bộ giải nào trong thuật toán 1. Bản bộ giải dùng MILP cho phần tìm bộ phủ tối thiểu, heuristic làm
@@ -1373,3 +1373,128 @@ riêng nó; muốn cả chuỗi không dùng bộ giải thì thuật toán 2 c�
 - Ngân sách năng lượng (hay tuổi thọ mục tiêu) và số AI cell thêm tối đa.
 - Độ dư: báo số hay yêu cầu.
 - Giao cả hai bản để so, hay chỉ một bản.
+
+### 9.11 Cài đặt thuật toán 1 theo mục 9.10 (mục 487)
+
+Mã: [`analysis/p0_aicells3.py`](analysis/p0_aicells3.py), hai bản chọn bằng `--version heuristic` hay `--version solver`;
+`p0_aicells.py` và `p0_aicells2.py` giữ nguyên để so. Thuật toán 3 (`p0_aicost.py`) có thêm tham số `trace`: cho một node, trả các cell nguồn
+có bản ghi đi qua node đó và lượng luồng mỗi cell mang trên đường tới node đó, đúng phần mục 9.10 yêu cầu. Hình:
+[`analysis/fig_ai_alg1_1206.py`](analysis/fig_ai_alg1_1206.py). Log: [logs/2026-12-06_1646-l2-alg1-910](../../logs/2026-12-06_1646-l2-alg1-910/README.md).
+Đầu vào là cell, cặp CGW, bảng định tuyến và cụm của mục 8 (seed 1) trên 12 bản đồ; hình vẽ trên Kẻ Gỗ 200 node/km².
+
+Chỗ mục 9.10 để ngỏ, bản cài chọn như sau:
+- Ngân sách năng lượng 10 kJ một năm như mục 9.8, thêm tối đa 4 AI cell; cả hai chờ bạn chốt.
+- Độ dư chỉ báo số; chưa cài bản "phủ hai lần".
+- Bản bộ giải dùng `scipy.optimize.milp` theo phương án thay thế mục 9.10 đã nêu (ràng buộc số AI cell không quá số của heuristic trừ 1, không
+  nạp lời giải đầu), vì máy chưa có `highspy`; thêm thư viện là việc bạn quyết.
+- AI cell nóng: khi node tốn nhất là node chuyển tiếp nằm ngoài AI cell, lấy AI cell của vùng chứa node đó.
+- Bước 6 xếp ứng viên theo lượng luồng cell mang trên đường tới node tốn nhất, theo mục 9.9 ("cell gần AI cell nóng mang nhiều nhất"). Câu
+  của mục 9.10 ("xếp theo lượng luồng đi qua node tốn nhất") đọc được theo nghĩa luồng của riêng từng cell nguồn; lần cài đầu làm theo nghĩa
+  này thì ứng viên thực chất là các cell nhiều thiết bị nhất, nên đã sửa.
+- Mỗi dòng của bảng ghi trạng thái sau khi đổi chỗ (bước 4) xong ở số AI cell đó; từng lần đổi và thêm ghi riêng trong `trail` của tệp kết quả.
+- Chấm thật dùng ρ = 5, tỉ lệ camera 0,3, như mục 9.4 và 9.8.
+
+#### Bước 1. Tầm và mảnh liền
+
+Cả 12 bản đồ liền một mảnh. Mỗi cell có 12–91 cell trong tầm 5 chặng; trung vị tăng theo mật độ, 44 ở 100/km² và 68–83 ở 816/km² (đĩa lục
+giác đầy đủ có 91 cell). Cặp cell kề nhau không có CGW chỉ có ở 100 và 200/km², nhiều nhất 12 cặp (Kẻ Gỗ 100).
+
+![Hình 22. Bước 1: tầm của các cell](figures/ai1-s1-ranges-kego200.png)
+
+Hình 22. Kẻ Gỗ 200: xanh lá càng đậm thì cell có càng nhiều cell trong tầm (19 tới 78); nét cam là cặp cell kề không có CGW; viền xanh dương
+là tầm của cell có ít cell trong tầm nhất (mũi đông nam), viền đen là tầm của cell có nhiều nhất; xanh nhạt là hồ.
+
+#### Bước 2. Bộ phủ tối thiểu và các bộ khác nhau
+
+Cả hai bản chạy trên 12 bản đồ, seed 1 ([`step2.py`](../../logs/2026-12-06_1646-l2-alg1-910/step2.py)). Mọi bộ trả về là bộ phủ, hai bộ bất
+kỳ của cùng một bản khác nhau ít nhất 2 AI cell.
+
+| Bản đồ | Heuristic: tham lam một lần | Heuristic: tốt nhất sau 200 lần | Cận từ cell rời | Số bộ | Giây | LP nới | Bộ giải: số AI cell | Nguồn | Số bộ | Giây |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 4 | 3 | 3 | 4 | 0,14 | 3,0 | 3 | MILP, tối ưu | 4 | 0,16 |
+| Kẻ Gỗ 200 | 7 | 7 | 5 | 8 | 0,18 | 6,0 | 6 | MILP, tối ưu | 8 | 0,43 |
+| Kẻ Gỗ 400 | 12 | 12 | 10 | 8 | 0,7 | 11,333 | 12 | heuristic, bằng cận LP | 8 | 1,68 |
+| Kẻ Gỗ 816 | 21 | 20 | 17 | 8 | 1,68 | 18,333 | 19 | MILP, tối ưu | 8 | 4,46 |
+| Algonquin 100 | 4 | 4 | 4 | 8 | 0,09 | 4,0 | 4 | heuristic, bằng cận LP | 8 | 0,18 |
+| Algonquin 200 | 8 | 7 | 5 | 8 | 0,32 | 7,0 | 7 | MILP, tối ưu | 8 | 0,64 |
+| Algonquin 400 | 11 | 10 | 8 | 8 | 0,56 | 10,0 | 10 | MILP, tối ưu | 8 | 1,82 |
+| Algonquin 816 | 22 | 19 | 13 | 8 | 2,01 | 17,25 | 18 | MILP, tối ưu | 8 | 11,07 |
+| Bàu Sấu 100 | 3 | 3 | 2 | 8 | 0,1 | 3,0 | 3 | heuristic, bằng cận LP | 8 | 0,29 |
+| Bàu Sấu 200 | 6 | 5 | 4 | 8 | 0,22 | 5,0 | 5 | MILP, tối ưu | 8 | 0,54 |
+| Bàu Sấu 400 | 11 | 10 | 7 | 8 | 0,59 | 9,0 | 9 | MILP, tối ưu | 8 | 3,62 |
+| Bàu Sấu 816 | 19 | 16 | 10 | 8 | 1,17 | 14,5 | 15 | MILP, tối ưu | 8 | 12,6 |
+
+Bản bộ giải ra số tối thiểu ở cả 12 bản đồ, lâu nhất 12,6 s; ba bản đồ dừng ngay vì cận LP làm tròn lên bằng số của heuristic. Bản heuristic
+bằng số tối thiểu ở 7 bản đồ và thừa đúng 1 AI cell ở 5 bản đồ (Kẻ Gỗ 200 và 816, Algonquin 816, Bàu Sấu 400 và 816), mỗi bản đồ dưới 2,1 s;
+200 lần tham lam ngẫu nhiên hạ được 0–3 AI cell so với một lần tham lam. Cận từ tập cell rời lỏng: chỉ bằng số tối thiểu ở 2 bản đồ (Kẻ Gỗ
+100, Algonquin 100), kém tới 5 AI cell ở Algonquin 816 và Bàu Sấu 816, nên khoảng cách bản heuristic báo ra lớn hơn khoảng cách thật. Kẻ Gỗ 100 chỉ có 4 bộ tối thiểu khác nhau từng đôi ít
+nhất 2 AI cell: bản bộ giải báo hết bộ, bản heuristic gặp 1 bộ và sinh thêm 3 bằng chuỗi phép đổi.
+
+![Hình 23. Bước 2: các bộ phủ của hai bản](figures/ai1-s2-covers-kego200.png)
+
+Hình 23. Kẻ Gỗ 200. Trái: bản heuristic (8 bộ 7 AI cell); phải: bản bộ giải (8 bộ 6 AI cell). Tím càng đậm thì cell càng có mặt trong nhiều
+bộ trong 8 bộ; xám là cell không bộ nào chọn; chấm đen là 5 cell rời nhau cho cận dưới; xanh nhạt là hồ. Bản bộ giải có hai cell phía bắc nằm
+trong cả 8 bộ.
+
+#### Bước 3–8 trên Kẻ Gỗ 200
+
+Chạy trọn hai bản với ngân sách 10 kJ, thêm tối đa 4 AI cell. Bảng ghi node tốn nhất (kJ một năm, ρ = 5) và số cell mất khi hỏng một AI node
+(lớn nhất / trung bình) ở mỗi số AI cell, kèm bản thử của mục 9.8 và thuật toán cũ trên cùng bản đồ.
+
+| Số AI cell | Bản bộ giải | Bản heuristic | Bản thử mục 9.8 (`p0_aicells2.py`) | Cũ (`p0_aicells.py`) |
+|---|---|---|---|---|
+| 6 | 16,2 (50 / 24,8) | – | 16,5 (50) | 16,1 (50) |
+| 7 | 14,2 (44 / 17,4) | 13,4 (33 / 20,9) | 13,2 (21) | – |
+| 8 | 13,7 (37 / 11,0) | 13,6 (33 / 15,5) | 10,6 (17) | – |
+| 9 | 9,66 (18 / 5,0), đạt | 10,4 (26 / 8,9) | 9,6 (11), đạt | – |
+| 10 | – | 8,63 (22 / 4,9), đạt | – | – |
+
+Từng bước của bản bộ giải:
+- Bước 3: 8 bộ 6 AI cell cho node tốn nhất 16,2–17,3 kJ; bộ nào cũng có một AI cell phủ một mình 50 cell. Giữ bộ 16,2 kJ, cao hơn bộ của thuật
+  toán cũ 0,1 kJ. Mục 9.10 dự kiến đưa bộ cũ vào danh sách chấm để bước 3 không kém cũ; bản cài có tùy chọn `--with-old` cho việc này nhưng lần
+  chạy này chưa dùng.
+- Bước 4 ở 6 AI cell: quanh AI cell nóng không có phép đổi nào giữ phủ, nên không đổi. Ở bộ phủ tối thiểu, AI cell nóng thường không có chỗ
+  dời.
+- Bước 6 lần một: nhánh nóng có 46 cell; thêm AI cell sát AI cell nóng hạ node tốn nhất từ 16,2 xuống 14,2 kJ. Lần hai, ứng viên tốt nhất không
+  hạ được (14,2 lên 14,3); bước 4 sau đó đổi AI cell nóng mới và hạ xuống 13,7. Lần ba hạ còn 10,2, rồi bước 4 đổi hai lần còn 9,66 kJ.
+- Bước 5 dừng ở 9 AI cell, đạt ngân sách. Bước 7 không phải dùng.
+- Bước 8: số cell mất khi hỏng một AI node giảm từ 50 xuống 18 (trung bình từ 24,8 xuống 5,0).
+
+Bản heuristic bắt đầu từ 7 AI cell, vì bước 2 của nó không tìm được bộ 6. Ở 7 AI cell nó lại tốt hơn bản bộ giải (13,4 so với 14,2 kJ);
+chưa kiểm vì sao, có thể vì chọn trong 8 bộ 7 AI cell khác nhau cho nhiều lựa chọn hơn một bộ 6 cộng một AI cell thêm. Nó đạt ngân sách ở 10
+AI cell (8,63 kJ), nhiều hơn bản bộ giải một AI cell.
+
+So với bản thử của mục 9.8, bản mới kém ở 7 và 8 AI cell (14,2 và 13,7 so với 13,2 và 10,6 kJ), bằng nhau ở 9. Chưa kiểm nguyên nhân.
+Chỗ khác nhau rõ nhất giữa hai bản: sau mỗi lần thêm, bản thử cho đổi chỗ mọi AI cell (chấm bằng tải cửa vào), còn bản mới chỉ đổi quanh AI
+cell nóng trong 2 chặng và chỉ thêm trong nhánh nóng. Dữ liệu của mục 9.8 dựng lại ở phiên khác với cùng seed; số của thuật toán cũ trùng
+nhau (6 AI cell, 16,1 kJ, 50 cell), nên hai bảng so được.
+
+Thời gian: bản bộ giải 222 s khi máy rảnh (lần chạy đầu, trước khi sửa bước 6), 568 s khi máy bận; bản heuristic 373 s và 788 s; 88–102 lần
+chấm thật. Bước 4 chiếm 69–91 % thời gian, vì mỗi vòng chấm thật tới 17 ứng viên.
+
+![Hình 24. Bước 3: bộ phủ được chấm thật tốt nhất](figures/ai1-s3-scored-kego200.png)
+
+Hình 24. Bản bộ giải, bộ 6 AI cell tốt nhất (16,2 kJ). Mỗi vùng gửi bản ghi về một AI cell có một màu nhạt, nét đen là ranh giới vùng; sao
+trắng là AI cell; chấm đỏ là 15 node tốn nhất (to theo năng lượng); vòng đen là node tốn nhất; ô xanh dương là hồ.
+
+![Hình 25. Bước 4: đổi chỗ quanh AI cell nóng](figures/ai1-s4-swap-kego200.png)
+
+Hình 25. Bản bộ giải, lần đổi đầu tiên được nhận (8 AI cell). Trái: trước khi đổi; vòng xanh dương là AI cell nóng, viền xanh dương là 6 cell
+ứng viên. Phải: sau khi đổi sang ứng viên tốt nhất (vòng xanh dương), node tốn nhất từ 14,3 xuống 13,7 kJ và chuyển sang vùng khác (vòng đen).
+
+![Hình 26. Bước 5: node tốn nhất theo số AI cell](figures/ai1-s5-budget-kego200.png)
+
+Hình 26. Trục ngang là số AI cell (6 tới 10), trục đứng là năng lượng một năm của node tốn nhất (8 tới 17 kJ); đen tròn là bản bộ giải, xanh
+vuông là bản heuristic; nét đứt đỏ là ngân sách 10 kJ. Bản có nhãn trục: tệp cùng tên thêm `-labelled`.
+
+![Hình 27. Bước 6: thêm AI cell vào nhánh nóng](figures/ai1-s6-add-kego200.png)
+
+Hình 27. Bản bộ giải, lần thêm đầu tiên (6 lên 7 AI cell). Trái: nhánh nóng, cell tô đỏ càng đậm thì mang càng nhiều luồng trên đường tới
+node tốn nhất (vòng đen, AI node của AI cell nóng phía đông bắc); viền xanh dương là 8 ứng viên; sao trắng là AI cell. Phải: sau khi thêm AI
+cell mới, node tốn nhất từ 16,2 xuống 14,2 kJ và chuyển sang AI cell phía bắc (vòng đen).
+
+![Hình 28. Bước 7–8: bộ cuối và độ dư](figures/ai1-s7-final-kego200.png)
+
+Hình 28. Bản bộ giải, bộ cuối 9 AI cell (9,66 kJ). Trái: vùng và 15 node tốn nhất như hình 24; sao trắng là AI cell có trong bộ tối thiểu, sao
+đen là AI cell thêm hay đã dời. Phải: số AI cell trong tầm của từng cell; đỏ nhạt là chỉ một (cell đó mất AI cell nếu AI node này hỏng),
+xanh đậm dần là hai, ba, bốn trở lên.

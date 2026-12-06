@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Kiểm lại từng phần của mô phỏng J1 bản rừng
 
@@ -495,4 +495,7 @@ H = 3, 5 và 8, mọi cell cách một AI cell không quá H chặng trên đồ
 Sau mục 466 (node đánh số theo cell nên kênh không đổi theo cụm; thuật toán chọn CH bền hơn, [P0-DEV](P0-DEV-vi.md) mục 8.9), chạy lại ở
 H = 5: gán cả vùng cần 19, 18, 15 AI cell ở 816/km²; 12, 10, 9 ở 400; 6, 7, 5 ở 200; 3, 4, 3 ở 100. Gán theo cụm giữ như bảng trên. AI cell
 trùng cell tâm 0–2 mỗi bản đồ, bận kênh tối đa 2,9 % ([log](../../logs/2026-12-05_0312-p0-cases/README.md)).
+
+Từ mục 468, chọn AI node tách thành ba thuật toán của layer 2 (chọn AI cell, gán cell phụ thuộc, ước lượng chi phí hợp tác), kiểm lại
+trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 

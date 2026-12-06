@@ -339,6 +339,9 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   luồng hoạt động và insight; lịch truyền và năng lượng để sau.
 - Mục 467: chọn CH không gom dữ liệu về trạm gốc (phân tán giữa các cell); CH không bắt buộc là CL, node mạnh được ưu tiên làm CL; chưa cần
   dời cả khối cell; tách hai thuật toán (dựng cell, chọn CH), xử lý từng phần, mỗi thuật toán một luồng riêng.
+- Mục 468: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI
+  cell, gán cell phụ thuộc cho AI cell, ước lượng chi phí hợp tác, quan trọng nhất là hai thuật toán đầu; cải tiến theo cách đã làm ở
+  layer 1 (`paper/j1/P0-DEV-vi.md` mục 9).
 
 ### Quyết định hiện hành của J1 (bản rừng)
 - Mục tiêu: phân vị 90 % của T\* (cất cánh tới khi xác nhận người), lấy chung qua kênh và vị trí người; makespan là độ đo phụ (mục 415).

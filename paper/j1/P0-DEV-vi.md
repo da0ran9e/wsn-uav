@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450)
 
@@ -711,3 +711,195 @@ Nhận xét: bỏ trạm gốc khỏi việc chọn CH tốn khoảng 4–5 khun
 tới CH cao hơn 1–9 % và kích thước cụm kém đều hơn một chút. Phần lớn chi phí là bầu seed, sóng lan và báo kích thước. Tính theo node thì chi
 phí gần như không đổi theo mật độ, vì cell ở mọi mức mật độ đều chứa khoảng 22 node; số vòng cân bằng thì tăng theo số cell mỗi cụm. Bước chọn
 AI node (mục 464) chưa chạy lại trên cụm mới, sẽ làm khi chuyển sang bước đó. Tầm LoRa từ CH tới trạm gốc vẫn chờ bạn chọn.
+
+### 8.12 Tóm tắt các bước của hai thuật toán layer 1 (mục 468)
+
+Layer 1 của pha 0 là tổ chức mạng. Hai thuật toán chạy riêng, nối tiếp nhau; mô tả đầy đủ ở mục 8.6.
+
+Thuật toán 1, dựng cấu trúc cell ([`p0_cells.py`](analysis/p0_cells.py)). Mọi node chạy cùng một bản ngay sau khi rải, tin chỉ đi trong cell
+và sang cell kề:
+
+1. Node đổi tọa độ (x, y) của mình sang cell lục giác (q, r) theo lưới chung bán kính R, không cần tin.
+2. Node phát 8 beacon (id, cell, tọa độ, năng lực), rồi phát hai lần bản tin hàng xóm. Bản tin liệt kê các node cùng cell và tối đa 2 node
+   nghe rõ nhất ở mỗi cell kề, mỗi node kèm số beacon đã nghe được. Liên kết dùng được khi mỗi đầu nghe đầu kia ít nhất 2 trong 8 beacon.
+   Chất lượng là số lần nghe ít hơn trộn với xác suất nhận mà mô hình kênh dự đoán cho độ dài đó (tiên nghiệm Beta); ETX = 1 / chất lượng.
+3. Các node trong cell quảng bá trạng thái liên kết: năng lực, các liên kết dùng được trong cell, liên kết tốt nhất sang mỗi cell kề. Node chỉ
+   phát lại khi còn láng giềng cùng cell chưa được phủ; sau đó tối đa ba vòng vá cho bản tin còn thiếu. Xong bước này mọi node của cell giữ
+   cùng một cơ sở dữ liệu liên kết.
+4. Mỗi node tự bầu CL: tính đường ít ETX nhất giữa mọi cặp node, lấy ETX trung bình m_i từ mỗi node tới các node khác, nhỏ nhất là m*. Node
+   thường có m_i ≤ 1,1 m* và node mạnh có m_i ≤ 1,3 m* vào tập gần giữa; CL là node năng lực cao nhất trong tập đó.
+5. Mỗi node tự chọn CGW: với mỗi cell kề, cặp CGW là liên kết dùng được tốt nhất giữa hai cell (chất lượng, rồi ngắn hơn, rồi tổng năng lực,
+   rồi id), nên hai cell tính ra cùng một cặp mà không cần thương lượng.
+6. Mỗi node ghi chặng kế và ETX tới CL và tới từng CGW. Mỗi cell ghi thêm node nó sẽ đưa ra làm CH nếu được chọn làm tâm (`ch_pick`): CL
+   nếu CL là node mạnh, không thì node mạnh mà quy tắc ở bước 4 chọn trong các node mạnh.
+
+Thuật toán 2, chọn cụm và CH ([`p0_ch.py`](analysis/p0_ch.py)). Chạy sau thuật toán 1; mỗi cell hành động qua CL của nó, tin đi qua cặp CGW,
+không có tin nào tới trạm gốc:
+
+1. Mỗi cell tự biết vùng của mình trên một lưới lục giác thô bán kính R·√S, với S là số cell của 2,08 km².
+2. Trong mỗi vùng, các cell loang ứng viên gần tâm vùng nhất; ứng viên bắt đầu loang trễ theo khoảng cách tới tâm. Ứng viên thắng làm seed;
+   vùng bị cắt thành mảnh thì mỗi mảnh có ứng viên được một seed.
+3. Một sóng lan theo chiều rộng từ mọi seed qua cặp CGW; cell nhận lời mời tới trước. Mỗi cell gửi mục của mình ngược cây về seed, nên seed
+   giữ đồ thị cụm mình; seed báo kích thước cụm cho seed của các cụm kề.
+4. Cụm nhỏ hơn 0,5 S, kề cụm khác và nhỏ nhất trong các cụm nhỏ nó kề thì giải tán; seed giao từng cell cho cụm kề gần nhất.
+5. Cụm X có cụm kề Y nhỏ hơn từ 2 cell trở lên thì đề nghị Y nhận tối đa ⌊(|X| − |Y|) / 2⌋ cell biên, không làm X đứt. Cụm đang đề nghị thì
+   từ chối mọi đề nghị, cụm khác nhận đề nghị của cụm lớn nhất. Lặp tới khi không cụm nào đề nghị được.
+6. Seed tìm cell ứng viên có tổng số chặng tới các cell của cụm nhỏ nhất và dời vai CH tới đó.
+7. CH là node `ch_pick` của cell tâm; CL của cell tâm giữ vai CL.
+
+Chi phí: dựng cell tốn 23–29 khung mỗi node khi có mất khung (mục 8.10); chọn CH tốn 3,8–4,6 khung mỗi node, đã tính phát lại theo
+ETX (mục 8.11).
+
+## 9. Layer 2 của pha 0: chọn AI cell, gán cell phụ thuộc, chi phí hợp tác (mục 468, 06/12)
+
+Pha 0 chia layer như đề xuất ở mục 454: layer 1 là tổ chức mạng (dựng cell, chọn cụm và CH, mục 8), layer 2 là bố trí nhận dạng (AI node),
+layer 3 là vận hành nền (định tuyến luồng nền, lịch, năng lượng; để sau). Theo mục 468, layer 2 có ba vấn đề, mỗi vấn đề một thuật toán:
+chọn tập AI cell, gán các cell phụ thuộc cho AI cell, ước lượng chi phí hợp tác. Tôi hiểu "tập ứng viên AI cell" như ở mục 464: tập cell
+trạm gốc chọn để đặt AI node, trong khi mọi cell có thiết bị đều đặt được AI node loại b. Nếu bạn muốn nói tập cell đủ điều kiện, lọc trước
+khi chọn, thì thuật toán 1 cần thêm một bước lọc. Cả ba thuật toán chạy ở trạm gốc sau layer 1, khi mạng đã chạy một thời gian (mục 464),
+trên dữ liệu đo: đồ thị cặp CGW, số thiết bị mỗi cell, bảng định tuyến trong cell. Log:
+[logs/2026-12-06_0138-p0-l2-ai](../../logs/2026-12-06_0138-p0-l2-ai/README.md).
+
+### 9.1 Kiểm lại cách cũ trên cụm mới
+
+`p0_ai.py --cells` chạy nguyên trạng trên cụm và CH của `p0_ch.py` (mục 8.11), 12 bản đồ × 5 seed kênh ở H = 5, thêm H = 3 và 8 ở seed 1:
+168 lần chạy, mọi bài phủ giải tới tối ưu, mọi cell cách AI cell của nó không quá H chặng trên đồ thị cặp CGW.
+
+| Mật độ (node/km²) | AI cell, gán cả vùng | AI cell, gán theo cụm (mục 466 → nay) | AI cell trùng cell tâm, 15 lần chạy | Bận kênh lớn nhất ở ρ = 5 |
+|---|---|---|---|---|
+| 816 | 15–19 | 22–29 → 26–32 | 2 | 3,2 % |
+| 400 | 9–12 | 16–19 → 16–20 | 2 | 2,7 % |
+| 200 | 5–7 | 13 → 15–18 | 6 | 2,8 % |
+| 100 | 3–4 | 14–15 → 15–17 | 5 | 3,5 % |
+
+Gán cả vùng không phụ thuộc cụm nên số AI cell giữ như mục 466. Gán theo cụm cần nhiều AI cell hơn trước, vì `p0_ch.py` cho 15–16 cụm nhỏ hơn
+thay vì 13 cụm. Từ đây layer 2 chỉ dùng cách gán cả vùng (STATEMENT V.2); cụm chỉ còn dùng để đánh dấu AI cell trùng cell tâm, nơi AI node kiêm CH.
+
+### 9.2 Giới hạn của cách cũ
+
+Đo trên 12 bản đồ, seed 1, H = 5 ([log](../../logs/2026-12-06_0138-p0-l2-ai/README.md), bước `limits`):
+
+1. Gán mỗi cell cho AI cell gần nhất làm AI cell bận nhất nhận nhiều hơn mức trung bình 6–45 % số thiết bị. Cùng bộ AI cell đó, cách gán
+   nguyên cell tốt nhất (MILP) chỉ còn hơn 0–20 %.
+2. Tiêu chí phụ cũ là môi trường bận nhất, mà môi trường bận nhất chỉ bận tối đa 3,5 % ở ρ = 5, xa ngưỡng φ = 10 %. Chọn theo một ràng buộc
+   không chặt thì gần như chọn ngẫu nhiên giữa các bộ phủ tối thiểu.
+3. Ràng buộc thật là năng lượng, và node tốn nhất cho luồng bản ghi nằm ở cửa AI cell. Ở Kẻ Gỗ 100/km², một node chuyển tiếp trong AI cell
+   chuyển 58 % luồng vào AI node, tốn 24,8 kJ một năm ở ρ = 5, trong khi AI node tốn 15 kJ và pin 2 AA khoảng 30 kJ. Ở mật độ cao điểm nóng
+   là CGW nhận nhánh lớn nhất của cây luồng. Số cell có mọi CGW nối thẳng tới CL giảm từ 79 % ở 816/km² xuống 6 % ở 100/km².
+4. Mất một AI node làm 29–64 cell ra ngoài H chặng; mất một cặp CGW làm tối đa 1–11 cell ra ngoài H.
+5. Vùng của cách gán gần nhất luôn liền một mảnh.
+
+### 9.3 Ba thuật toán
+
+Cả ba chạy ở trạm gốc, mỗi thuật toán một tệp và một luồng riêng. Thuật toán 1 và 2 dùng thuật toán 3 làm hàm đánh giá, không làm thay việc
+của nhau. `p0_ai.py` giữ nguyên vì `p0_energy.py` và `p0_tsch.py` còn dùng.
+
+#### Thuật toán 1: chọn AI cell
+
+Luồng: trạm gốc chạy một lần trên đồ thị cặp CGW (đầu ra của thuật toán 1 ở layer 1), rồi người lắp đặt mang AI node tới các cell được chọn.
+Đầu vào là đồ thị cặp CGW, số thiết bị mỗi cell và số chặng tối đa H (mặc định 5). Đầu ra là tập AI cell, kèm cờ AI cell nào trùng cell tâm cụm
+(AI node ở đó kiêm CH, mục 464). Mã: [`p0_aicells.py`](analysis/p0_aicells.py).
+
+1. Với mỗi cell, tìm các cell cách nó không quá H chặng trên đồ thị cặp CGW.
+2. Trong mỗi mảnh của đồ thị, tìm số AI cell ít nhất sao cho mọi cell của mảnh cách một AI cell không quá H chặng (bài phủ tập, giải đúng bằng
+   MILP).
+3. Giữ số đó, đổi từng AI cell sang một cell khác mà vẫn phủ đủ. Phép đổi được giữ khi làm giảm cận cân tải L; L bằng nhau thì xét tổng số
+   chặng có trọng số thiết bị tới AI cell gần nhất. L là số thiết bị lớn nhất một AI cell phải nhận nếu thiết bị của mỗi cell được chia tự do
+   cho các AI cell trong H chặng của nó (một bài LP nhỏ). Với mỗi AI cell lấy phép đổi tốt nhất, lặp tới khi một vòng không còn phép đổi nào.
+4. Làm lại bước 2–3 từ các bộ phủ tối thiểu khác (cộng vào chi phí của mỗi cell một lượng ngẫu nhiên đủ nhỏ để không đổi số AI cell),
+   tổng cộng 8 điểm xuất phát.
+5. Đưa từng bộ khác nhau qua thuật toán 2 (có vòng theo chi phí) và thuật toán 3, giữ bộ có node tốn năng lượng nhất ít tốn nhất.
+
+#### Thuật toán 2: gán cell phụ thuộc
+
+Luồng: chạy sau thuật toán 1. Trạm gốc gửi cho mỗi cell AI cell của nó; thiết bị trong cell gửi bản ghi về AI node đó. Đầu vào là đồ thị cặp
+CGW, tập AI cell, số thiết bị mỗi cell, H. Đầu ra là AI cell của từng cell. Mã: [`p0_aiassign.py`](analysis/p0_aiassign.py).
+
+1. Với mỗi cell, các AI cell cách nó không quá H chặng là lựa chọn; AI cell luôn giữ chính cell của nó.
+2. Tìm cách gán nguyên cell sao cho AI cell nhận nhiều thiết bị nhất nhận ít nhất (MILP, sai số 1 %). Ràng buộc liền vùng: cell c chỉ được
+   gán cho AI cell a khi có một cell kề của c gần a hơn một chặng cũng gán cho a. Nhờ vậy mỗi vùng liền một mảnh, và từ mỗi cell có một đường
+   ngắn nhất tới AI cell nằm trong vùng.
+3. Giữ mức tải đó, tìm cách gán có tổng số chặng có trọng số thiết bị nhỏ nhất (MILP, cùng ràng buộc).
+4. Gán theo chi phí, 4 vòng. Thuật toán 3 tính năng lượng một năm của node tốn nhất trong mỗi vùng (node chuyển tiếp hay AI node). Thiết bị
+   của mỗi vùng được nhân trọng số bằng năng lượng đó chia số thiết bị của vùng, lấy trung bình nhân với trọng số vòng trước để đỡ dao động,
+   rồi chạy lại bước 2–3 trên thiết bị có trọng số. Vùng có luồng dồn vào ít node thì nhận bớt cell. Giữ cách gán có node tốn nhất ít tốn
+   nhất qua các vòng.
+
+#### Thuật toán 3: ước lượng chi phí hợp tác
+
+Luồng: hàm đánh giá, gọi bởi thuật toán 1 và 2 và chạy riêng để báo cáo. Đầu vào là tập AI cell, cách gán, bảng định tuyến trong cell và cặp
+CGW của layer 1, tốc độ luồng nền. Đầu ra là năng lượng một năm của từng node và thời gian bận của từng môi trường (cell hay cặp CGW). Mã:
+[`p0_aicost.py`](analysis/p0_aicost.py).
+
+1. Mỗi thiết bị tạo fcam·ρ / 3600 bản ghi mỗi giây (fcam = 0,3), mỗi bản ghi 528 B, tức 528 / 99 khung.
+2. Đường cấp cell: bản ghi của một cell đi theo đường cell ngắn nhất tới AI cell, qua các cell cùng vùng. Luồng về một AI cell thành một cây,
+   dựng từ vòng xa nhất vào. Mỗi cell trong một vòng (cell mang nhiều luồng trước) chọn cell kế tiếp đang mang ít luồng nhất, nên luồng vào AI
+   cell chia đều trên các cặp CGW của nó; cell biết được luồng của cell kề qua bản tin quảng bá. Tuỳ chọn `--routes straight` lấy cell kế
+   tiếp gần AI cell nhất như `p0_ai.py`.
+3. Đường cấp node: trong một cell, luồng đi theo bảng định tuyến của layer 1, từ mỗi node tới CGW hướng về cell kế tiếp, từ CGW vào tới CGW
+   ra, và trong AI cell tới CL, tức AI node; giữa hai cell nó qua liên kết CGW. Liên kết có ETX e tốn e lần truyền mỗi khung.
+4. Mỗi node cộng số lần truyền, số khung nhận và số lần nghe hỏng, đổi ra jun một năm theo năng lượng khe TSCH của `p0_energy.py` (CC2652P,
+   3 V). Mỗi môi trường bận 6,5 ms mỗi lần truyền.
+
+Chi phí tính: chọn AI cell mất trung bình 3 s ở 100/km² và 100 s ở 816/km² (tối đa 129 s), phần lớn ở bước 5; gán mất tối đa 7,5 s; ước
+lượng chi phí khoảng 1 s mỗi lần.
+
+Tính chất: số AI cell luôn bằng lời giải đúng của bài phủ tập (thuật toán 1 chỉ đổi chỗ, không thêm). Mọi cell được gán cho một AI cell trong
+H chặng của mảnh đồ thị chứa nó; mỗi vùng liền một mảnh; AI cell giữ chính nó. Ước lượng chi phí giữ đủ luồng: tổng khung AI node nhận bằng
+số thiết bị trừ số AI cell, vì AI node không gửi cho chính nó.
+
+### 9.4 Kết quả so với cách cũ
+
+12 bản đồ × 5 seed kênh, H = 5, ρ = 5 người mỗi giờ mỗi camera, fcam = 0,3; mỗi ô là trung bình 3 miền × 5 seed, cũ → mới. Cũ là `p0_ai.py`
+(gán gần nhất, đường thẳng nhất); mới là ba thuật toán với mặc định. Số AI cell bằng nhau ở mọi lần chạy.
+
+| Mật độ (node/km²) | Tải lớn nhất / trung bình | Node tốn nhất (kJ/năm) | Node chuyển tiếp tốn nhất (kJ/năm) | AI node tốn nhất (kJ/năm) | Chặng trung bình | Bận kênh lớn nhất |
+|---|---|---|---|---|---|---|
+| 816 | 1,29 → 1,13 | 24,6 → 19,3 | 23,7 → 18,6 | 23,2 → 19,2 | 2,98 → 3,01 | 2,7 → 2,6 % |
+| 400 | 1,23 → 1,14 | 21,9 → 16,5 | 21,5 → 15,7 | 18,6 → 16,4 | 2,92 → 2,94 | 2,3 → 2,4 % |
+| 200 | 1,27 → 1,14 | 19,1 → 14,8 | 17,4 → 13,0 | 17,4 → 14,8 | 2,79 → 2,77 | 2,2 → 2,4 % |
+| 100 | 1,17 → 1,14 | 21,5 → 16,9 | 21,2 → 16,2 | 17,4 → 16,1 | 2,76 → 2,73 | 2,9 → 3,0 % |
+
+Tính từng lần chạy, node tốn nhất còn 0,80, 0,76, 0,78 và 0,81 lần so với cách cũ ở 816, 400, 200 và 100/km². Hai trên 60 lần chạy kém hơn:
+Kẻ Gỗ 100/km² seed 2 tốn hơn 14 % và Algonquin 100/km² seed 4 tốn hơn 1 %. Số lần truyền mỗi khung tăng 0–1,5 %.
+
+Đóng góp của từng phần, node tốn nhất (kJ/năm), trung bình 15 lần chạy mỗi mức:
+
+| Cấu hình | 816 | 400 | 200 | 100 |
+|---|---|---|---|---|
+| cũ: AI cell của `p0_ai.py`, gán gần nhất, đường thẳng nhất | 24,6 | 21,9 | 19,1 | 21,5 |
+| đổi sang đường chia đều | 23,4 | 19,6 | 17,5 | 19,2 |
+| thêm gán cân tải liền vùng (bước 1–3 của thuật toán 2) | 22,7 | 19,7 | 16,1 | 18,8 |
+| thêm vòng theo chi phí (bước 4 của thuật toán 2) | 20,3 | 17,8 | 15,2 | 17,1 |
+| thay bằng AI cell của thuật toán 1 | 19,3 | 16,5 | 14,8 | 16,9 |
+
+Cân số thiết bị (bước 1–3) đưa tải lớn nhất xuống 1,07–1,12 lần trung bình với bộ AI cell cũ (1,05–1,08 với bộ mới) nhưng chỉ hạ node tốn
+nhất 0–8 %. Vòng theo chi phí hạ node tốn nhất thêm 6–11 %, đổi lại tải lớn nhất lên 1,13–1,14 lần trung bình. Chọn bộ AI cell theo chi phí thật (bước 5 của thuật toán 1) hạ thêm
+1–7 %; các bộ phủ tối thiểu cùng số AI cell cho node tốn nhất chênh nhau tới 30 % (Algonquin 816/km², seed 1).
+
+![Layer 2 trước và sau](figures/n14-ai-l2.png)
+
+Hình 21. Kẻ Gỗ 200 node/km², seed kênh 1, H = 5, 6 AI cell. Trái là cách cũ, phải là ba thuật toán mới. Mỗi vùng (các cell gửi bản ghi về
+một AI cell) một màu nhạt, viền đen là ranh giới vùng, ô xám là hồ, nét cam đậm là cặp cell kề không có CGW, sao trắng là AI node. Chấm đỏ là
+15 node tốn năng lượng nhất cho luồng bản ghi ở ρ = 5, to theo năng lượng (cùng thang cho hai hình), vẽ đè lên sao; vòng đen là node tốn
+nhất: 20,1 kJ một năm ở trái, 16,1 kJ ở phải. Các node tốn nhất đều nằm sát AI node.
+
+### 9.5 Các trường hợp đã kiểm
+
+Bộ kiểm các trường hợp (`cases_l2.py`: H = 3, 5 và 8; cắt 10, 20, 30 % cặp CGW; dồn thiết bị vào 5 % cell; 10 đồ thị dựng tay)
+đang chạy; kết quả ghi vào đây khi xong.
+
+### 9.6 Nhận xét và việc còn mở
+
+Node tốn nhất cho luồng bản ghi luôn nằm ở cửa AI cell: ở mật độ thấp là node chuyển tiếp trong AI cell, ở mật độ cao là CGW nhận nhánh lớn
+nhất. Vì vậy đỉnh năng lượng phụ thuộc cách luồng đổ vào AI cell nhiều hơn số thiết bị của vùng, và thuật toán 2 phải cân theo năng lượng
+của node tốn nhất mới hạ được đỉnh. Bận kênh tối đa 3,3 % ở ρ = 5, không ràng buộc gì; ràng buộc thật là năng lượng: node tốn nhất còn
+15–19 kJ một năm ở ρ = 5, tức khoảng 1,6–2 năm với pin 2 AA chỉ riêng luồng bản ghi.
+
+Việc còn mở:
+
+1. Mất một AI node vẫn làm 34–52 cell ra ngoài H chặng (trung bình). Phủ kép (mỗi cell trong H chặng của hai AI cell) cần thêm AI node; cần
+   bạn quyết có đặt mục tiêu này không.
+2. Phần còn lại của đỉnh năng lượng thuộc layer 3: nhiều cặp CGW ở cửa AI cell, xoay vai node chuyển tiếp, đặt AI node mới ở chỗ nối thẳng được
+   tới các CGW của AI cell (hiện AI node lấy vị trí CL có sẵn).
+3. ρ trong rừng, bộ nhớ B_a của AI node, tầm LoRa từ AI node và CH về trạm gốc vẫn chờ số liệu hoặc quyết định của bạn.

@@ -918,7 +918,7 @@ AI cell; pha 1 dùng làm điểm xuất phát cho đường bay thật.
 5. Mức ưu tiên cell sâu và trọng số các khoản phạt ở bước 7: quét để xem độ nhạy.
 6. So sánh với chọn CH phân tán hiện có (`p0_ch.py`) và k-medoids có sức chứa chạy tại BS.
 
-### 4.10 Cài thử thuật toán của mục 4.9 (mục 480, đang làm)
+### 4.10 Cài thử thuật toán của mục 4.9 (mục 480)
 
 Mã: [`analysis/p0_axis.py`](analysis/p0_axis.py), mỗi bước một hàm và giữ kết quả trung gian; hình: [`analysis/fig_axis_1206.py`](analysis/fig_axis_1206.py).
 Log: [logs/2026-12-06_0411-clusters-axis](../../logs/2026-12-06_0411-clusters-axis/README.md). Đầu vào là cell, cặp CGW và node của mục 467
@@ -1063,3 +1063,132 @@ Cài đúng mô tả: BFS trên cặp CGW từ mọi cell trục, cell cách đ�
 
 Hình 23. Cell tô theo vị trí trên tour của cell trục nó gắn vào: vàng nhạt ở đầu tour, qua xanh lục, xanh đậm ở cuối; nét đen nối các cell
 trục liên tiếp theo thứ tự tour; xanh nhạt nhất là hồ.
+
+#### Bước 7. Cắt tour bằng quy hoạch động, chọn CH cùng lúc
+
+Cài theo mô tả, chạy ngược từ cuối tour về đầu. Trạng thái ở mỗi điểm cắt là CH của cụm bắt đầu ở đó và số CH đang gửi nối tiếp qua nó, để
+giữ giới hạn 5 chặng LoRa; tải chuyển tiếp được kiểm mỗi lần nối. CH của một cụm gửi qua CH của cụm đứng trước trên tour hoặc thẳng về BS,
+và CH của cụm đầu tiên phải nghe được BS. Chi phí một cụm cộng các khoản sau, trọng số theo mức ưu tiên của mục 4.9:
+- hình dạng, trọng số 4: phần thiếu so với chiều dài tối thiểu dọc tour, phần thiếu so với bề ngang tối thiểu (bề ngang tính bằng diện
+  tích chia chiều dài dọc tour), số cell vượt khoảng lệch tối đa;
+- vùng trống, trọng số 2: số cell trống nằm trong bao lồi của tâm các cell của cụm, chia cho số cell;
+- cụm đứt, trọng số 20: số mảnh trên đồ thị cặp CGW trừ một;
+- cân bằng, trọng số 1: bình phương độ lệch tương đối giữa số cell và cỡ đích; cỡ đích là số cell của 2,08 km², như `p0_ch.py`;
+- vị trí CH (0,05 cho mỗi km cách giữa đoạn) và số chặng LoRa (0,02 cho mỗi chặng của mỗi CH), chỉ để phá hoà.
+
+Điểm cắt được thưởng 0,05 khi rơi vào chỗ tour nhảy qua quãng chuyển, chỗ thắt (độ sâu thấp hơn hai phía) hay chỗ tour đổi hướng từ 90°
+trở lên. Ba chỗ khác mô tả:
+1. Thưởng lúc đầu đặt 0,3 thì quy hoạch động cắt thêm cụm để ăn thưởng (Kẻ Gỗ 200: 16 cụm nhỏ thay vì 12). Hạ xuống 0,05 thì thưởng chỉ
+   dời điểm cắt sang chỗ tốt, không đổi số cụm.
+2. Để chạy nhanh, mỗi đoạn chỉ xét 8 node sát đất và 8 node đặt cao gần giữa đoạn nhất (theo vị trí trên tour) làm ứng viên CH.
+3. Tải chuyển tiếp chỉ được kiểm, không tối ưu: mỗi trạng thái giữ cách có chi phí nhỏ nhất. Ở SF7 một CH báo được 652 cell mỗi giờ nên
+   không chạm (tải lớn nhất 29–348 cell); nếu phải lùi xuống SF12 (khoảng 21 cell) thì trạng thái phải giữ cả tải.
+
+Cả 12 bản đồ đều có lời giải: 11–14 cụm, 0,1–5 giây mỗi bản đồ. Mỗi bản đồ có 5–9 CH gửi thẳng về BS, gộp cả 12 bản đồ là 92 CH, trong đó
+90 là node đặt cao, hai node sát đất còn lại nằm trong tầm 1,5 km tới BS; chuỗi dài nhất 3–5 chặng. 67 % điểm cắt rơi vào chỗ có thưởng,
+trong khi các chỗ đó chỉ chiếm 42 % vị trí trên tour.
+
+![Hình 24. Bước 7: cắt tour và chọn CH](figures/axis-s7-dp-cut-kego200.png)
+
+Hình 24. Trái: cụm do quy hoạch động cắt (màu nhạt, nét đen là ranh giới hai cụm), nét xám là thứ tự đi qua cell trục; chấm là điểm cắt:
+xanh dương ở chỗ thắt, cam ở chỗ tour đổi hướng gấp, xám ở chỗ tour nhảy qua quãng chuyển, đen ở chỗ thường. Phải: sao là CH (đen là node
+sát đất, trắng viền đen là node đặt cao), nét liền nối CH với CH nó gửi qua, nét đứt nối CH gửi thẳng về BS (ô vuông đen). Ô xanh dương là
+hồ.
+
+#### Bước 8. Sửa liền và cân lại
+
+Sau bước 7 không cụm nào đứt, vì khoản phạt cụm đứt đủ lớn, nên phần sửa liền chưa phải chạy. Cân lại: cụm quá 1,25 lần cỡ đích đẩy cell
+theo chuỗi cụm kề sang cụm còn chỗ; mỗi mắt xích chuyển cell biên có nhiều cặp CGW nhất sang cụm sau, không làm cụm cũ đứt, không chuyển cell
+có CH. Thêm một điều kiện so với mô tả: cell chuyển sang phải nằm trong khoảng lệch tối đa tính tới các cell trục của cụm nhận. Thiếu điều
+kiện này, ở Bàu Sấu 816 có 18 cell bị đẩy vào cụm có đoạn tour ở xa (lệch tới 7 chặng), tức cân bằng (ưu tiên 4) phá hình dạng (ưu tiên 1).
+Có điều kiện thì việc cân lại dừng sớm hơn: Algonquin 816 hết cụm quá cỡ sau 23 lần chuyển, Bàu Sấu 816 còn một cụm 109 cell (cỡ đích 73).
+
+![Hình 25. Bước 8: cân lại trên Algonquin 816](figures/axis-s8-repair-algonquin816.png)
+
+Hình 25. Algonquin 816 node/km², vì ở Kẻ Gỗ 200 không có cụm quá cỡ. Trái: cụm sau quy hoạch động. Phải: sau khi cân lại, gạch đỏ là 23
+cell đổi cụm.
+
+#### Bước 9. Chốt CH
+
+Cụm bị bước 8 đổi thì chọn lại CH: node LoRa gần giữa đoạn tour nhất mà vẫn nghe được CH nó gửi tới và các CH gửi qua nó; hoà thì ưu tiên
+node đặt cao, rồi năng lực cao. Trên cả 12 bản đồ không CH nào đổi: CH của bước 7 đã là node gần giữa nhất trong số node giữ được chuỗi.
+
+![Hình 26. Bước 9: CH và chuỗi LoRa](figures/axis-s9-final-ch-kego200.png)
+
+Hình 26. Như hình 24 bên phải, sao càng to thì tải chuyển tiếp của CH càng lớn.
+
+#### Bước 10. Đo hình dạng và sửa cục bộ
+
+Đo cho từng cụm như mô tả, cụ thể hoá hai chỗ: bề ngang là bề ngang trung bình (diện tích chia chiều dài dọc tour); khoảng lệch ngang đo
+tới các cell trục trong đoạn tour của chính cụm đó. Tỉ lệ diện tích trên bao lồi dưới 0,65 thì coi là cụm ôm vùng trống; cụm gọn trên lưới
+lục giác cho 0,75–0,9. Sửa cục bộ tối đa 3 vòng: mỗi vòng, mỗi cụm vi phạm nhận một lần chuyển cell biên (cho đi hay lấy về) làm tổng vi
+phạm giảm nhiều nhất, với điều kiện giữ cả hai cụm liền, giữ cell có CH, giữ cỡ cụm trong khoảng 0,5–1,25 lần cỡ đích và tải trong dung
+lượng.
+
+| Bản đồ | Cỡ đích | Cụm | Cỡ cụm | Lần cân lại (bước 8) | Lần sửa cục bộ | Tổng vi phạm trước → sau | Còn vi phạm | Tỉ lệ bao lồi nhỏ nhất | Tải lớn nhất |
+|---|---|---|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 10 | 12 | 7–12 | 3 | 0 | 1 → 1 | một cell lệch 4 chặng | 0,67 | 30 |
+| Kẻ Gỗ 200 | 20 | 12 | 18–25 | 0 | 2 | 0,11 → 0 | không | 0,66 | 67 |
+| Kẻ Gỗ 400 | 41 | 12 | 29–51 | 1 | 6 | 0,34 → 0,20 | 2 cụm ôm vùng trống | 0,53 | 175 |
+| Kẻ Gỗ 816 | 73 | 13 | 53–86 | 0 | 0 | 0 → 0 | không | 0,68 | 280 |
+| Algonquin 100 | 10 | 13 | 7–12 | 0 | 3 | 0,16 → 0,01 | 1 cụm ngắn | 0,65 | 29 |
+| Algonquin 200 | 20 | 13 | 16–25 | 0 | 0 | 0 → 0 | không | 0,66 | 101 |
+| Algonquin 400 | 41 | 12 | 28–51 | 2 | 4 | 0,27 → 0,17 | 1 cụm ôm vùng trống | 0,54 | 230 |
+| Algonquin 816 | 73 | 12 | 51–91 | 23 | 4 | 0,25 → 0,14 | 1 cụm ôm vùng trống | 0,56 | 348 |
+| Bàu Sấu 100 | 10 | 11 | 9–12 | 2 | 0 | 0,01 → 0,01 | 1 cụm ngắn | 0,66 | 35 |
+| Bàu Sấu 200 | 20 | 13 | 8–24 | 0 | 3 | 0,16 → 0,03 | 1 cụm ôm vùng trống | 0,63 | 62 |
+| Bàu Sấu 400 | 41 | 14 | 12–43 | 0 | 1 | 0,02 → 0 | không | 0,65 | 139 |
+| Bàu Sấu 816 | 73 | 12 | 39–109 | 11 | 0 | 0,06 → 0,06 | 1 cụm ôm vùng trống | 0,61 | 181 |
+
+Còn vi phạm ở 7 trên 12 bản đồ, đều nhẹ: cụm ôm vùng trống (tỉ lệ 0,53–0,63) ở năm bản đồ; cụm ngắn 494 m ở Algonquin 100 và Bàu Sấu 100,
+tức đúng một cell trục ở R = 285 m, sát mức 500 m; một cell lệch 4 chặng ở Kẻ Gỗ 100. Sửa cục bộ chỉ được 0–6 lần chuyển: cụm ôm hồ cần đổi
+cả mảng cell, chuyển từng cell một không đủ.
+
+![Hình 27. Bước 10: kết quả cuối trên Kẻ Gỗ 200](figures/axis-s10-shape-kego200.png)
+
+Hình 27. Kẻ Gỗ 200, kết quả cuối: cụm (màu nhạt, nét đen là ranh giới), gạch đen là cell đổi cụm khi sửa cục bộ, nét xám là tour (đứt là
+quãng chuyển), sao và nét đen là CH và chuỗi LoRa như hình 24; không cụm nào còn vi phạm.
+
+![Hình 28. Bước 10: kết quả cuối trên Algonquin 816](figures/axis-s10-shape-algonquin816.png)
+
+Hình 28. Algonquin 816, như hình 27; viền đỏ là cụm còn ôm vùng trống (tỉ lệ diện tích trên bao lồi 0,56), ôm quanh một hồ nhỏ.
+
+#### So với chọn CH phân tán
+
+So với `p0_ch.py` (mục 467) trên cùng cell và node, seed 1, bằng
+[`compare.py`](../../logs/2026-12-06_0411-clusters-axis/compare.py). Mỗi ô ghi số của cách theo trục trước, cách phân tán sau. Số lần tour
+đi vào một cụm đếm trên tour ước lượng của bước 5: số đoạn liền nhau của thứ tự đi qua cell trục rơi vào cụm đó. Chuỗi LoRa xét trên đồ thị
+chỉ gồm các CH và BS với cùng tầm của bước 1 (phương án c: LoRa nhiều chặng qua CH).
+
+| Bản đồ | Số cụm | Độ lệch cỡ cụm (CV) | Tỉ lệ bao lồi nhỏ nhất | Lần tour đi vào một cụm (trung bình, nhiều nhất) | Cụm tour không đi qua | CH không có chuỗi LoRa trong 5 chặng | Tải chuyển tiếp lớn nhất, cell |
+|---|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 12 / 16 | 0,14 / 0,06 | 0,67 / 0,68 | 1,00, 1 / 0,69, 1 | 0 / 5 | 0 / 7 | 30 / 54 |
+| Kẻ Gỗ 200 | 12 / 18 | 0,09 / 0,06 | 0,66 / 0,61 | 1,00, 1 / 1,17, 2 | 0 / 1 | 0 / 0 | 67 / 151 |
+| Kẻ Gỗ 400 | 12 / 15 | 0,14 / 0,03 | 0,53 / 0,52 | 1,00, 1 / 2,20, 3 | 0 / 0 | 0 / 2 | 175 / 270 |
+| Kẻ Gỗ 816 | 13 / 15 | 0,12 / 0,04 | 0,68 / 0,61 | 1,00, 1 / 2,20, 3 | 0 / 0 | 0 / 1 | 280 / 537 |
+| Algonquin 100 | 13 / 16 | 0,17 / 0,11 | 0,65 / 0,61 | 1,00, 1 / 1,56, 3 | 0 / 0 | 0 / 3 | 29 / 74 |
+| Algonquin 200 | 13 / 16 | 0,11 / 0,07 | 0,66 / 0,53 | 1,00, 1 / 1,44, 3 | 0 / 0 | 0 / 16 | 101 / – |
+| Algonquin 400 | 12 / 16 | 0,17 / 0,04 | 0,54 / 0,59 | 1,17, 2 / 1,94, 4 | 0 / 0 | 0 / 9 | 230 / 478 |
+| Algonquin 816 | 12 / 16 | 0,18 / 0,03 | 0,56 / 0,51 | 1,00, 1 / 2,50, 3 | 0 / 0 | 0 / 3 | 348 / 846 |
+| Bàu Sấu 100 | 11 / 15 | 0,09 / 0,07 | 0,66 / 0,67 | 1,00, 1 / 0,73, 2 | 0 / 5 | 0 / 0 | 35 / 58 |
+| Bàu Sấu 200 | 13 / 15 | 0,24 / 0,06 | 0,63 / 0,69 | 1,00, 1 / 1,80, 3 | 0 / 0 | 0 / 2 | 62 / 226 |
+| Bàu Sấu 400 | 14 / 14 | 0,22 / 0,03 | 0,65 / 0,56 | 1,00, 1 / 2,07, 4 | 0 / 0 | 0 / 7 | 139 / 429 |
+| Bàu Sấu 816 | 12 / 14 | 0,27 / 0,02 | 0,61 / 0,63 | 1,00, 1 / 2,14, 3 | 0 / 0 | 0 / 14 | 181 / – |
+
+Cách theo trục đạt Y2 (mọi CH có chuỗi LoRa qua CH về BS) và Y6 (tour đi vào mỗi cụm đúng một lần, trừ một cụm ở Algonquin 400) trên cả 12
+bản đồ. Cách phân tán không nhắm tới hai yêu cầu này: tour ước lượng đi vào một cụm trung bình 0,7–2,5 lần, có cụm 4 lần, ở mật độ 100 có 5
+cụm tour không đi qua; 0–16 CH không có chuỗi LoRa qua CH, ở Algonquin 200 và Bàu Sấu 816 thì không CH nào có, vì gần như không CH nào là
+node đặt cao. Đổi lại, cỡ cụm của cách theo trục lệch nhiều hơn (CV 0,09–0,27 so với 0,02–0,11), vì cắt theo vị trí trên tour, mỗi vị trí
+mang 3–5 cell, và vì hình dạng được ưu tiên hơn cân bằng. Tỉ lệ bao lồi của hai cách tương đương. Cách theo trục tính ở BS, cần dữ liệu cả
+mạng; cách phân tán không cần (mục 467).
+
+#### Vấn đề còn mở sau lần cài thử
+
+1. Gần như mọi CH gửi thẳng về BS là node đặt cao (90 trên 92), nên kết quả phụ thuộc mạnh vào tầm (giả định 5 km) và tỉ lệ (giả định
+   20 %) của node đặt cao; cần chạy thêm với tầm 2–3 km và tỉ lệ 5–10 %.
+2. Quãng chuyển chiếm tới 39 % tour, và thứ tự "nhánh trước, thân sau" có lúc bay đè lên thân chính.
+3. Cỡ cụm lệch: cần cách cân lại không phá khoảng lệch, ví dụ đổi cả mảng cell, hay cho phép cắt giữa các cell cùng gắn vào một cell trục.
+4. Cụm ôm hồ còn ở năm bản đồ; sửa cục bộ từng cell không đủ.
+5. Trọng số các khoản phạt và mức thưởng chưa quét (vấn đề mở 5 của mục 4.9); bề ngang mới là bề ngang trung bình, chưa phải bề ngang nhỏ
+   nhất.
+6. Mới so với `p0_ch.py` trên một seed; chưa so với k-medoids có sức chứa chạy tại BS, chưa chạy nhiều seed.

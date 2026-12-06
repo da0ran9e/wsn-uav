@@ -35,7 +35,32 @@ Steps (each returns its intermediate results, kept in a dict for the step figure
     degrees, inside a piece or where two pieces meet, is a turn-around, counted with an extra pi x --turn of flight;
   6 projection: every networked cell takes the axis cell nearest in CGW hops (BFS from all axis cells, ties to the earlier one on the
     tour); its tour position is that cell's place in the productive order, its lateral offset the hops.
-Writes OUT_DIR/<map>-axis.json (summary per step).
+  7 cut and CH: a dynamic program over the cuts of the productive order, from the end of the tour back to its start. A segment of
+    consecutive tour positions is a cluster holding the cells projected onto it. Its cost: --w-shape x (how much shorter than
+    --min-len along the tour + how much narrower than --min-width, the width being the cluster area over its length + cells beyond
+    the lateral offset), --w-void x (empty cells inside the convex hull of its cell centres, per cell), --w-split x (CGW pieces
+    beyond one), --w-bal x (relative distance of its cell count from --size, squared), --w-mid x (km from the CH to the middle of
+    the segment), --w-hop x (LoRa hops of the CH to the BS); a cut where the tour jumps (transit), narrows (depth below its neighbours) or turns 90 degrees or more earns
+    --bonus. The state at a cut is the CH of the cluster that starts there and the size of its LoRa run (the CHs that send through
+    it); the CH of the next cluster sends either to this CH (they must hear each other, the run stays within --max-hops) or
+    straight to the BS (it must hear the BS); the first cluster's CH hears the BS. The load of a CH, its cells plus those of the
+    clusters sending through it, must fit the cells a CH reports in one window (--lora-bytes over --cell-bytes). Candidates of a
+    segment are, to keep the program fast, the 8 ground and the 8 high LoRa nodes nearest its middle by tour position.
+  8 connectivity and balance: a cluster in more than one piece on the CGW pairs keeps the piece with its CH; every other piece
+    joins the touching cluster it has most CGW pairs with. A cluster over --over x --size pushes cells along the nearest chain of
+    touching clusters to one with room, all or nothing: on every link the border cell with most CGW pairs into the next cluster,
+    whose loss keeps the giver in one piece, which is not the CH's cell and which stays within the lateral offset of the taker's
+    own axis cells (balance, Y7, must not break the shape, Y4). Loads along the LoRa chain are counted again;
+  9 final CH: a cluster changed by step 8 takes the LoRa node nearest the middle of its tour segment among those that still hear its
+    parent (the CH it sends to, or the BS) and the CHs that send to it; ties go to a high node, then to the higher capability;
+  10 shape and local repair: per cluster the length along the tour, the mean width (area over length), the largest lateral offset
+    (CGW hops to its own axis cells), the ratio of its area to its convex hull, the load and LoRa hops of its CH. The violation of
+    a cluster sums how far it is shorter, narrower, below --hull in that ratio, and its cells beyond the lateral offset; up to
+    --repair rounds, each violating cluster takes the single border move (giving a cell to a touching cluster or taking one) that
+    most lowers the total violation, keeping both clusters in one piece, the CH cells, the sizes within [--under, --over] x --size
+    and the loads within the LoRa capacity. What is left is reported.
+Writes OUT_DIR/<map>-axis.json (summary per step), <map>-axis-clusters.csv (q, r, cluster from 1 in tour order) and
+<map>-axis-ch.csv (per cluster: CH node, its cell, high or not, the cluster it sends to, 0 for the BS, LoRa hops, load, size).
 """
 import argparse, collections, csv, heapq, json, math, os, sys
 
@@ -520,6 +545,435 @@ def step6(c):
                       cells_per_axis_cell=round(len(proj) / max(1, len(per)), 1), most_on_one=max(per.values()))
 
 
+def step7(c):
+    """Backward dynamic program over the cuts of the tour; CH and LoRa parent of every cluster chosen with the cuts."""
+    from matplotlib.path import Path
+    from scipy.spatial import ConvexHull
+    from scipy.spatial import QhullError
+    a = c.a
+    P, order = len(c.order), c.order
+    area1 = 1.5 * math.sqrt(3) * c.R ** 2
+    target = a.size or max(1, round(2.08e6 / area1))
+    cap = a.lora_bytes // a.cell_bytes
+    H = a.max_hops
+    at = [[] for _ in range(P)]
+    for h, (root, p, d) in c.proj.items():
+        at[p].append(h)
+    far = [sum(c.proj[h][2] > c.offmax for h in at[k]) for k in range(P)]
+    s_ = [0.0] * P
+    for k in range(1, P):
+        s_[k] = s_[k - 1] + (c.spacing if order[k] in nbrs(order[k - 1]) else 0.0)
+    xy = {h: centre(h, c.R) for h in c.proj}
+    cand_at = [[] for _ in range(P)]
+    for j in c.lora:
+        h = c.nodes[j][2]
+        if h in c.proj:
+            cand_at[c.proj[h][1]].append(j)
+    nb, hears_bs = collections.defaultdict(set), set()
+    for u, v in c.lora_edges:
+        if "BS" in (u, v):
+            hears_bs.add(v if u == "BS" else u)
+        else:
+            nb[u].add(v); nb[v].add(u)
+    dep = [c.depth.get(h, 0) for h in order]
+    pc = [np.array(centre(h, c.R)) for h in order]
+    kind = [""] * (P + 1)                     # why a cut between positions k-1 and k earns the bonus
+    for k in range(1, P):
+        if order[k] not in nbrs(order[k - 1]):
+            kind[k] = "transit"
+            continue
+        lo = min(dep[k - 1], dep[k])
+        if lo < max(dep[max(0, k - 4):k - 1] or [0]) and lo < max(dep[k + 1:k + 4] or [0]):
+            kind[k] = "neck"
+            continue
+        u, v = pc[k - 1] - pc[max(0, k - 3)], pc[min(P - 1, k + 2)] - pc[k]
+        if np.linalg.norm(u) > 0 and np.linalg.norm(v) > 0 and float(u @ v) <= 0:
+            kind[k] = "turn"
+    E = np.array([centre(h, c.R) for h in c.empty]) if c.empty else np.zeros((0, 2))
+    INF = math.inf
+    F = [dict() for _ in range(P + 1)]
+    F[P][(None, 0)] = (0.0, 0, None)
+    segs = 0
+    for i in range(P, 0, -1):
+        st = F[i]
+        if not st:
+            continue
+        if i == P:
+            close = (0.0, (None, 0), "end")
+        else:                                 # a run of r CHs closing at the BS: its CHs are 1..r hops from the BS
+            close = min(((v[0] + a.w_hop * key[1] * (key[1] + 1) / 2, key, "bs") for key, v in st.items() if key[0] in hears_bs),
+                        default=(INF, None, None))
+        chain = collections.defaultdict(dict)
+        for (ch, r), v in st.items():
+            if ch is not None and r < H:
+                chain[ch][r] = v
+        memo = {}
+
+        def via_chain(cp):
+            if cp not in memo:
+                res = {}
+                for ch in nb[cp] & chain.keys():
+                    for r, v in chain[ch].items():
+                        if r + 1 not in res or (v[0], v[1]) < res[r + 1][:2]:
+                            res[r + 1] = (v[0], v[1], (ch, r))
+                memo[cp] = res
+            return memo[cp]
+        uf, cells, pieces = {}, [], 0
+
+        def root(h):
+            while uf[h] != h:
+                uf[h] = uf[uf[h]]
+                h = uf[h]
+            return h
+        nfar = 0
+        for j in range(i - 1, -1, -1):
+            for h in at[j]:
+                uf[h] = h
+                cells.append(h)
+                pieces += 1
+                for g in c.adj[h]:
+                    if g in uf:
+                        x, y = root(h), root(g)
+                        if x != y:
+                            uf[x] = y
+                            pieces -= 1
+            nfar += far[j]
+            n = len(cells)
+            if n > 2.5 * target:
+                break
+            mid = (j + i - 1) // 2
+            ground, high = [], []
+            for d in range(0, i - j):
+                for k in {mid - d, mid + d}:
+                    if j <= k < i:
+                        for q in cand_at[k]:
+                            (high if q in c.high else ground).append(q)
+                if len(ground) >= 8 and len(high) >= 8:
+                    break
+            cands = ground[:8] + high[:8]
+            if not cands:
+                continue
+            segs += 1
+            length = s_[i - 1] - s_[j] + c.spacing
+            width = n * area1 / length
+            void = 0
+            if n >= 3:
+                pts = np.array([xy[h] for h in cells])
+                try:
+                    hull = ConvexHull(pts)
+                    lo_, hi_ = pts.min(0), pts.max(0)
+                    box = E[(E[:, 0] > lo_[0]) & (E[:, 0] < hi_[0]) & (E[:, 1] > lo_[1]) & (E[:, 1] < hi_[1])]
+                    if len(box):
+                        void = int(Path(pts[hull.vertices]).contains_points(box, radius=-1e-6).sum())
+                except QhullError:
+                    pass
+            cost = (a.w_shape * (max(0.0, a.min_len - length) / a.min_len + max(0.0, a.min_width - width) / a.min_width + nfar)
+                    + a.w_void * void / n + a.w_split * (pieces - 1) + a.w_bal * ((n - target) / target) ** 2
+                    - (a.bonus if j > 0 and kind[j] else 0.0))
+            m = np.array(pc[mid])
+            for cp in cands:
+                v_mid = a.w_mid * float(np.linalg.norm(np.array(c.nodes[cp][:2]) - m)) / 1000
+                opts = []
+                if close[0] < INF and n <= cap:
+                    opts.append(((cp, 1), close[0] + cost + v_mid, n, (i, close[1], close[2])))
+                for r2, (v0, L0, key) in via_chain(cp).items():
+                    if n + L0 <= cap:
+                        opts.append(((cp, r2), v0 + cost + v_mid, n + L0, (i, key, "up")))
+                for key, v, L, back in opts:
+                    old = F[j].get(key)
+                    if old is None or (v, L) < old[:2]:
+                        F[j][key] = (v, L, back)
+    finals = [(v[0] + a.w_hop * key[1] * (key[1] + 1) / 2, key) for key, v in F[0].items() if key[0] in hears_bs]
+    if not finals:
+        c.clusters, c.steps[7] = [], dict(feasible=False, segments=segs, target=target)
+        return
+    total, key = min(finals)
+    out, j, parent = [], 0, "BS"
+    while True:
+        v, L, back = F[j][key]
+        i, nkey, mode = back
+        out.append(dict(span=(j, i), ch=key[0], parent=parent, load=L,
+                        cells=sorted(h for k in range(j, i) for h in at[k])))
+        if mode == "end":
+            break
+        parent = key[0] if mode == "up" else "BS"
+        j, key = i, nkey
+    idx = {o["ch"]: k for k, o in enumerate(out)}
+    for o in out:
+        hops, x = 1, o["parent"]
+        while x != "BS":
+            hops, x = hops + 1, out[idx[x]]["parent"]
+        o["hops"] = hops
+    c.clusters, c.cut_kind, c.target, c.cap, c.s_ = out, kind, target, cap, s_
+    c.cluster_of = {h: k for k, o in enumerate(out) for h in o["cells"]}
+    c.after7 = (dict(c.cluster_of), [dict(o) for o in out])
+    sizes = [len(o["cells"]) for o in out]
+    c.steps[7] = dict(feasible=True, clusters=len(out), target=target, sizes=sizes, cost=round(total, 3), segments=segs,
+                      cut_kinds=dict(collections.Counter(kind[o["span"][0]] or "plain" for o in out[1:])),
+                      to_bs=sum(o["parent"] == "BS" for o in out), max_hops=max(o["hops"] for o in out),
+                      max_load=max(o["load"] for o in out), cap=cap)
+
+
+def one_piece(c, cells):
+    cells = set(cells)
+    if not cells:
+        return True
+    start = next(iter(cells))
+    seen, todo = {start}, [start]
+    while todo:
+        h = todo.pop()
+        for g in c.adj[h]:
+            if g in cells and g not in seen:
+                seen.add(g); todo.append(g)
+    return len(seen) == len(cells)
+
+
+def loads(c):
+    """Cells each CH reports: its cluster plus the clusters sending through it (parent index None is the BS)."""
+    L = {k: len(o["cells"]) for k, o in enumerate(c.clusters)}
+    for k in sorted(range(len(c.clusters)), key=lambda k: -c.clusters[k]["hops"]):
+        p = c.clusters[k]["up"]
+        if p is not None:
+            L[p] += L[k]
+    for k, o in enumerate(c.clusters):
+        o["load"] = L[k]
+
+
+def step8(c):
+    """Connectivity of every cluster on the CGW pairs, then balance along chains of touching clusters."""
+    a = c.a
+    K = len(c.clusters)
+    idx = {o["ch"]: k for k, o in enumerate(c.clusters)}
+    for o in c.clusters:
+        o["up"] = None if o["parent"] == "BS" else idx[o["parent"]]
+    own = dict(c.cluster_of)
+    before = c.before8 = dict(own)
+    chcell = {k: c.nodes[o["ch"]][2] for k, o in enumerate(c.clusters)}
+    size = collections.Counter(own.values())
+    split_moved, changed = 0, True
+    while changed:
+        changed = False
+        for k in range(K):
+            mem = {h for h in own if own[h] == k}
+            ps = groups_on(mem, lambda h: [g for g in c.adj[h] if g in mem])
+            for p in ps:
+                if chcell[k] in p:
+                    continue
+                cnt = collections.Counter(own[g] for h in p for g in c.adj[h] if g not in p and own[g] != k)
+                if not cnt:
+                    continue
+                y = max(cnt, key=lambda y: (cnt[y], -size[y], -y))
+                for h in p:
+                    own[h] = y
+                size[k] -= len(p); size[y] += len(p)
+                split_moved += len(p)
+                changed = True
+    limit = round(a.over * c.target)
+
+    def give(x, y):
+        mem = {h for h in own if own[h] == x}
+        ys = {h for h in own if own[h] == y}
+        j, i = c.clusters[y]["span"]
+        dy, _ = bfs([h for h in c.order[j:i] if h in ys], lambda h: [g for g in c.adj[h] if g in ys])
+        opts = sorted(((sum(own.get(g) == y for g in c.adj[h]), h) for h in mem if h != chcell[x]), reverse=True)
+        for ny, h in opts:
+            if ny == 0:
+                break
+            near = 1 + min((dy[g] for g in c.adj[h] if g in dy), default=99)
+            if near <= c.offmax and one_piece(c, mem - {h}):  # balance (Y7) never breaks the lateral offset (Y4)
+                return h
+        return None
+    moves, blocked = 0, set()
+    while max(size.values()) > limit and moves < 20 * K:
+        x0 = max(size, key=lambda k: (size[k], -k))
+        touch = collections.defaultdict(set)
+        for h, k in own.items():
+            for g in c.adj[h]:
+                if own[g] != k:
+                    touch[k].add(own[g])
+        prev, todo, found = {x0: None}, collections.deque([x0]), None
+        while todo:
+            x = todo.popleft()
+            if x != x0 and size[x] < limit and (x0, x) not in blocked:
+                found = x
+                break
+            for y in sorted(touch[x]):
+                if y not in prev:
+                    prev[y] = x
+                    todo.append(y)
+        if found is None:
+            break
+        chain = trace(prev, found)[::-1]
+        trial, ok = dict(own), True
+        for x, y in zip(chain, chain[1:]):
+            h = give(x, y)
+            if h is None:
+                ok = False
+                break
+            own[h] = y
+        if not ok:
+            own.clear(); own.update(trial)
+            blocked.add((x0, found))
+            continue
+        size[chain[0]] -= 1; size[chain[-1]] += 1
+        moves += 1
+    for k, o in enumerate(c.clusters):
+        o["cells"] = sorted(h for h in own if own[h] == k)
+    c.cluster_of = own
+    c.moved8 = {h for h in own if own[h] != before[h]}
+    c.after8 = dict(own)
+    loads(c)
+    sizes = [len(o["cells"]) for o in c.clusters]
+    c.steps[8] = dict(split_moved=split_moved, balance_moves=moves, limit=limit, sizes=sizes, moved=len(c.moved8),
+                      pieces=sum(not one_piece(c, o["cells"]) for o in c.clusters), max_load=max(o["load"] for o in c.clusters),
+                      cap=c.cap)
+
+
+def lora_sets(c):
+    nb, hears_bs = collections.defaultdict(set), set()
+    for u, v in c.lora_edges:
+        if "BS" in (u, v):
+            hears_bs.add(v if u == "BS" else u)
+        else:
+            nb[u].add(v); nb[v].add(u)
+    return nb, hears_bs
+
+
+def step9(c):
+    """Final CH of the clusters that step 8 changed: nearest the middle of the tour segment, still on the LoRa chain."""
+    nb, hears_bs = lora_sets(c)
+    reach = set(c.lora)
+    by_cell = collections.defaultdict(list)
+    for j in reach:
+        by_cell[c.nodes[j][2]].append(j)
+    changed = {c.cluster_of[h] for h in c.moved8} | {c.before8[h] for h in c.moved8}
+    prev8 = {k: o["ch"] for k, o in enumerate(c.clusters)}
+    swaps = 0
+    for k in sorted(changed):
+        o = c.clusters[k]
+        j, i = o["span"]
+        m = np.array(centre(c.order[(j + i - 1) // 2], c.R))
+        kids = [q["ch"] for q in c.clusters if q["up"] == k]
+        par = None if o["up"] is None else c.clusters[o["up"]]["ch"]
+        ok = [q for h in o["cells"] for q in by_cell[h]
+              if (q in hears_bs if par is None else q in nb[par]) and all(x in nb[q] for x in kids)]
+        if not ok:
+            continue
+        pick = min(ok, key=lambda q: (round(float(np.linalg.norm(np.array(c.nodes[q][:2]) - m)), 1), q not in c.high, -c.nodes[q][3], q))
+        if pick != o["ch"]:
+            o["ch"] = pick
+            swaps += 1
+    c.ch_before9 = prev8
+    for o in c.clusters:
+        o["parent"] = "BS" if o["up"] is None else c.clusters[o["up"]]["ch"]
+        o["load9"] = o["load"]
+    c.steps[9] = dict(changed_clusters=len(changed), swaps=swaps, high_ch=sum(o["ch"] in c.high for o in c.clusters))
+
+
+def shape(c, k, cells):
+    """Metrics of cluster k holding cells."""
+    from scipy.spatial import ConvexHull
+    o = c.clusters[k]
+    j, i = o["span"]
+    area1 = 1.5 * math.sqrt(3) * c.R ** 2
+    n = len(cells)
+    length = c.s_[i - 1] - c.s_[j] + c.spacing
+    width = n * area1 / length
+    cs = set(cells)
+    d, _ = bfs([h for h in c.order[j:i] if h in cs], lambda h: [g for g in c.adj[h] if g in cs])
+    off = max(d.get(h, 99) for h in cells)
+    far_ = sum(d.get(h, 99) > c.offmax for h in cells)
+    pts = np.array([(x + c.R * math.cos(math.radians(30 + 60 * t)), y + c.R * math.sin(math.radians(30 + 60 * t)))
+                    for h in cells for x, y in [centre(h, c.R)] for t in range(6)])
+    hull = n * area1 / ConvexHull(pts).volume
+    a = c.a
+    v = (max(0.0, a.min_len - length) / a.min_len + max(0.0, a.min_width - width) / a.min_width + max(0.0, a.hull - hull) / a.hull
+         + far_)
+    return dict(n=n, length=round(length), width=round(width), offset=off, hull=round(hull, 3), viol=v,
+                short=length < a.min_len, narrow=width < a.min_width, hollow=hull < a.hull, far=far_)
+
+
+def step10(c):
+    """Shape metrics per cluster and local repair by single border moves."""
+    a = c.a
+    own = c.cluster_of
+    K = len(c.clusters)
+    chcell = {k: c.nodes[o["ch"]][2] for k, o in enumerate(c.clusters)}
+    mem = {k: set(o["cells"]) for k, o in enumerate(c.clusters)}
+    met = {k: shape(c, k, sorted(mem[k])) for k in range(K)}
+    c.shape0 = {k: dict(v) for k, v in met.items()}
+    lo, hi = a.under * c.target, a.over * c.target
+    repaired = set()
+    for rnd in range(a.repair):
+        moved = False
+        for k in sorted(range(K), key=lambda k: -met[k]["viol"]):
+            if met[k]["viol"] <= 1e-9:
+                continue
+            best = None
+            for x in (h for h in mem[k] if h != chcell[k]):          # give a border cell away
+                for y in {own[g] for g in c.adj[x] if own[g] != k}:
+                    best = try_move(c, x, k, y, mem, met, chcell, lo, hi, best)
+            for y in {own[g] for h in mem[k] for g in c.adj[h] if own[g] != k}:   # take one from a touching cluster
+                for x in (h for h in mem[y] if h != chcell[y] and any(own[g] == k for g in c.adj[h])):
+                    best = try_move(c, x, y, k, mem, met, chcell, lo, hi, best)
+            if best is not None and best[0] < -1e-9:
+                _, x, src, dst, m1, m2 = best
+                mem[src].discard(x); mem[dst].add(x); own[x] = dst
+                met[src], met[dst] = m1, m2
+                repaired.add(x)
+                moved = True
+        if not moved:
+            break
+    for k, o in enumerate(c.clusters):
+        o["cells"] = sorted(mem[k])
+        o.update({kk: met[k][kk] for kk in ("length", "width", "offset", "hull")})
+    loads(c)
+    c.repaired, c.shape = repaired, met
+    left = {kk: sum(bool(met[k][kk]) for k in range(K)) for kk in ("short", "narrow", "hollow", "far")}
+    c.steps[10] = dict(repair_moves=len(repaired), violation_before=round(sum(v["viol"] for v in c.shape0.values()), 3),
+                       violation_after=round(sum(v["viol"] for v in met.values()), 3), left=left,
+                       sizes=[len(o["cells"]) for o in c.clusters], hull_min=min(v["hull"] for v in met.values()),
+                       width_min=min(v["width"] for v in met.values()), length_min=min(v["length"] for v in met.values()),
+                       offset_max=max(v["offset"] for v in met.values()), max_load=max(o["load"] for o in c.clusters),
+                       max_hops=max(o["hops"] for o in c.clusters), pieces=sum(not one_piece(c, o["cells"]) for o in c.clusters))
+
+
+def try_move(c, x, src, dst, mem, met, chcell, lo, hi, best):
+    """Score of moving cell x from cluster src to dst (change of total violation), kept when legal and better than best."""
+    if len(mem[src]) - 1 < lo or len(mem[dst]) + 1 > hi:
+        return best
+    a_ = mem[src] - {x}
+    if not one_piece(c, a_):
+        return best
+    b_ = mem[dst] | {x}
+    loads_ok = True
+    k, extra = dst, 1
+    while k is not None:                       # the load of dst and of every CH it sends through grows by one
+        tot = sum(len(mem[q]) for q in subtree(c, k)) + extra
+        if tot > c.cap:
+            loads_ok = False
+            break
+        k = c.clusters[k]["up"]
+    if not loads_ok:
+        return best
+    m1, m2 = shape(c, src, sorted(a_)), shape(c, dst, sorted(b_))
+    delta = m1["viol"] + m2["viol"] - met[src]["viol"] - met[dst]["viol"]
+    if best is None or delta < best[0] - 1e-12:
+        return (delta, x, src, dst, m1, m2)
+    return best
+
+
+def subtree(c, k):
+    """Clusters whose reports pass through the CH of cluster k, k included."""
+    out, todo = [k], [k]
+    while todo:
+        q = todo.pop()
+        for z, o in enumerate(c.clusters):
+            if o["up"] == q:
+                out.append(z); todo.append(z)
+    return out
+
+
 def groups_on(cells, step):
     """Pieces of a set of cells under a move function."""
     left, out = set(cells), []
@@ -535,9 +989,10 @@ def groups_on(cells, step):
     return out
 
 
-def run(cells_dir, map_dir, m, a, upto=6):
+def run(cells_dir, map_dir, m, a, upto=10):
     c = Ctx(cells_dir, map_dir, m, a)
-    for k, f in ((1, step1), (2, step2), (3, step3), (4, step4), (5, step5), (6, step6)):
+    for k, f in ((1, step1), (2, step2), (3, step3), (4, step4), (5, step5), (6, step6), (7, step7), (8, step8), (9, step9),
+                 (10, step10)):
         if k <= upto:
             f(c)
     return c
@@ -559,6 +1014,20 @@ def args(argv=None):
     ap.add_argument("--cov", type=float, default=200.0, help="A2G coverage of the UAV, metres")
     ap.add_argument("--relay-hops", type=int, default=3, help="cell hops of ground relay allowed beyond the A2G coverage")
     ap.add_argument("--turn", type=float, default=250.0, help="turn radius of the UAV, metres (50 m/s)")
+    ap.add_argument("--size", type=int, default=0, help="cells per cluster aimed at; 0: the cells of 2.08 km2, as p0_ch.py")
+    ap.add_argument("--lora-bytes", type=int, default=22200, help="bytes a CH sends in one report window (SF7, 1 %% duty, 1 h)")
+    ap.add_argument("--cell-bytes", type=int, default=34, help="bytes reported per cell (phase-0 cell table)")
+    ap.add_argument("--w-shape", type=float, default=4.0)
+    ap.add_argument("--w-void", type=float, default=2.0)
+    ap.add_argument("--w-split", type=float, default=20.0)
+    ap.add_argument("--w-bal", type=float, default=1.0)
+    ap.add_argument("--w-mid", type=float, default=0.05, help="per km from the CH to the middle of its segment")
+    ap.add_argument("--w-hop", type=float, default=0.02, help="per LoRa hop of every CH to the BS")
+    ap.add_argument("--bonus", type=float, default=0.05, help="kept small: it moves cuts to good places, not the number of clusters")
+    ap.add_argument("--over", type=float, default=1.25, help="a cluster over this x --size is too large (step 8)")
+    ap.add_argument("--under", type=float, default=0.5, help="the local repair keeps clusters at least this x --size")
+    ap.add_argument("--hull", type=float, default=0.65, help="area over convex hull below this: the cluster wraps an empty area")
+    ap.add_argument("--repair", type=int, default=3, help="rounds of local repair")
     return ap.parse_args(argv)
 
 
@@ -567,6 +1036,15 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     c = run(a.cells_dir, a.map_dir, a.map, a)
     json.dump({str(k): v for k, v in c.steps.items()}, open(f"{a.out}/{a.map}-axis.json", "w"), indent=1)
+    if getattr(c, "clusters", None):
+        with open(f"{a.out}/{a.map}-axis-clusters.csv", "w") as f:
+            f.write("q,r,cluster\n" + "".join(f"{h[0]},{h[1]},{k + 1}\n" for h, k in sorted(c.cluster_of.items())))
+        with open(f"{a.out}/{a.map}-axis-ch.csv", "w") as f:
+            f.write("cluster,node,q,r,high,parent,hops,load,size\n")
+            for k, o in enumerate(c.clusters):
+                h = c.nodes[o["ch"]][2]
+                f.write(f"{k + 1},{o['ch']},{h[0]},{h[1]},{int(o['ch'] in c.high)},{0 if o['up'] is None else o['up'] + 1},"
+                        f"{o['hops']},{o['load']},{len(o['cells'])}\n")
     print(json.dumps({str(k): v for k, v in c.steps.items()}))
 
 

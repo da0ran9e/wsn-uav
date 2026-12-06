@@ -501,7 +501,7 @@ trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–476, đề xuất, chưa cài)
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–477, đề xuất, chưa cài)
 
 Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
 trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
@@ -574,7 +574,7 @@ Với AI node loại b, ứng viên có ở gần như mọi cell (mục 449), n
 Bản đầu chỉ có "không quá hẹp". Khi viết kỹ thì thấy cần ba ràng buộc hình dạng (Y4a–c), và Y4c là ràng buộc làm thuật toán phức tạp nhất
 (mục 4.5 bước 3).
 
-### 4.5 Thuật toán: trục theo độ sâu của mạng, rồi cắt trục bằng quy hoạch động (bản trước, thay bởi mục 4.8)
+### 4.5 Thuật toán: trục theo độ sâu của mạng, rồi cắt trục bằng quy hoạch động (bản trước, thay bởi mục 4.9)
 
 Tham số: $r_{\mathrm{cov}}$ (bán kính dải UAV phủ), $w_{\min}=2r_{\mathrm{cov}}$, $d_{\max}=r_{\mathrm{cov}}+k\sqrt3R$ (dải phủ cộng $k$ chặng
 cell vận chuyển mặt đất), $L_{\min}$, $A_{\max}$, $\rho$, trạm gốc $o$. Giá trị đề xuất ban đầu: $r_{\mathrm{cov}}$ theo chế độ kênh 200 m
@@ -685,10 +685,10 @@ Hệ quả cần ghi lại:
   độc lập với UAV.
 - Cần số đo tầm LoRa từ nút sát đất lên UAV ở 100 m trên rừng, và lên anten cao. Repo chưa có; nên tra trước khi chọn.
 
-Chốt ở mục 476: dùng a (gateway cao) và h (dời trạm gốc tới điểm thật gần miền), kèm c (CH chuyển tiếp LoRa cho nhau). Phương án e (UAV
+Chốt ở mục 476: dùng a (gateway cao) và h (dời trạm gốc tới điểm thật gần miền), kèm c (CH chuyển tiếp LoRa cho nhau). Mục 477 đính chính: c là LoRa nhiều chặng qua các CH, không gắn thêm gateway hay trạm chuyển tiếp; một số node LoRa vốn đặt ở chỗ cao. Phương án e (UAV
 làm trạm chuyển tiếp) không chọn.
 
-### 4.8 Thuật toán gộp: trục A–B theo đường đi trong mạng, đẩy vào giữa theo độ sâu (mục 476, đề xuất, chưa cài; thay mục 4.5)
+### 4.8 Thuật toán gộp: trục A–B theo đường đi trong mạng, đẩy vào giữa theo độ sâu (mục 476, bản trước, thay bởi mục 4.9)
 
 #### So sánh hai ý tưởng
 
@@ -778,3 +778,128 @@ trên một CH. Cụm vi phạm thì đổi cell biên rồi đo lại, tối đ
 2. Vị trí trạm gốc theo h: điểm thật nào gần mỗi miền (mục 2 điểm 4).
 3. $\lambda$ trong chi phí đường đi của bước 3 và các trọng số phạt của bước 7: cần quét để xem độ nhạy.
 4. Bước 4 có thể sinh nhánh ngắn lắt nhắt ở miền có biên răng cưa; cần ngưỡng cỡ vùng còn lại đủ để mở nhánh.
+
+### 4.9 Thuật toán chia cụm tập trung, bản gộp (mục 477, đề xuất, chưa cài; thay mục 4.5 và 4.8)
+
+Gộp danh sách yêu cầu và các bước người dùng đưa ở mục 477 với ý quét xa nhất hai lần của mục 4.8. Phần lấy trục giữ cách theo độ sâu (bước
+2–3); phép quét xa nhất hai lần dùng trên đồ thị trục để chọn thân chính, đầu bắt đầu và thứ tự đi các nhánh (bước 4–5).
+
+Đường LoRa về trạm gốc (đính chính mục 476): phương án c là LoRa nhiều chặng qua các CH, không gắn thêm gateway hay trạm chuyển tiếp. Một số
+node LoRa vốn đặt ở chỗ cao (gốc cây cao, mỏm đồi) nên nghe xa hơn node sát đất. Trạm gốc đặt ở điểm thật gần miền (h); gateway của trạm gốc
+đặt cao (a).
+
+#### Đầu vào
+
+- Dữ liệu triển khai: toạ độ chính xác, năng lực của mọi node, node nào có LoRa, độ cao đặt anten của node LoRa.
+- Lưới cell, đồ thị cặp CGW có thật $G=(\mathcal C,\mathcal E)$ và ETX, sau khi layer 1 dựng cell.
+- Trạm gốc $o$ và gateway của nó.
+- Thông số UAV: tốc độ $v$, bán kính quay $\rho$, tầm phủ A2G $r_{\mathrm{cov}}$ theo chế độ kênh giả định.
+
+#### Tham số
+
+| Ký hiệu | Nghĩa | Giá trị đề xuất ban đầu |
+|---|---|---|
+| $r_{\mathrm L}(n)$ | tầm LoRa của node $n$; node sát đất và node đặt cao khác nhau | sát đất 0,86–2,05 km [repo, mục 2 điểm 3]; node cao: giả định, cần số đo |
+| $h_{\mathrm L}$ | số chặng LoRa tối đa từ một CH tới gateway | 5 |
+| $C_{\mathrm L}$ | dung lượng LoRa của một CH trong một cửa sổ báo cáo $T_{\mathrm r}$ (chu kỳ phát 1 % trong một giờ) | khoảng 100 gói 222 B mỗi giờ ở SF7, khoảng 14 gói 51 B ở SF12 [tính] |
+| $b$ | byte mỗi cell cần báo trong cửa sổ đó (pha 0: bảng cell; nhiệm vụ: phần của các AI cell) | pha 0 khoảng 34 B mỗi cell [tính, mục 4.2] |
+| $w_{\min}$ | bề ngang tối thiểu vuông góc với trục bay | $2r_{\mathrm{cov}}$ |
+| $L_{\min}$ | chiều dài tối thiểu dọc trục | $2\rho$, khoảng 500 m ở 50 m/s |
+| $d_{\max}$ | khoảng cách ngang lớn nhất từ cell tới trục | $r_{\mathrm{cov}}+k\sqrt3R$, $k=3$ |
+| $A_{\mathrm{void}}$ | cỡ vùng trống nhỏ nhất được coi là trống thật | 3 cell |
+| $\lambda$ | mức ưu tiên cell sâu khi tìm đường trên trục | quét |
+
+#### Yêu cầu, theo mức ưu tiên
+
+| Mức | Yêu cầu |
+|---|---|
+| cứng | Y1. Mỗi cell thuộc đúng một cụm; cụm liền trên $G$ |
+| cứng | Y2. Mỗi cụm có một CH là node LoRa nằm trên một chuỗi LoRa không quá $h_{\mathrm L}$ chặng qua các CH khác về gateway |
+| cứng | Y3. Tải báo cáo LoRa của mỗi CH vừa dung lượng: $b\cdot\bigl(\lvert k\rvert+\sum_{k'\text{ sau }k}\lvert k'\rvert\bigr)\le C_{\mathrm L}$, tức số cell của cụm mình cộng số cell của mọi cụm chuyển tiếp qua nó |
+| ưu tiên 1 | Y4. Hình dạng: dài dọc trục ít nhất $L_{\min}$; rộng ngang trục ít nhất $w_{\min}$; mọi cell cách trục không quá $d_{\max}$ |
+| ưu tiên 2 | Y5. Hạn chế bay trên vùng trống: trục và quãng nối giữa các cụm đi trên cell có mạng; cụm không ôm vùng trống ở giữa |
+| ưu tiên 3 | Y6. Các cụm nối tiếp nhau dọc đường bay, không quay lại cụm đã qua |
+| ưu tiên 4 | Y7. Số cell giữa các cụm gần bằng nhau |
+
+Y3 có ý nghĩa vì chọn c: CH gần gateway chuyển tiếp báo cáo của cả chuỗi phía sau, nên cụm gần gateway phải nhỏ hơn cụm ở cuối chuỗi. Ví dụ
+pha 0 với 13 cụm, mỗi cụm 2,7 KB: CH đầu chuỗi chuyển khoảng 35 KB, mất khoảng 1,6 giờ ở SF7 và khoảng hai ngày ở SF12 [tính]. Báo cáo
+nhiệm vụ nhỏ hơn hai bậc nên ít khi chạm giới hạn.
+
+#### Các bước
+
+**Bước 1. Ứng viên CH và đồ thị LoRa.** Trạm gốc lọc các node có LoRa từ dữ liệu triển khai, được tập ứng viên $\mathcal L$. Dựng đồ thị
+LoRa: đỉnh là $\mathcal L$ và gateway, cạnh nối hai đỉnh khi khoảng cách không quá tầm của đỉnh yếu hơn ($\min(r_{\mathrm L}(n),r_{\mathrm L}(n'))$).
+Node đặt cao có tầm lớn nên thành chỗ nối của nhiều chuỗi. Tính số chặng LoRa từ mỗi ứng viên tới gateway (BFS). Ứng viên quá $h_{\mathrm L}$
+chặng thì loại; vùng không còn ứng viên nào thì báo ra.
+
+**Bước 2. Vùng trống và độ sâu.**
+- Cell có mạng: có node và có ít nhất một cặp CGW với cell kề. Mọi cell khác, cùng phần ngoài lưới, là vùng trống.
+- Lọc vùng trống nhỏ: thành phần liên thông của vùng trống có ít hơn $A_{\mathrm{void}}$ cell và nằm lọt trong vùng có mạng thì đổi thành có
+  mạng, vì đó thường là cell trống do rải ngẫu nhiên.
+- Độ sâu $\delta(c)$ là số chặng từ $c$ tới vùng trống gần nhất: một lượt BFS nhiều nguồn, xuất phát từ mọi cell trống, $O(\lvert\mathcal C\rvert)$.
+
+**Bước 3. Trục giữa.**
+- Cell trục: $\delta(c)$ không nhỏ hơn độ sâu của hai cell kề đối diện nhau theo ít nhất một trong ba hướng của lưới lục giác (cực đại địa
+  phương theo một hướng).
+- Làm mảnh tập cell trục thành đường rộng một cell bằng phép làm mảnh hình thái học trên lưới lục giác, giữ tính liền.
+- Đồ thị trục: đỉnh là cell rẽ nhánh và đầu mút, cạnh là chuỗi cell trục giữa chúng; trọng số cạnh là chiều dài.
+- Cắt nhánh giả: bỏ cạnh lá có chiều dài dưới $L_{\min}$, hoặc có độ sâu lớn nhất dưới $w_{\min}/(2\sqrt3R)$ chặng (dải đất hẹp hơn dải phủ
+  thì UAV bay dọc trục cha đã phủ). Lặp tới khi không còn cạnh lá nào bị cắt.
+- Vùng trống lọt trong mạng (hồ) làm trục có vòng quanh nó; giữ vòng đó, để UAV bay vòng quanh hồ thay vì bay ngang qua.
+
+**Bước 4. Thân chính bằng quét xa nhất hai lần.** Trên đồ thị trục, từ cell trục gần trạm gốc nhất tìm đầu mút A xa nhất, rồi từ A tìm đầu
+mút B xa nhất (khoảng cách là chiều dài dọc trục). Đường A–B là thân chính. Đầu nào gần trạm gốc hơn là đầu bắt đầu. Các cạnh trục còn lại
+là nhánh, treo vào thân tại các cell rẽ nhánh.
+- Đây là chỗ dùng ý của mục 4.8: thân chính cho hướng chung của các cụm, và cho thứ tự đi nhánh ở bước 5.
+- Kiểm $d_{\max}$: cell nào cách mọi cạnh trục quá $d_{\max}$ (vùng rộng) thì thêm một làn mới bằng cách chạy lại quét xa nhất hai lần trong
+  vùng còn thiếu, nối làn vào trục chỗ gần nhất.
+
+**Bước 5. Tour ước lượng.** Đi dọc thân chính từ đầu bắt đầu. Gặp cell rẽ nhánh thì vào nhánh rồi quay ra, hoặc nối đầu nhánh sang cạnh kế
+tiếp nếu đường nối đi trên cell có mạng và ngắn hơn quay lại. Vòng quanh hồ đi một lượt trọn vòng. Thứ tự vào nhánh chọn sao cho tổng quãng
+đi lại nhỏ nhất; cây trục nhỏ nên thử hết được. Làm trơn chỗ rẽ bằng cung tròn bán kính $\rho$. Đoạn đi lại chỉ là đường chuyển, không thuộc
+cụm nào.
+
+**Bước 6. Chiếu cell lên tour.** Mỗi cell có mạng chiếu vào cell trục gần nhất theo số chặng trên $G$ (không theo khoảng cách thẳng, để cell
+bên kia hồ không chiếu sang bờ đối diện). Toạ độ dọc tour $s(c)$ là vị trí của cell trục đó trên tour (lượt phát); độ lệch ngang $d(c)$ là số
+chặng tới nó. Cell cách đều hai cell trục thì chọn cell trục có $s$ nhỏ hơn.
+
+**Bước 7. Cắt tour bằng quy hoạch động một chiều, kèm chọn CH.** Điểm cắt ứng viên là các cell trục dọc tour. Trạng thái là (điểm cắt, CH của
+đoạn vừa xong). Đoạn $[s_i,s_j)$ với CH $n$ hợp lệ khi:
+- $n$ là ứng viên CH nằm trong đoạn, và $n$ nghe được CH của đoạn trước (hoặc tới thẳng gateway), để chuỗi LoRa dọc tour không đứt (Y2);
+- tải LoRa của $n$ tính cả các đoạn sau còn vừa $C_{\mathrm L}$ (Y3). Vì tải phụ thuộc các đoạn phía sau, quy hoạch động chạy ngược từ cuối
+  tour về đầu bắt đầu, mang theo tổng số cell đã cắt phía sau.
+
+Chi phí của đoạn là tổng các khoản phạt:
+- chiều dài dọc tour dưới $L_{\min}$, bề ngang dưới $w_{\min}$, cell lệch quá $d_{\max}$ (Y4);
+- phần tour trong đoạn bay trên vùng trống, diện tích vùng trống bị ôm (Y5);
+- độ lệch số cell so với trung bình (Y7).
+
+Điểm cắt được thưởng khi rơi vào chỗ thắt giữa hai hồ (độ sâu cực tiểu dọc tour) hoặc chỗ tour đổi hướng gấp. Với $n_c$ điểm cắt và
+$\lvert\mathcal L\rvert$ ứng viên, quy hoạch động tốn khoảng $O(n_c^2\lvert\mathcal L\rvert)$, đủ nhanh vì ứng viên chỉ khoảng 5 % số node. Y6 tự
+thoả vì cụm là các đoạn liên tiếp của tour.
+
+**Bước 8. Sửa liền và cân lại.** Cell thuộc một cụm mà không liền với phần còn lại của cụm trên $G$ thì chuyển sang cụm kề nó nối được. Cụm
+vượt giới hạn số cell thì đẩy cell biên theo chuỗi cụm sang cụm còn chỗ, không đẩy cell mà việc chuyển làm cụm cũ đứt (như
+`partition.rebalance` của lớp 2 [repo]). Sau mỗi lần đổi, tính lại tải LoRa dọc chuỗi.
+
+**Bước 9. Chốt CH.** Trong mỗi cụm, CH là node LoRa gần trung điểm đoạn tour của cụm nhất mà vẫn nằm trên chuỗi LoRa về trạm gốc. Hoà thì ưu
+tiên node đặt cao, rồi node năng lực cao. Bước 7 đã chọn sẵn một CH khả thi; bước này chỉ đổi khi bước 8 làm thay đổi cụm.
+
+**Bước 10. Đo hình dạng và sửa cục bộ.** Đo cho từng cụm: chiều dài dọc trục, bề ngang nhỏ nhất, độ lệch ngang lớn nhất, tỉ lệ diện tích cụm
+trên diện tích bao lồi (cụm ôm hồ thì tỉ lệ thấp), tải LoRa của CH, số chặng LoRa về gateway. Cụm còn hẹp hoặc ôm hồ thì đổi cell biên với cụm
+kề, chỉ nhận lần đổi làm giảm vi phạm mà không phá ràng buộc cứng; tối đa vài vòng. Còn vi phạm thì báo ra.
+
+#### Đầu ra
+
+Cụm; CH của mỗi cụm; chuỗi chuyển tiếp LoRa giữa các CH; cây trục; tour ước lượng; thứ tự cụm và đoạn tour qua mỗi cụm. Layer 2 dùng các thứ
+này để chọn AI cell, pha 1 dùng làm điểm xuất phát cho đường bay thật.
+
+#### Vấn đề còn mở
+
+1. Tầm LoRa của node đặt cao chưa có số đo; nó quyết định đồ thị LoRa ở bước 1.
+2. Y3 phụ thuộc loại dữ liệu chọn để tính $b$ (bảng cell pha 0 hay báo cáo nhiệm vụ) và độ dài cửa sổ báo cáo $T_{\mathrm r}$.
+3. Chuỗi LoRa có thể phải rẽ ra khỏi tour khi hai CH liên tiếp trên tour không nghe được nhau nhưng nghe được một node đặt cao ở cụm khác;
+   bước 7 hiện chỉ xét chuỗi dọc tour.
+4. Bước 3 trên lưới lục giác: phép làm mảnh giữ liền cần cài và kiểm cẩn thận; vùng rộng phẳng cho dải cực đại dày.
+5. Trọng số các khoản phạt ở bước 7 và $\lambda$: quét để xem độ nhạy.
+6. So sánh với chọn CH phân tán hiện có (`p0_ch.py`) và k-medoids có sức chứa tại trạm gốc.

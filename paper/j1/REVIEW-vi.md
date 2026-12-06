@@ -650,3 +650,37 @@ lực cao hơn.
 4. Có cho một cụm gồm hai đoạn tour không liền nhau không (khi tour quay lại vùng cũ).
 5. Layer 2 có dùng trục của layer 1 trong mục tiêu chọn AI cell không (mục 4.3).
 6. So sánh với: chọn CH phân tán hiện có (`p0_ch.py`), k-medoids có sức chứa tại trạm gốc, k-medoids có hướng.
+
+### 4.7 Đường báo cáo cho node ở xa trạm gốc (mục 475, đề xuất)
+
+Mở rộng mục 2 điểm 3 của file này (bốn phương án a–d). Có hai loại lưu lượng với yêu cầu khác nhau, nên không cần một đường cho cả hai:
+- báo cáo nhiệm vụ: vài chục byte mỗi cụm, cần tới trạm gốc trong vài giây tới vài chục giây vì nằm trên đường găng của $T^\star$;
+- dữ liệu pha 0 và bảo trì: vài KB mỗi cụm, không gấp, chấp nhận trễ hàng giờ.
+
+Quy định chu kỳ phát 1 % tính trung bình trong một giờ, nên một gói lẻ được phát ngay; con số một tin mỗi 40 s là tốc độ duy trì, không phải
+độ trễ của một tin [chung, cần đối chiếu ETSI EN 300 220].
+
+| Phương án | Cách làm | Trễ báo cáo nhiệm vụ | Hạ tầng thêm | Ghi chú |
+|---|---|---|---|---|
+| a. Gateway cao | đặt gateway LoRa của trạm gốc trên cột, chòi canh lửa hay đỉnh đồi | một lượt LoRa, dưới 1 s | một cột | tầm từ nút sát đất lên anten cao trong rừng chưa có số trong repo; là giả định phải ghi rõ |
+| b. Trạm chuyển tiếp cố định | vài gateway LoRa chạy pin mặt trời ở chỗ trống (bờ hồ), nối nhau bằng LoRa tầm xa | vài lượt LoRa, vài giây | vài trạm | tiền lệ thật: Dryad nối mesh gateway với border gateway bằng LoRa mesh 2–10 km [repo, `archive/urban-v1/CONTEXT-vi.md`] |
+| c. CH chuyển tiếp cho nhau | mạng LoRa nhiều chặng giữa các CH | khoảng 4–5 chặng cho 7,5 km nếu mỗi chặng 1,5–2 km [tính], vài giây | không | CH tiêu thêm năng lượng nghe; cần lịch thức chung cho LoRa |
+| d. Qua mạng 802.15.4 | báo cáo đi nhiều chặng 802.15.4 tới CH gần trạm gốc nhất | hàng chục chặng cell, có thể hàng chục giây tới vài phút | không | tốn năng lượng các node trên đường; hợp với dữ liệu pha 0 không gấp |
+| e. UAV làm trạm chuyển tiếp | trong nhiệm vụ, một UAV bay ở độ cao 100 m trên tán mang gateway LoRa; sau lượt phát, đội 1 bay vòng ở giữa miền | một lượt LoRa lên UAV rồi xuống trạm gốc, vài giây | không (dùng UAV sẵn có) | nhìn thẳng từ trên cao nên tầm xa hơn hẳn nút sát đất [chung, chưa có số]; chỉ có trong nhiệm vụ, đúng lúc báo cáo cần |
+| f. UAV thu dữ liệu | UAV bay qua cụm, nhận dữ liệu bằng 802.15.4 hay LoRa rồi mang về | bằng thời gian bay tới cụm | không | quá chậm cho báo cáo nhiệm vụ; hợp với dữ liệu pha 0 (ghép vào các chuyến bay kiểm tra định kỳ) |
+| g. Vệ tinh IoT | gateway trong miền gửi lên vệ tinh (Iridium hay LoRa trực tiếp lên vệ tinh) | vài phút tới hàng giờ tuỳ lượt vệ tinh | gateway vệ tinh | tiền lệ: camera bẫy ảnh ở Gabon gửi LoRa rồi Iridium [repo, CONTEXT mục 1] |
+| h. Dời trạm gốc | trạm gốc di động đặt ở cuối đường xe, bến thuyền hay chỗ trống ven hồ gần miền | như a | xe hay trạm tạm | mục 2 điểm 4 của file này; chỉ giảm khoảng cách, CH xa nhất vẫn cách 3,1 km khi đặt trong miền |
+
+Đề xuất kết hợp:
+- báo cáo nhiệm vụ đi qua e (UAV làm trạm chuyển tiếp), dự phòng bằng a hoặc b;
+- dữ liệu pha 0 và bảo trì đi qua d hoặc f.
+
+Cách này không cần mọi CH có đường LoRa về trạm gốc ở mọi lúc, nên yêu cầu Y2 ở mục 4.4 nới được thành: CH có đường LoRa tới UAV chuyển tiếp
+trong nhiệm vụ.
+
+Hệ quả cần ghi lại:
+- Bản tin đánh thức từ trạm gốc xuống mạng gặp cùng vấn đề tầm, theo chiều ngược lại. Đánh thức xảy ra trước khi UAV cất cánh, nên e không
+  dùng được. Phải dùng a, b, c hoặc lịch nghe LoRa định kỳ của CH rồi CH đánh thức cụm qua 802.15.4.
+- Phương án e đặt thêm một việc cho đội 1 sau lượt phát, nên ảnh hưởng tới sức bền và tới đường bay pha 1; phương án b thêm hạ tầng nhưng
+  độc lập với UAV.
+- Cần số đo tầm LoRa từ nút sát đất lên UAV ở 100 m trên rừng, và lên anten cao. Repo chưa có; nên tra trước khi chọn.

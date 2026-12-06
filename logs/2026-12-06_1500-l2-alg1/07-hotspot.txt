@@ -1,0 +1,6 @@
+pl-algonquin-400-disc node 8157 17.21 kJ cell (-23, 26) in_AI_cell=True next_to_AI_cell=False role=CGW
+pl-algonquin-400-disc node 8372 16.49 kJ cell (-22, 19) in_AI_cell=True next_to_AI_cell=False role=AI
+pl-algonquin-400-disc node 6053 16.03 kJ cell (-31, 26) in_AI_cell=True next_to_AI_cell=False role=AI
+pl-bausau-100-disc node 2006 9.15 kJ cell (7, -3) in_AI_cell=True next_to_AI_cell=False role=AI
+pl-bausau-100-disc node 355 9.14 kJ cell (2, -5) in_AI_cell=True next_to_AI_cell=False role=AI
+pl-bausau-100-disc node 879 9.12 kJ cell (3, 4) in_AI_cell=True next_to_AI_cell=False role=AI

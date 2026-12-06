@@ -983,3 +983,83 @@ Thời gian: khoảng 3 s ở 100 node/km², khoảng 100 s ở 816 node/km² (t
 | f | 7, 8 | Thêm hai khoản phụ bật bằng tham số: số cell mất khi hỏng một AI node, và khoảng cách từ AI cell tới tour ước lượng. Bộ nhớ AI node để khi có số. |
 
 Cần bạn quyết: tuổi thọ đặt trước số AI cell hay không (đề xuất a); tuổi thọ mục tiêu bao nhiêu năm; độ dư là yêu cầu hay chỉ báo số.
+
+### 9.8 Thuật toán 1 chi tiết hơn và bản cải tiến thử (mục 482)
+
+Log: [logs/2026-12-06_1500-l2-alg1](../../logs/2026-12-06_1500-l2-alg1/README.md). Dữ liệu đầu vào dựng lại trong phiên này (12 bản đồ gần
+đều, seed kênh 1, dựng cell và chọn CH phân tán như mục 8), vì dữ liệu của lần chạy trước nằm ở scratchpad của phiên khác.
+
+#### Mảnh liền của đồ thị
+
+Đồ thị ở đây có đỉnh là cell, cạnh là cặp CGW có thật giữa hai cell kề. Mảnh liền là một nhóm cell đi được tới nhau qua các cặp CGW; hai
+cell khác mảnh thì không có đường nào nối chúng. Mảnh tách ra khi một hồ hay một dải cell không nối được cắt ngang mạng, hoặc khi nhiều cặp CGW
+hỏng. Thuật toán phải giải riêng từng mảnh, vì bản ghi chỉ đi được qua cặp CGW nên AI cell của một cell phải nằm cùng mảnh. Trên 12 bản đồ
+seed 1, mỗi bản đồ chỉ có một mảnh (bảng dưới); nhiều mảnh chỉ xuất hiện trong bộ kiểm cắt cặp CGW của mục 9.5 (tới 12 mảnh).
+
+#### Bài phủ tập giải bằng MILP
+
+- Biến: mỗi cell của mảnh có một biến nhận 0 hay 1, bằng 1 khi cell đó được chọn làm AI cell.
+- Ràng buộc: với mỗi cell, tổng các biến của những cell nằm trong tầm H của nó phải ít nhất bằng 1, tức có ít nhất một AI cell trong H chặng.
+  Ma trận ràng buộc vuông, mỗi hàng là một cell, mỗi cột là một ứng viên, phần tử bằng 1 khi ứng viên nằm trong tầm H.
+- Mục tiêu: tổng các biến nhỏ nhất, tức ít AI cell nhất. Ở các điểm xuất phát khác (bước 4 của thuật toán cũ), mỗi biến có chi phí 1 cộng
+  một lượng ngẫu nhiên nhỏ, tổng phần cộng thêm dưới 1/2, nên số AI cell tối ưu không đổi mà bộ được chọn có thể khác.
+- Bộ giải: `scipy.optimize.milp`, bên dưới là HiGHS (nhánh cận kèm mặt cắt). Lời giải là tối ưu khi trạng thái trả về bằng 0; giới hạn
+  300 s cho bài đầu, 60 s cho các bài có nhiễu.
+- Cỡ bài trên 12 bản đồ: 119–904 biến và bấy nhiêu ràng buộc; trung bình mỗi cell có 42–75 cell trong tầm 5 chặng (đĩa lục giác đầy đủ là
+  91), tổng 5 400–67 000 phần tử khác 0. Mọi bài ở H = 5 giải tới tối ưu, lâu nhất 14,5 s (mục 9.5).
+
+#### Bản cải tiến thử (`p0_aicells2.py`)
+
+Giữ nguyên `p0_aicells.py` để so. Bản thử làm theo đề xuất a, b, d, f của mục 9.7; chưa làm c (đổi hai AI cell cùng lúc) và e (chọn node làm
+AI node), vì e cần bảng định tuyến của layer 1 có đường tới mọi node trong cell, hiện chỉ có đường tới CL và CGW.
+
+1. Số AI cell ít nhất: như cũ, giải bài phủ tập trên từng mảnh.
+2. Đại lượng thay thế mới, tải cửa vào: gán mỗi cell cho AI cell gần nhất theo số chặng; thiết bị của vùng vào AI cell chia đều qua các cặp
+   CGW nhìn ra vùng; trong AI cell, luồng đi theo bảng định tuyến của layer 1 tới AI node; điểm của một bộ là năng lượng một năm của node tốn
+   nhất trong các AI cell. Mỗi lần tính mất vài mili giây.
+3. Với số AI cell bằng mức tối thiểu: đổi chỗ từng AI cell như cũ, nhưng chấm theo tải cửa vào. Sau khi hội tụ, 8 lần ép một phép đổi ngẫu
+   nhiên còn giữ phủ rồi tìm lại; giữ mọi bộ khác nhau tìm được.
+4. Chấm thật: 4 bộ có tải cửa vào thấp nhất đưa qua thuật toán 2 (có 4 vòng theo năng lượng) và thuật toán 3; giữ bộ có node tốn nhất ít
+   tốn nhất ở ρ = 5. Ghi thêm số cell mất khi hỏng một AI node (lớn nhất và trung bình).
+5. Thêm AI cell: nếu node tốn nhất còn quá ngân sách (mặc định 10 kJ một năm, khoảng 3 năm với pin 2 AA chỉ riêng luồng bản ghi), thêm một
+   cell làm giảm tải cửa vào nhiều nhất, rồi làm lại bước 3–4; tối đa thêm 4 AI cell. Dừng ở số AI cell đầu tiên đạt ngân sách; bảng mọi số
+   AI cell đã thử luôn được ghi ra.
+
+#### Kết quả (12 bản đồ, seed 1, H = 5, ρ = 5)
+
+| Bản đồ | Cũ: số AI cell, node tốn nhất (kJ/năm), mất tối đa khi hỏng một AI node | Mới theo số AI cell: node tốn nhất (mất tối đa) |
+|---|---|---|
+| Kẻ Gỗ 816 | 19; 19,1; 48 | 19: 17,5 (46); 20: 16,3 (42); 21: 15,9 (36); 22: 14,2 (34); 23: 13,5 (34) |
+| Algonquin 816 | 18; 18,4; 52 | 18: 19,4 (53); 19: 17,3 (45); 20: 15,8 (44); 21: 15,0 (38); 22: 14,4 (40) |
+| Bàu Sấu 816 | 15; 21,1; 59 | 15: 22,7 (60); 16: 19,8 (52); 17: 18,5 (46); 18: 17,5 (41); 19: 17,1 (36) |
+| Kẻ Gỗ 400 | 12; 14,3; 39 | 12: 13,7 (35); 13: 12,5 (35); 14: 11,4 (29); 15: 11,0 (29); 16: 10,2 (26) |
+| Algonquin 400 | 10; 17,8; 53 | 10: 20,0 (56); 11: 20,0 (44); 12–14: 17,2 (38–44) |
+| Bàu Sấu 400 | 9; 17,7; 49 | 9: 17,9 (47); 10: 16,0 (47); 11: 14,1 (36); 12: 12,7 (31); 13: 12,0 (28) |
+| Kẻ Gỗ 200 | 6; 16,1; 50 | 6: 16,5 (50); 7: 13,2 (21); 8: 10,6 (17); 9: 9,6 (11), đạt |
+| Algonquin 200 | 7; 12,3; 32 | 7: 11,6 (35); 8: 10,0 (29); 9: 8,8 (20), đạt |
+| Bàu Sấu 200 | 5; 15,6; 36 | 5: 15,8 (47); 6: 13,2 (30); 7: 11,6 (21); 8: 10,1 (10); 9: 9,2 (20), đạt |
+| Kẻ Gỗ 100 | 3; 15,2; 39 | 3: 15,2 (38); 4: 12,6 (25); 5: 9,8 (16), đạt |
+| Algonquin 100 | 4; 13,9; 25 | 4: 14,4 (17); 5: 11,0 (10); 6: 11,0 (9); 7: 8,4 (10), đạt |
+| Bàu Sấu 100 | 3; 14,9; 36 | 3: 18,4 (33); 4: 12,9 (9); 5: 9,2 (4), đạt |
+
+Bản thử mất 8–413 s mỗi bản đồ (cũ 6–130 s).
+
+Nhận xét:
+- Cùng số AI cell tối thiểu, bản thử kém cũ ở 8/12 bản đồ (tới 24 % ở Bàu Sấu 100) và chỉ hơn ở 3 bản đồ. Tải cửa vào nhắm đúng chỗ: kiểm
+  hai bản đồ thì năm node tốn nhất đều nằm trong AI cell (AI node hay CGW, `07-hotspot.txt`). Nhưng nó giả định gán gần nhất và chia đều qua
+  cửa vào, khác cách thuật toán 2 gán theo năng lượng và thuật toán 3 dựng cây luồng, nên xếp hạng các bộ sai. Thêm nữa, phép đổi có ép chỉ
+  ra 3–6 bộ khác nhau, ít hơn 8 bộ của cách cũ.
+- Thêm AI cell là đòn bẩy lớn. So với cách cũ, thêm 1 AI cell hạ node tốn nhất 6–21 % (trừ Algonquin 400), thêm 2 AI cell hạ 12–38 %. Số cell
+  mất khi hỏng một AI node cũng giảm, ví dụ Bàu Sấu 100 từ 36 xuống 4 khi có 5 AI cell.
+- Ngân sách 10 kJ một năm đạt ở cả 6 bản đồ 100 và 200/km² với 2–3 AI cell thêm; ở 400 và 816/km² chưa đạt sau 4 AI cell thêm (tốt nhất
+  10,2–17,1 kJ).
+- Ở Algonquin 400, thêm AI cell thứ 11 rồi 13, 14 không hạ được node tốn nhất (17,2 kJ, một CGW trong AI cell): chọn thêm theo tải cửa vào
+  không nhắm đúng chỗ nóng thật.
+
+#### Đề xuất cho bản thử tiếp theo
+
+1. Giữ cách cũ (8 bộ từ bài phủ có nhiễu, chấm thật) cho số AI cell tối thiểu, để bản mới không bao giờ kém cũ ở mức này.
+2. Khi thêm AI cell, dùng tải cửa vào chỉ để lọc ra khoảng 8 ứng viên, rồi chấm thật từng ứng viên; ưu tiên ứng viên đặt cạnh AI cell đang
+   chứa node tốn nhất, để chia luồng của đúng cửa vào đó.
+3. Sửa tải cửa vào cho gần thuật toán 3 hơn: chia luồng theo cây của thuật toán 3 thay vì chia đều.
+Thời gian ước chừng 5 phút mỗi bản đồ dày; cần bạn đồng ý trước khi chạy, và chốt ngân sách năng lượng hay tuổi thọ mục tiêu.

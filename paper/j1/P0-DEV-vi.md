@@ -889,21 +889,24 @@ nhất: 20,1 kJ một năm ở trái, 16,1 kJ ở phải. Các node tốn nhất
 
 ### 9.5 Các trường hợp đã kiểm
 
-Bộ kiểm `cases_l2.py` chạy trên seed 1 với 4 điểm xuất phát cho nhẹ, tổng cộng 190 trường hợp, 189 đạt mọi phép kiểm. Các phép kiểm gồm:
+Bộ kiểm `cases_l2.py` chạy trên seed 1 với 4 điểm xuất phát cho nhẹ, tổng cộng 190 trường hợp; lần đầu 189 đạt mọi phép kiểm, ca còn lại
+đạt sau khi sửa. Các phép kiểm gồm:
 thuật toán 1 phủ đủ trong H chặng trên mảnh đồ thị chứa mỗi cell và dùng đúng số AI cell của lời giải phủ tập; thuật toán 2 gán mọi cell trong
 H chặng, AI cell giữ chính nó, vùng liền, tải lớn nhất không dưới cận cân tải; khi có bước theo chi phí, cách gán được giữ không kém bước 3,
 và thuật toán 3 chuyển đủ mọi bản ghi tới AI node.
 
 | Loại | Số lần | Đạt | Ghi chú |
 |---|---|---|---|
-| H = 3, 5 và 8, cả ba thuật toán | 36 | 35 | ở H = 3 cần 5–36 AI cell; Bàu Sấu 816/km² ở H = 3 quá 600 s (dưới đây) |
+| H = 3, 5 và 8, cả ba thuật toán | 36 | 36 | ở H = 3 cần 5–36 AI cell; Bàu Sấu 816/km² ở H = 3 lần đầu quá 600 s, đạt sau khi sửa (dưới đây) |
 | cắt ngẫu nhiên 10, 20, 30 % cặp CGW, 3 lần rút, cả ba thuật toán | 108 | 108 | đồ thị đứt tới 12 mảnh; lâu nhất 66 s |
 | dồn thiết bị, 5 % cell có số thiết bị nhân 10, 3 lần rút, thuật toán 1–2 | 36 | 36 | |
 | đồ thị dựng tay, thuật toán 1–2 | 10 | 10 | một cell; dải 40 cell; đĩa 127 cell ở H = 1, 5 và 20; đĩa có một cell 2000 thiết bị; vành quanh hồ; hai mảnh; tường có một khe; sao sáu cánh |
 
 Ca trượt là Bàu Sấu 816/km² ở H = 3, quá giới hạn 600 s chứ không sai kết quả. Ở H = 3 bài phủ tập thường mất 25 s, còn bài phủ có chi phí
 nâng ngẫu nhiên (để lấy điểm xuất phát khác, bước 4 của thuật toán 1) khó hơn nhiều, mỗi bài có thể chạm trần 300 s. Thuật toán 1 giờ cho bài
-có chi phí nâng tối đa 60 s mỗi mảnh và bỏ điểm xuất phát không xong kịp hoặc thừa AI cell. Ca này đang chạy lại với mã đã sửa.
+có chi phí nâng tối đa 60 s mỗi mảnh và bỏ điểm xuất phát không xong kịp hoặc thừa AI cell. Chạy lại, ca này mất 249 s và đạt mọi phép
+kiểm: ba bài phủ có chi phí nâng đều chạm trần 60 s nhưng vẫn ra 32 AI cell, bằng lời giải đúng, nên vẫn dùng được làm điểm xuất phát. Ở H = 5,
+bài phủ có chi phí nâng lâu nhất 14,5 s trên cả 60 bản đồ, nên trần mới không đổi kết quả nào ở mục 9.4.
 
 ### 9.6 Nhận xét và việc còn mở
 

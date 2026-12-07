@@ -9,7 +9,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
 | [`docs/progress/HANDOFF.md`](progress/HANDOFF.md) | Handoff · 2026-10-22 (cập nhật 2026-10-29) | 2026-10-28 |  |
-| [`docs/progress/TIMELINE-vi.md`](progress/TIMELINE-vi.md) | Công việc theo mốc thời gian | 2026-12-05 |  |
+| [`docs/progress/TIMELINE-vi.md`](progress/TIMELINE-vi.md) | Công việc theo mốc thời gian | 2026-12-07 |  |
 | [`paper/EXPERIMENTS-vi.md`](../paper/EXPERIMENTS-vi.md) | Thực nghiệm, baseline và kết quả | 2026-10-29 |  |
 | [`paper/LMTOUR-vi.md`](../paper/LMTOUR-vi.md) | LM-Tour: ý tưởng, thuật toán, bộ dự đoán và kết quả | 2026-10-29 |  |
 | [`paper/PARAMS-vi.md`](../paper/PARAMS-vi.md) | Bảng tham số toàn bộ giả lập, để kiểm tra nguồn (CLAUDE.md §8 mục 152) | 2026-10-24 |  |

@@ -4,7 +4,7 @@ Sinh bằng `python3 tools/build_index.py` từ phần đầu (front matter) c�
 Thí nghiệm: `docs/EXPERIMENTS-INDEX.md`. Log: `logs/INDEX.md`. Chat log: `docs/chatlog/INDEX.md`.
 Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (xem bản đồ trong `CLAUDE.md`).
 
-## Hiện hành (68): nguồn số liệu và mô tả đang dùng
+## Hiện hành (69): nguồn số liệu và mô tả đang dùng
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -35,6 +35,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/REVIEW-vi.md`](../paper/j1/REVIEW-vi.md) | Kiểm lại từng phần của mô phỏng J1 bản rừng | 2026-12-06 |  |
 | [`paper/j1/SIM-G2G-RADIO-vi.md`](../paper/j1/SIM-G2G-RADIO-vi.md) | J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu | 2026-12-01 |  |
 | [`paper/j1/SIM-PLAN-vi.md`](../paper/j1/SIM-PLAN-vi.md) | J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3 | 2026-11-30 |  |
+| [`paper/j1/SLIDES-OUTLINE-vi.md`](../paper/j1/SLIDES-OUTLINE-vi.md) | Bản nội dung từng slide, J1 (mục 491–492) | 2026-12-07 |  |
 | [`paper/j1/STATEMENT-vi.md`](../paper/j1/STATEMENT-vi.md) | J1 · Bản nháp phần đặt vấn đề, theo từng ý (v2, rừng) | 2026-12-02 |  |
 | [`paper/j1/draft-v1/README-vi.md`](../paper/j1/draft-v1/README-vi.md) | Bản thảo journal v1 (J1): hướng dẫn đánh giá | 2026-11-20 |  |
 | [`paper/j1/draft-v1/REQUEST-vi.md`](../paper/j1/draft-v1/REQUEST-vi.md) | Yêu cầu của người dùng cho bản thảo journal v1 | 2026-11-16 |  |

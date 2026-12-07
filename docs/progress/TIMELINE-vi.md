@@ -21,6 +21,7 @@ kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 b�
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 07/12 | 491 | Bản nội dung từng slide trước khi làm lại bộ slide | 33 slide, mỗi slide một ý, một hình chính, tối đa ba dòng chữ; 27 slide có hình sẵn, 4 hình đề xuất vẽ thêm | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md) |
 | 07/12 | 490 | Soạn tạm bộ slide pha 0 J1 từ hình đang có | 18 slide: bối cảnh rừng, phát biểu bài toán, cây vấn đề và layer, miền nhiệm vụ, layer 1 (dựng cell, chọn CH, chia cụm theo trục), layer 2 (ba thuật toán, kết quả thuật toán 1, kiểm thuật toán 2), các điểm cần quyết; artifact riêng tư trên claude.ai, chưa lưu vào repo | [slide](https://claude.ai/artifact/SNHmS5y64ip9G1UvLeGwTp) |
 | 07/12 | 489 | Kiểm thuật toán 2 layer 2, gán cell phụ thuộc (không chạy) | MILP cân số thiết bị trong khi điểm nóng nằm ở cửa vào AI cell; vòng theo năng lượng không hội tụ chắc; lỗi khi MILP chạm trần chưa có lời giải; đề xuất đổi cell biên quanh điểm nóng, chia luồng qua cửa vào, ETX, AI cell dự phòng | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 9.12 |
 | 06/12 | 488 | Kiểm lần cài thử chia cụm, chọn CH tập trung | Bản cài khớp mục 4.9; Y6 đo trên chính tour dùng để cắt nên chưa kiểm được; chuỗi LoRa chỉ qua cụm liền trước, chưa lộ nhờ giả định node đặt cao nghe 5 km; tầm và dung lượng LoRa lấy ở hai SF khác nhau; cỡ đích chưa có lý do ở pha 0 | [REVIEW](../../paper/j1/REVIEW-vi.md) mục 4.11 |

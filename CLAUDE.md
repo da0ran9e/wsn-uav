@@ -380,6 +380,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   chấm thật, đổi chỗ quanh AI cell nóng, thêm AI cell cắt nhánh nóng tới khi đạt ngân sách năng lượng; chờ chốt tuổi thọ mục tiêu.
 - Mục 486–487: thuật toán 1 phát biểu đủ hai bản, heuristic và bộ giải (P0-DEV mục 9.10); mục 487 giao cài đặt lại, báo cáo từng bước kèm
   hình như mục 480.
+- Mục 493: chạy lại các thuật toán còn lại của pha 0 (dựng cell, chọn CH phân tán, gán cell phụ thuộc, chi phí hợp tác) bằng mã đã cài,
+  báo cáo kèm hình ở mỗi bước, như mục 480 và 487.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 - Mục 473: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI

@@ -1498,3 +1498,79 @@ cell mới, node tốn nhất từ 16,2 xuống 14,2 kJ và chuyển sang AI cel
 Hình 28. Bản bộ giải, bộ cuối 9 AI cell (9,66 kJ). Trái: vùng và 15 node tốn nhất như hình 24; sao trắng là AI cell có trong bộ tối thiểu, sao
 đen là AI cell thêm hay đã dời. Phải: số AI cell trong tầm của từng cell; đỏ nhạt là chỉ một (cell đó mất AI cell nếu AI node này hỏng),
 xanh đậm dần là hai, ba, bốn trở lên.
+
+### 9.12 Kiểm lại thuật toán 2, gán cell phụ thuộc (mục 489; đề xuất, chưa sửa mã)
+
+Theo khuôn của mục 481: thuật toán đã cài theo từng bước, chỗ hở, đề xuất. Đọc mã [`p0_aiassign.py`](analysis/p0_aiassign.py) và phần
+dựng cây luồng của [`p0_aicost.py`](analysis/p0_aicost.py); số liệu lấy từ mục 9.2–9.5, không chạy lại.
+
+Khái niệm dùng ở đây:
+- Vùng của một AI cell: các cell gửi bản ghi về AI node của AI cell đó.
+- Cell đi trước: với cell c và AI cell a, một cell kề c gần a hơn đúng một chặng trên đồ thị cặp CGW.
+- Cửa vào AI cell: các cặp CGW nối AI cell với cell kề trong vùng, cộng đường từ CGW đó tới AI node.
+- Gán gần nhất: mỗi cell về AI cell ít chặng nhất.
+
+#### Thuật toán đã cài
+
+Chạy ở BS sau thuật toán 1. Đầu vào: đồ thị cặp CGW, tập AI cell, số thiết bị mỗi cell, số chặng tối đa (mặc định 5); ở bước 4 thêm bảng định
+tuyến của layer 1. Đầu ra: AI cell của từng cell, số chặng tới nó.
+
+1. Lựa chọn: BFS từ mỗi cell, các AI cell trong số chặng tối đa là lựa chọn của cell đó; số chặng đo trên cả đồ thị. AI cell bắt buộc giữ chính
+   nó.
+2. Cân tải (MILP thứ nhất). Mỗi cặp cell và AI cell lựa chọn có một biến 0 hay 1, thêm một biến thực là tải lớn nhất. Ràng buộc:
+   - mỗi cell gán đúng một AI cell;
+   - với mỗi AI cell, tổng số thiết bị các cell gán cho nó không quá tải lớn nhất;
+   - liền vùng: cell c chỉ được gán cho a khi ít nhất một cell đi trước của c (với a) cũng gán cho a. Nhờ vậy vùng liền và mỗi cell có một
+     đường ngắn nhất tới AI cell nằm trọn trong vùng.
+   Mục tiêu: tải lớn nhất nhỏ nhất. Sai số chấp nhận 1 %, trần 60 s. Kết quả làm tròn lên số nguyên.
+3. Đường ngắn (MILP thứ hai). Cùng biến và ràng buộc, thêm tải lớn nhất không vượt kết quả bước 2. Mục tiêu: tổng số chặng nhân số thiết bị nhỏ
+   nhất. Sai số 1 %. Bộ giải không ra lời giải thì lấy lời giải bước 2.
+4. Vòng theo năng lượng, 4 vòng. Mỗi vòng:
+   - thuật toán 3 tính năng lượng một năm của mọi node; mỗi vùng lấy node tốn nhất của nó;
+   - trọng số của mỗi AI cell bằng năng lượng node tốn nhất chia số thiết bị của vùng, lấy trung bình nhân với trọng số vòng trước để đỡ dao
+     động;
+   - chạy lại bước 2–3 với số thiết bị nhân trọng số.
+   Giữ cách gán có node tốn nhất thấp nhất trong 5 cách (ban đầu và 4 vòng).
+
+Sau đó thuật toán 3 dựng cây luồng trong từng vùng: từ vòng xa nhất vào, mỗi cell chọn cell đi trước đang mang ít luồng nhất (ưu tiên cell
+trong vùng). Phần này quyết định luồng chia qua các cửa vào ra sao, nhưng nằm ở thuật toán 3, không ở thuật toán 2.
+
+Thời gian tối đa 7,5 s mỗi lần. Kết quả (mục 9.4): bước 1–3 hạ node tốn nhất 0–8 %, bước 4 hạ thêm 6–11 %; 2 trên 60 lần chạy kém cách gán gần
+nhất (Kẻ Gỗ 100/km² seed 2 tốn hơn 14 %).
+
+#### Chỗ hở
+
+| # | Ở bước | Chỗ hở |
+|---|---|---|
+| 1 | 2–3 | Đích của MILP là số thiết bị, trong khi điều cần hạ là node tốn nhất, nằm ở cửa vào AI cell (mục 9.6). Cân số thiết bị chỉ hạ node tốn nhất 0–8 %. |
+| 2 | 4 | Vòng theo năng lượng là phép lặp không có bảo đảm hội tụ: mỗi vòng đổi trọng số mọi vùng cùng lúc, kết quả phụ thuộc số vòng, và có lần kém cả cách gán gần nhất (14 %). Mỗi vùng chỉ có một trọng số, còn điểm nóng nằm ở một cửa vào cụ thể; vùng có một cửa quá tải và các cửa khác rảnh vẫn bị phạt như nhau. |
+| 3 | sau bước 4 | Thứ quyết định điểm nóng là luồng chia qua các cửa vào, do quy tắc chọn cell đi trước ít luồng nhất của thuật toán 3 quyết định một cách tham lam. Thuật toán 2 chỉ chọn cell nào thuộc vùng nào, không điều khiển được việc chia này. |
+| 4 | 3 | Chi phí đường đi tính bằng số chặng cell, không tính ETX và số chặng node bên trong cell. Mục 464 đã chốt mô hình tải dùng ETX của từng cell. Ở mật độ thấp cell to, một chặng cell là nhiều chặng node. |
+| 5 | 2 | Nếu MILP thứ nhất chạm trần 60 s mà chưa có lời giải, mã lỗi ngay (đọc giá trị của lời giải rỗng), không có phương án dự phòng. Chưa xảy ra vì lâu nhất 7,5 s, nhưng thuật toán 1 bản mục 9.10 gọi thuật toán 2 hàng trăm lần. |
+| 6 | 2 | Ràng buộc liền vùng dùng đường ngắn nhất trên cả đồ thị. Cell có đường ngắn nhất đi qua vùng khác thì không được gán dù có đường dài hơn một chặng nằm trong vùng; ở quanh hồ việc này có thể loại những cách gán hợp lý. |
+| 7 | ngoài các bước | Không tính phần AI node phải xử lý: năng lượng chạy mô hình nhận dạng và bộ nhớ đều tăng theo số bản ghi của vùng, tức theo số thiết bị. Thuật toán 3 chỉ tính năng lượng radio. Đây lại là lý do thật để cân số thiết bị, nhưng chưa được đưa vào. |
+| 8 | ngoài các bước | Không có AI cell dự phòng cho từng cell. Hỏng một AI node thì các cell của vùng không biết gửi về đâu; mục 9.2 đo 29–64 cell ra ngoài tầm. |
+| 9 | ngoài các bước | Thuật toán 1 (mục 9.10) gọi thuật toán 2 kèm 4 vòng cho mỗi lần chấm thật, cỡ 200 lần; mỗi lần tới 7,5 s, tức có thể tới 25 phút chỉ riêng phần gán. |
+
+#### Đề xuất
+
+| # | Sửa chỗ hở | Đề xuất |
+|---|---|---|
+| a | 1, 2, 3 | Thay vòng theo năng lượng bằng đổi cell biên quanh điểm nóng, chấm bằng thuật toán 3, giống bước 4 của thuật toán 1. Tìm node tốn nhất; lấy các cell của vùng nóng có luồng đi qua node đó, nằm ở biên vùng; thử chuyển từng cell sang vùng kề mà vẫn giữ liền vùng và trong tầm; nhận lần chuyển hạ node tốn nhất nhiều nhất; lặp tới khi không còn lần chuyển có lợi hay hết số vòng. Mỗi lần chấm khoảng 1 s, mỗi vòng vài tới chục ứng viên. |
+| b | 3 | Đưa việc chia luồng qua các cửa vào thành một phần của thuật toán 2: sau khi có vùng, trong mỗi vùng chọn cell đi trước cho từng cell sao cho luồng lớn nhất qua một cửa vào nhỏ nhất (bài luồng nhỏ, mỗi vùng vài chục cell, giải tham lam hay LP). Thuật toán 3 chỉ còn tính năng lượng trên cây đã chọn. |
+| c | 4 | Bước 3 tính chi phí đường đi bằng tổng ETX dọc đường node (bảng định tuyến layer 1 đã có), thay cho số chặng cell. |
+| d | 5, 9 | Lời giải đầu và phương án dự phòng như mục 485: gán gần nhất, hoà thì lấy AI cell có số thứ tự nhỏ nhất. Cách gán này luôn thoả ràng buộc liền vùng (cell đi trước của c, gần a hơn một chặng, cũng có a là một AI cell gần nhất; nếu nó có AI cell gần nhất khác số nhỏ hơn thì AI cell đó cũng gần c nhất, trái với cách chọn của c). Hiện bản `--nearest` phá hoà theo khoảng cách tâm cell nên chưa chắc thoả. Khi thuật toán 1 chấm thật, dùng bản nhẹ (bước 1–3 hay đề xuất a với ít vòng), chỉ chấm đủ ở bộ cuối của mỗi số AI cell. |
+| e | 6 | Nới liền vùng thành "có đường trong vùng không dài hơn đường ngắn nhất quá một chặng"; giữ nguyên nếu ràng buộc cũ chưa gây hại trên bản đồ thật. Cần đo trước: đếm cell có cách gán bị loại bởi ràng buộc cũ. |
+| f | 7 | Thuật toán 3 cộng năng lượng xử lý của AI node theo số bản ghi (chip AI tiết kiệm, mục 449) và kiểm bộ nhớ AI node khi có số. Khi đó cân số thiết bị ở bước 2 có lý do rõ, và node tốn nhất có thể chuyển hẳn sang AI node. |
+| g | 8 | Mỗi cell ghi thêm một AI cell dự phòng: AI cell thứ hai trong tầm, ưu tiên vùng kề; báo số cell không có dự phòng. Khi một AI node hỏng, cell chuyển sang dự phòng mà không chờ BS tính lại. |
+
+Bản heuristic hoàn toàn của thuật toán 2 (cần cho chuỗi không dùng bộ giải, mục 9.10): gán gần nhất như d, rồi đổi cell biên để cân tải theo
+số thiết bị (chuyển cell biên từ vùng nặng sang vùng kề nhẹ hơn, giữ liền vùng), rồi đề xuất a. Bản bộ giải giữ bước 2–3 hiện có, nạp gán gần
+nhất làm lời giải đầu, rồi đề xuất a thay cho bước 4.
+
+Thứ tự đề nghị: d trước (sửa lỗi khi chạm trần, rẻ), rồi a và c, rồi b; f và g cần bạn quyết.
+
+#### Cần bạn quyết
+
+- Có đưa năng lượng xử lý và bộ nhớ của AI node vào thuật toán 3 không (đề xuất f), và lấy số nào cho chip AI.
+- AI cell dự phòng cho từng cell (đề xuất g): chỉ báo số, hay làm thành đầu ra bắt buộc.

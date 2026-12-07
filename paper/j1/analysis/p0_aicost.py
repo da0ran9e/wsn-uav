@@ -45,11 +45,12 @@ def tables(C, m):
     return route, gw, members
 
 
-def cost(C, m, A, x, adj, info, R, rule="even", trace=None):
+def cost(C, m, A, x, adj, info, R, rule="even", trace=None, tree=None):
     """Steps 2-4 per unit rate (one frame per second from every device). Returns per-node attempts sent, frames received,
     attempts heard without success (dicts), per-medium attempts (dict), the cell path length of every cell. With trace (a node),
     also {"through": source cell -> frames per second of its records passing that node, "carried": cell -> frames per second it
-    carries, on their way to that node, of records that pass it} (P0-DEV 9.9-9.10, the hot branch)."""
+    carries, on their way to that node, of records that pass it} (P0-DEV 9.9-9.10, the hot branch). tree, a dict, gets for every
+    cell its next cell toward its AI cell (None in the AI cell) and the frames per second it carries (for figures)."""
     route, gw, members = tables(C, m)
     tx, rx, rxf, medium = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
     through, carried = collections.Counter(), collections.Counter()
@@ -83,6 +84,8 @@ def cost(C, m, A, x, adj, info, R, rule="even", trace=None):
                 key = (lambda g: (math.dist(centre(g, R), ca), g)) if rule == "straight" else (lambda g: (flow[g], math.dist(centre(g, R), ca), g))
                 nxt[c] = min(opts, key=key)
                 flow[nxt[c]] += flow[c]
+        if tree is not None:
+            tree.update({c: (nxt.get(c), flow[c]) for c in flow})
         inflow = collections.defaultdict(lambda: collections.Counter())   # cell -> {entry node: frames per second}
         cells = set(flow)
         for c in by[a]:

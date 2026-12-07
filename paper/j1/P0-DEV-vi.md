@@ -1574,3 +1574,154 @@ Thứ tự đề nghị: d trước (sửa lỗi khi chạm trần, rẻ), rồi
 
 - Có đưa năng lượng xử lý và bộ nhớ của AI node vào thuật toán 3 không (đề xuất f), và lấy số nào cho chip AI.
 - AI cell dự phòng cho từng cell (đề xuất g): chỉ báo số, hay làm thành đầu ra bắt buộc.
+
+## 10. Hình từng bước của các thuật toán pha 0 (mục 493, 07/12)
+
+Chạy lại bằng mã đã cài, không đổi thuật toán, trên Kẻ Gỗ 200 node/km² seed kênh 1, để mỗi bước của mỗi thuật toán có một hình. Mã chỉ thêm
+phần ghi lại kết quả từng bước: `p0_cells.py --dump`, `p0_aiassign.assign(trace=...)`, `p0_aicost.cost(tree=...)`; `p0_ch.choose(trace=...)`
+có sẵn. Mọi đầu ra chạy lại giống từng byte với lần trước (cell, CGW, bảng định tuyến, cụm, CH), và phép gán chạy lại trong script vẽ hình
+giống phép gán của `p0_aiassign.py`. Log: [logs/2026-12-07_1620-p0-steps](../../logs/2026-12-07_1620-p0-steps/README.md). Hai thuật toán khác
+đã có hình từng bước: chia cụm tập trung theo trục ([REVIEW](REVIEW-vi.md) mục 4.10) và chọn AI cell theo mục 9.10 (mục 9.11).
+
+### 10.1 Dựng cell (layer 1, thuật toán 1)
+
+[`p0_cells.py`](analysis/p0_cells.py) mặc định: 4 971 node, 253 cell. Các hình 30–34 vẽ một cell điển hình (20 node, 2 node mạnh, đủ 6 cell
+kề), hình 29 vẽ thêm hai vòng cell quanh nó. Hình vẽ: [`analysis/fig_cells_1207.py`](analysis/fig_cells_1207.py).
+
+1. Cell từ toạ độ: mọi node tự tính đúng cell của mình.
+2. Beacon và bản tin hàng xóm: thử 74 719 cặp node, dùng được 42 545 liên kết, 38 382 liên kết trong cùng cell; ETX ước lượng lệch so với
+   kênh thật trung vị 9 %, phân vị 90 % là 38 %.
+3. Lan trạng thái liên kết: luật phát lại theo vùng phủ tốn 89 387 khung, ít hơn 10 % so với mọi node đều phát lại (99 887); mọi node nhận đủ.
+   Ở cell trong hình, 18–20 trên 20 node vẫn phát lại mỗi bản tin, vì mỗi node chỉ nối trung bình 15,5 trên 19 node còn lại.
+4. Bầu CL: 53 % CL là node mạnh; CL cách tâm cell trung vị 89 m; chi phí gom thật của CL cao hơn node tốt nhất trong cell trung vị 11 %.
+5. CGW: 638 trên 642 cặp cell kề có cặp CGW, chất lượng liên kết trung vị 0,98, dài trung vị 62 m; 631 cặp còn một liên kết dự phòng.
+6. Bảng định tuyến: tới CL nhiều nhất 2 chặng (77 % đi thẳng), tới CGW nhiều nhất 3 chặng; cả bước 2 và 3 tốn trung bình 27 khung mỗi node.
+
+![Hình 29. Dựng cell, bước 1](figures/cb-s1-cell-kego200.png)
+
+Hình 29. Mỗi cell một màu nhạt (hai cell kề không cùng màu); chấm là node, cùng màu đậm với cell nó tự tính ra.
+
+![Hình 30. Dựng cell, bước 2](figures/cb-s2-links-kego200.png)
+
+Hình 30. Cell giữa và 6 cell kề: nét xám là liên kết dùng được trong cell (đậm theo chất lượng), nét cam là liên kết dùng được giữa hai cell
+kề; tam giác là node mạnh.
+
+![Hình 31. Dựng cell, bước 3](figures/cb-s3-flood-kego200.png)
+
+Hình 31. Một bản tin trạng thái liên kết lan từ node có vòng đen: chấm xanh là node phát lại, chấm trắng chỉ nghe; nét xanh là lần nghe đầu
+tiên của mỗi node; nét xám nhạt là liên kết trong cell.
+
+![Hình 32. Dựng cell, bước 4](figures/cb-s4-cl-kego200.png)
+
+Hình 32. Node tô xanh lá càng đậm thì ETX trung bình tới các node khác càng nhỏ; tam giác là node mạnh; vòng xanh dương là node đủ điều kiện
+(ETX trung bình trong 10 % so với nhỏ nhất, node mạnh trong 30 %); sao lớn là CL, node đủ điều kiện có năng lực cao nhất.
+
+![Hình 33. Dựng cell, bước 5](figures/cb-s5-cgw-kego200.png)
+
+Hình 33. Nét cam là liên kết dùng được từ cell giữa sang 6 cell kề; nét đen đậm nối hai ô vuông đen là cặp CGW được chọn với mỗi cell kề.
+
+![Hình 34. Dựng cell, bước 6](figures/cb-s6-routes-kego200.png)
+
+Hình 34. Nét đen là chặng kế tiếp của mỗi node trên đường tới CL (sao); nét đứt xanh là chặng kế tiếp tới CGW xa CL nhất (vòng xanh); ô vuông
+đen là 6 CGW của cell.
+
+### 10.2 Chọn CH phân tán (layer 1, thuật toán 2)
+
+[`p0_ch.py`](analysis/p0_ch.py) mặc định, cỡ cụm đích 20 cell (2,08 km²), 165 cell có ứng viên CH. Hình vẽ:
+[`analysis/fig_ch_1207.py`](analysis/fig_ch_1207.py).
+
+1. Vùng: lưới lục giác thô chia miền thành 23 vùng.
+2. Hạt giống: 23 hạt giống, 6 vòng, 1 379 tin.
+3. Sóng: 4 vòng là mọi cell vào cụm.
+4. Cụm nhỏ: 5 cụm dưới nửa cỡ đích tan vào cụm kề, 29 cell đổi cụm.
+5. Cân bằng: 3 vòng, 10 lần chuyển, 17 cell đổi cụm; còn 18 cụm, mỗi cụm 13–15 cell.
+6. Tâm: 12 trong 18 cụm có cell tâm khác hạt giống.
+7. CH: 13 trong 18 CH là CL của cell tâm, 5 CH là node mạnh khác CL. Cả 7 bước tốn trung bình 3,7 khung mỗi node.
+
+![Hình 35. Chọn CH, bước 1](figures/ch-s1-zones-kego200.png)
+
+Hình 35. Mỗi vùng của lưới thô một màu nhạt, nét đen là ranh giới; dấu cộng là tâm vùng (có tâm rơi ngoài miền); chấm xám là cell có ứng viên
+CH; ô xanh dương là hồ.
+
+![Hình 36. Chọn CH, bước 2](figures/ch-s2-seeds-kego200.png)
+
+Hình 36. Như hình 35; chấm đen là hạt giống, mỗi vùng một hạt giống.
+
+![Hình 37. Chọn CH, bước 3](figures/ch-s3-wave-kego200.png)
+
+Hình 37. Cụm sau lượt sóng, mỗi cụm một màu, nét đen là ranh giới; chấm đen là hạt giống.
+
+![Hình 38. Chọn CH, bước 4](figures/ch-s4-small-kego200.png)
+
+Hình 38. Dấu nhân đỏ là hạt giống của cụm nhỏ đã tan; gạch đỏ là cell đổi cụm; chấm đen là hạt giống còn lại.
+
+![Hình 39. Chọn CH, bước 5](figures/ch-s5-balance-kego200.png)
+
+Hình 39. Cụm sau khi cân bằng; gạch đỏ là cell được chuyển sang cụm kề.
+
+![Hình 40. Chọn CH, bước 6](figures/ch-s6-centre-kego200.png)
+
+Hình 40. Sao trắng là cell tâm (cell có ứng viên với tổng chặng tới mọi cell của cụm nhỏ nhất); chấm đen là hạt giống; mũi tên xanh chỉ từ hạt
+giống tới tâm khi hai chỗ khác nhau.
+
+![Hình 41. Chọn CH, bước 7](figures/ch-s7-ch-kego200.png)
+
+Hình 41. Sao đen là CH trùng CL của cell tâm; sao trắng là CH là node mạnh khác CL, chấm xám nối kèm là CL.
+
+### 10.3 Gán cell phụ thuộc (layer 2, thuật toán 2)
+
+[`p0_aiassign.py`](analysis/p0_aiassign.py) mặc định (H = 5, 4 vòng theo chi phí) trên 9 AI cell mà thuật toán 1 bản bộ giải chọn (mục 9.11).
+Hình vẽ: [`analysis/fig_ai23_1207.py`](analysis/fig_ai23_1207.py).
+
+1. Lựa chọn: 45 cell chỉ có một AI cell trong tầm, 155 cell có hai, 42 có ba, 11 có bốn trở lên.
+2. Cân tải: phép gán làm AI cell nhận nhiều thiết bị nhất nhận ít nhất cho mức 577 thiết bị; các AI cell nhận 464–577.
+3. Ít chặng nhất dưới mức đó: 43 cell đổi vùng so với bước 2.
+4. Gán lại theo chi phí: node tốn nhất qua các vòng là 12,8; 9,8; 9,8; 10,5; 9,7 kJ một năm (ρ = 5); giữ vòng 4. So với bước 3, 28 cell đổi
+   vùng; AI cell bận nhất nhận 614 thiết bị, chặng trung bình 2,6, nhiều nhất 5, mọi vùng liền. Cả thuật toán chạy 29 s.
+
+![Hình 42. Gán cell, bước 1](figures/as-s1-options-kego200.png)
+
+Hình 42. Số AI cell trong tầm 5 chặng của mỗi cell: đỏ nhạt là một, xanh lá đậm dần là hai, ba, bốn trở lên; sao là AI cell; ô xanh dương là hồ.
+
+![Hình 43. Gán cell, bước 2](figures/as-s2-balance-kego200.png)
+
+Hình 43. Mỗi vùng gửi bản ghi về một AI cell có một màu nhạt, nét đen là ranh giới vùng; sao to theo số thiết bị vùng gửi về.
+
+![Hình 44. Gán cell, bước 3](figures/as-s3-shortest-kego200.png)
+
+Hình 44. Như hình 43, sau bước 3; gạch đỏ là cell đổi vùng so với bước 2.
+
+![Hình 45. Gán cell, bước 4](figures/as-s4-rounds-kego200.png)
+
+Hình 45. Trái: năng lượng một năm của node tốn nhất (trục đứng, 9,7 tới 12,8 kJ) qua các vòng (trục ngang, vòng 0 là bước 3); vòng xanh là
+vòng được giữ. Phải: phép gán được giữ, gạch đỏ là cell đổi vùng so với bước 3, chấm đỏ là 15 node tốn nhất, vòng đen là node tốn nhất.
+
+### 10.4 Chi phí hợp tác (layer 2, thuật toán 3)
+
+[`p0_aicost.py`](analysis/p0_aicost.py) mặc định (chia đều luồng, ρ = 1 và 5, tỉ lệ camera 0,3) trên phép gán của mục 10.3.
+
+1. Tốc độ: mỗi thiết bị sinh 0,3 × ρ / 3600 bản ghi mỗi giây, mỗi bản ghi 528 B chia thành 99 B mỗi khung; ở ρ = 5 mỗi cell sinh 0,018–0,058
+   khung mỗi giây.
+2. Đường cell: luồng của mỗi vùng dồn theo cây về AI cell; AI cell bận nhất nhận luồng của 614 thiết bị.
+3. Đường node: trong mỗi cell luồng theo bảng định tuyến của layer 1 tới CGW dẫn ra cell kế tiếp, trong AI cell tới AI node; mỗi khung sinh ra
+   cần trung bình 9,7 lần phát trên cả đường đi, tính cả phát lại.
+4. Năng lượng và thời gian bận: node tốn nhất là AI node của AI cell (6, −14), 9,66 kJ một năm ở ρ = 5; node chuyển tiếp tốn nhất 9,55 kJ,
+   phân vị 99 % của node chuyển tiếp 5,15 kJ; kênh bận nhất 1,6 % thời gian, cũng ở cell (6, −14).
+
+![Hình 46. Chi phí, bước 1](figures/co-s1-rates-kego200.png)
+
+Hình 46. Cell tô cam càng đậm thì sinh càng nhiều khung mỗi giây (0,018 tới 0,058); sao là AI cell; xanh nhạt là hồ.
+
+![Hình 47. Chi phí, bước 2](figures/co-s2-cell-paths-kego200.png)
+
+Hình 47. Vùng như hình 45 (màu nhạt); nét đen nối mỗi cell với cell kế tiếp trên đường về AI cell (sao), dày theo luồng nó mang.
+
+![Hình 48. Chi phí, bước 3](figures/co-s3-node-paths-kego200.png)
+
+Hình 48. AI cell (6, −14) chứa node tốn nhất và 6 cell kề: nét đen là chặng node được dùng, dày theo số lần phát của node gửi; ô vuông đen là
+CGW; chấm xám là node; sao là AI node.
+
+![Hình 49. Chi phí, bước 4](figures/co-s4-energy-kego200.png)
+
+Hình 49. Trái: mỗi node một chấm, đỏ càng đậm và càng to thì càng tốn năng lượng cho luồng bản ghi; vòng đen là node tốn nhất; sao là AI cell.
+Phải: cell tô tím theo phần thời gian kênh trong cell bận, nét cam nối hai cell có cặp CGW, dày và đậm theo phần thời gian bận của cặp đó.

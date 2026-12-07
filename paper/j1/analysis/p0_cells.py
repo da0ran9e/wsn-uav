@@ -4,7 +4,7 @@ that every node runs. The CH choice is a separate algorithm (p0_ch.py, chatlog 4
 
     python3 p0_cells.py WORK OUT_DIR [--hello 8] [--usable 0.25] [--near 0.1] [--near-strong 0.3] [--report-best 2]
                                      [--prior auto|W] [--flood cover|all] [--seed 1] [--loss [--reports 2] [--repair 3]]
-                                     [--params energy_params.yaml]
+                                     [--params energy_params.yaml] [--dump FILE.npz]
 
 WORK: a folder of uav-l2/tools/forest_map.py --strong (nodes with their capability). The channel is the map's: mean path loss,
 the static shadowing of each node pair (the draws of the ns-3 channel for --seed) and Rayleigh fading per frame
@@ -212,6 +212,7 @@ def main():
     ap.add_argument("--reports", type=int, default=2, help="--loss: copies of each neighbour report")
     ap.add_argument("--repair", type=int, default=3, help="--loss: rounds of repair after the link-state flood")
     ap.add_argument("--params", default=f"{HERE}/energy_params.yaml")
+    ap.add_argument("--dump", default="", help="also save what each step computed (links, flood, CL rule) to this .npz, for figures")
     A = ap.parse_args()
     W, name = A.work.rstrip("/"), os.path.basename(A.work.rstrip("/"))
     os.makedirs(A.out, exist_ok=True)
@@ -434,6 +435,14 @@ def main():
                                  nodes_missing_an_advertisement=incomplete, cells_cl_differs=int(cl_split),
                                  node_cgw_misses=int(gw_miss))} if A.loss else {}))
     json.dump(summ, open(f"{A.out}/{name}-cells.json", "w"), indent=1)
+    if A.dump:   # what each step computed, for the step figures (fig_cells_1207.py); the outputs above do not change
+        mean_all, pool_all = np.full(N, np.inf), np.zeros(N, bool)
+        for h, (J, idx, E, pred, mean, lo, full, T, pool) in views.items():
+            mean_all[J] = mean
+            pool_all[np.array(J)[pool]] = True
+        np.savez_compressed(A.dump, xy=xy, cap=cap, cell=np.array(cell), P=P, same=same, use=use, qual=qual, heard=heard, prr=prr,
+                            mean=mean_all, pool=pool_all, cl=np.array([CL[h] for h in sorted(by)]), cells=np.array(sorted(by)),
+                            adv_frames=adv_frames, R=R)
     print(json.dumps(summ))
 
 

@@ -33,9 +33,9 @@ from p0_aicost import cost, joules, tables  # noqa: E402
 GAP = 1e-2   # relative MILP gap accepted in steps 2 and 3
 
 
-def solve(cells, n, pairs, hop, adj, limit, w=None):
+def solve(cells, n, pairs, hop, adj, limit, w=None, trace=None):
     """Steps 2-3 on the options `pairs` (cell, AI cell): cell -> AI cell, and the bound of step 2; w: weight of a device of each
-    AI cell (step 4)."""
+    AI cell (step 4); trace, a list, gets the assignment after step 2 and after step 3 (for figures)."""
     ai = sorted({a for _, a in pairs})
     ic, ia, P = {c: k for k, c in enumerate(cells)}, {a: k for k, a in enumerate(ai)}, len(pairs)
     ip = {pr: k for k, pr in enumerate(pairs)}
@@ -61,16 +61,22 @@ def solve(cells, n, pairs, hop, adj, limit, w=None):
     c1 = np.zeros(P + 1); c1[-1] = 1
     r1 = milp(c1, constraints=LinearConstraint(M, lb, ub), integrality=integ, bounds=box, options=dict(time_limit=limit, mip_rel_gap=GAP))
     L = math.ceil(r1.x[-1] - 1e-6) if w is None else r1.x[-1] * (1 + 1e-9)
+    if trace is not None:
+        trace.append(("step2", {c: a for (c, a), v in zip(pairs, r1.x[:P]) if v > 0.5}, L))
     c2 = np.r_[[n[c] * hop[(c, a)] for c, a in pairs], 0.0]
     box2 = Bounds(np.r_[own, 0], np.r_[np.ones(P), L])
     r2 = milp(c2, constraints=LinearConstraint(M, lb, ub), integrality=integ, bounds=box2, options=dict(time_limit=limit, mip_rel_gap=GAP))
     x = r2.x if r2.x is not None else r1.x
+    if trace is not None:
+        trace.append(("step3", {c: a for (c, a), v in zip(pairs, x[:P]) if v > 0.5}, L))
     return {c: a for (c, a), v in zip(pairs, x[:P]) if v > 0.5}, L, max(int(r1.status), int(r2.status))
 
 
-def assign(cells, adj, n, A, H, R, nearest=False, limit=60.0, rounds=0, C=None, m=None, info=None):
+def assign(cells, adj, n, A, H, R, nearest=False, limit=60.0, rounds=0, C=None, m=None, info=None, trace=None):
     """Steps 1-4 (or the nearest AI cell; step 4 needs the p0_cells.py output C, the map name m and the cell rows info).
-    Returns cell -> AI cell, cell -> hops to it, and a summary."""
+    Returns cell -> AI cell, cell -> hops to it, and a summary. trace, a list, gets what each step computed (for figures):
+    the options, the assignments of steps 2 and 3, and per round of step 4 the assignment, the hottest joules of each region
+    and the weights."""
     ball = balls(cells, adj, H)
     hop = {(c, a): ball[c][a] for c in cells for a in A if a in ball[c]}
     s = {}
@@ -84,7 +90,9 @@ def assign(cells, adj, n, A, H, R, nearest=False, limit=60.0, rounds=0, C=None, 
         hop.update({(c, a): dist[a][c] for c, a in x.items()})
     else:
         opt = [c for c in cells if any((c, a) in hop for a in A)]
-        x, L, st = solve(opt, n, sorted(hop), hop, adj, limit)
+        if trace is not None:
+            trace.append(("step1", {c: sorted(a for a in A if (c, a) in hop) for c in cells}))
+        x, L, st = solve(opt, n, sorted(hop), hop, adj, limit, trace=trace)
         s = dict(bound=L, status=st)
         if rounds:
             members = tables(C, m)[2]
@@ -95,6 +103,8 @@ def assign(cells, adj, n, A, H, R, nearest=False, limit=60.0, rounds=0, C=None, 
                 for c, a in x.items():
                     hot[a] = max([hot[a]] + [J[j] for j in members[c] if j in J])
                 peaks.append(max(hot.values()))
+                if trace is not None:
+                    trace.append(("round", k, dict(x), dict(hot), dict(w) if w else None))
                 if best is None or peaks[-1] < best[0]:
                     best = (peaks[-1], x, k)
                 if k == rounds:
@@ -103,7 +113,7 @@ def assign(cells, adj, n, A, H, R, nearest=False, limit=60.0, rounds=0, C=None, 
                 for c, a in x.items():
                     ld[a] += n[c]
                 w = {a: math.sqrt(w[a] * hot[a] / ld[a]) if w else hot[a] / ld[a] for a in A}
-                x, _, st2 = solve(opt, n, sorted(hop), hop, adj, limit, w)
+                x, _, st2 = solve(opt, n, sorted(hop), hop, adj, limit, w, trace=None)
                 s["status"] = max(s["status"], st2)
             x = best[1]
             s.update(hottest_by_round=[round(p / peaks[0], 4) for p in peaks], kept_round=best[2])

@@ -21,6 +21,7 @@ kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 b�
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 07/12 | 493 | Chạy lại các thuật toán còn lại của pha 0, hình từng bước | dựng cell (6 hình), chọn CH phân tán (7), gán cell phụ thuộc (4), chi phí hợp tác (4) trên Kẻ Gỗ 200; đầu ra giống từng byte lần trước; node tốn nhất 9,66 kJ một năm với 9 AI cell mới | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 10, [log](../../logs/2026-12-07_1620-p0-steps/README.md) |
 | 07/12 | 492 | Viết lại bản nội dung slide theo góp ý | 51 slide: bối cảnh, bài toán từ tổng quát xuống ba pha và layer, kịch bản bản đồ, layer 1 (dựng cell, chọn CH phân tán, chia cụm theo trục) và layer 2 (ba thuật toán) từng bước; mỗi slide có chữ chính, chữ nhỏ, câu tổng kết; 13 sơ đồ cần vẽ mới | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md) |
 | 07/12 | 491 | Bản nội dung từng slide trước khi làm lại bộ slide | 33 slide, mỗi slide một ý, một hình chính, tối đa ba dòng chữ; 27 slide có hình sẵn, 4 hình đề xuất vẽ thêm | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md) |
 | 07/12 | 490 | Soạn tạm bộ slide pha 0 J1 từ hình đang có | 18 slide: bối cảnh rừng, phát biểu bài toán, cây vấn đề và layer, miền nhiệm vụ, layer 1 (dựng cell, chọn CH, chia cụm theo trục), layer 2 (ba thuật toán, kết quả thuật toán 1, kiểm thuật toán 2), các điểm cần quyết; artifact riêng tư trên claude.ai, chưa lưu vào repo | [slide](https://claude.ai/artifact/SNHmS5y64ip9G1UvLeGwTp) |

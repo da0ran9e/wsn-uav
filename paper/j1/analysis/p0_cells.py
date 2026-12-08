@@ -213,6 +213,8 @@ def main():
     ap.add_argument("--repair", type=int, default=3, help="--loss: rounds of repair after the link-state flood")
     ap.add_argument("--params", default=f"{HERE}/energy_params.yaml")
     ap.add_argument("--dump", default="", help="also save what each step computed (links, flood, CL rule) to this .npz, for figures")
+    ap.add_argument("--dump-counts", default="", help="also save the tried pairs and their beacon counts (a, b, n_ab, n_ba) to this "
+                    "CSV, the inputs the C++ port of steps 2-6 is checked on (chatlog 497)")
     A = ap.parse_args()
     W, name = A.work.rstrip("/"), os.path.basename(A.work.rstrip("/"))
     os.makedirs(A.out, exist_ok=True)
@@ -249,6 +251,11 @@ def main():
         model, w0 = link_prr(xy, ch, Pp, A.seed, False)(P[:, 0], P[:, 1]), float(A.prior)
     rng = np.random.default_rng(A.seed)
     n_ab, n_ba = rng.binomial(A.hello, prr), rng.binomial(A.hello, prr)
+    if A.dump_counts:   # repr keeps every bit of the channel numbers
+        with open(A.dump_counts, "w") as f:
+            f.write("a,b,n_ab,n_ba,prr,model,w0\n" + "".join(
+                f"{a},{b},{x},{y},{float(p_)!r},{float(m_)!r},{float(w_)!r}\n"
+                for (a, b), x, y, p_, m_, w_ in zip(P, n_ab, n_ba, prr, model, np.broadcast_to(w0, prr.shape))))
     heard = np.minimum(n_ab, n_ba)
     use = heard >= A.usable * A.hello
     qual = (heard + w0 * model) / (A.hello + w0)

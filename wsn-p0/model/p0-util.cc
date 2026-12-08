@@ -1,6 +1,8 @@
 #include "p0-util.h"
 
 #include <cmath>
+#include <map>
+#include <stdexcept>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -207,6 +209,47 @@ PyRound(double x, int nd)
     return PyRepr(Round(x, nd));
 }
 
+double
+PyDist(double x1, double y1, double x2, double y2)
+{
+    double v[2] = {std::fabs(x1 - x2), std::fabs(y1 - y2)};
+    double mx = std::max(v[0], v[1]);
+    if (mx == 0 || std::isinf(mx))
+    {
+        return mx;
+    }
+    int e;
+    std::frexp(mx, &e);
+    double scale = std::ldexp(1.0, -e);
+    double csum = 1.0, f1 = 0.0, f2 = 0.0;
+    auto fastSum = [](double a, double b, double& lo) {
+        double x = a + b;
+        double z = x - a;
+        lo = b - z;
+        return x;
+    };
+    for (double vi : v)
+    {
+        double x = vi * scale;
+        double hi = x * x;
+        double lo = std::fma(x, x, -hi);
+        double slo;
+        csum = fastSum(csum, hi, slo);
+        f1 += lo;
+        f2 += slo;
+    }
+    double h = std::sqrt(csum - 1.0 + (f1 + f2));
+    double hi = -h * h;
+    double lo = std::fma(-h, h, -hi);
+    double slo;
+    csum = fastSum(csum, hi, slo);
+    f1 += lo;
+    f2 += slo;
+    double x = csum - 1.0 + (f1 + f2);
+    h += x / (2.0 * h);
+    return h / scale;
+}
+
 std::string
 Fmt(const char* fmt, ...)
 {
@@ -291,6 +334,343 @@ Prior(const Channel& ch, double d, double most, double& m, double& w0)
     double v = s2 - m * m;
     double n0 = v > 1e-12 ? m * (1 - m) / std::max(v, 1e-12) - 1 : std::numeric_limits<double>::infinity();
     w0 = std::min(std::max(n0, 0.0), most);
+}
+
+int64_t
+PySet::HashInt(int64_t v)
+{
+    return v == -1 ? -2 : v;  // small ints hash to themselves
+}
+
+int64_t
+PySet::HashHex(const Hex& h)
+{
+    // tuplehash of CPython 3.8+ (xxHash-like lanes)
+    const uint64_t P1 = 11400714785074694791ULL, P2 = 14029467366897019727ULL, P5 = 2870177450012600261ULL;
+    uint64_t acc = P5;
+    for (int64_t item : {static_cast<int64_t>(h.q), static_cast<int64_t>(h.r)})
+    {
+        uint64_t lane = static_cast<uint64_t>(HashInt(item));
+        acc += lane * P2;
+        acc = (acc << 31) | (acc >> 33);
+        acc *= P1;
+    }
+    acc += 2ULL ^ (P5 ^ 3527539ULL);
+    if (acc == static_cast<uint64_t>(-1))
+    {
+        return 1546275796;
+    }
+    return static_cast<int64_t>(acc);
+}
+
+int64_t
+PySet::KeyHex(const Hex& h)
+{
+    return (static_cast<int64_t>(h.q) << 32) ^ static_cast<uint32_t>(h.r);
+}
+
+Hex
+PySet::HexKey(int64_t k)
+{
+    return Hex{static_cast<int>(k >> 32), static_cast<int>(static_cast<int32_t>(k & 0xffffffff))};
+}
+
+void
+PySet::InsertClean(std::vector<Entry>& t, size_t mask, int64_t key, int64_t hash)
+{
+    size_t perturb = static_cast<size_t>(hash);
+    size_t i = static_cast<size_t>(hash) & mask;
+    while (true)
+    {
+        if (t[i].st == EMPTY)
+        {
+            t[i] = Entry{ACTIVE, key, hash};
+            return;
+        }
+        if (i + 9 <= mask)
+        {
+            for (size_t j = 1; j <= 9; ++j)
+            {
+                if (t[i + j].st == EMPTY)
+                {
+                    t[i + j] = Entry{ACTIVE, key, hash};
+                    return;
+                }
+            }
+        }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+}
+
+void
+PySet::Resize(size_t minused)
+{
+    size_t newsize = 8;
+    while (newsize <= minused)
+    {
+        newsize <<= 1;
+    }
+    std::vector<Entry> nt(newsize);
+    for (const auto& e : m_t)
+    {
+        if (e.st == ACTIVE)
+        {
+            InsertClean(nt, newsize - 1, e.key, e.hash);
+        }
+    }
+    m_t.swap(nt);
+    m_mask = newsize - 1;
+    m_fill = m_used;
+}
+
+void
+PySet::Add(int64_t key, int64_t hash)
+{
+    size_t mask = m_mask;
+    size_t i = static_cast<size_t>(hash) & mask;
+    size_t perturb = static_cast<size_t>(hash);
+    long freeslot = -1;
+    while (true)
+    {
+        size_t probes = (i + 9 <= mask) ? 9 : 0;
+        size_t k = i;
+        while (true)
+        {
+            Entry& e = m_t[k];
+            if (e.st == EMPTY)
+            {
+                if (freeslot >= 0)
+                {
+                    m_t[freeslot] = Entry{ACTIVE, key, hash};
+                    ++m_used;
+                    return;
+                }
+                e = Entry{ACTIVE, key, hash};
+                ++m_fill;
+                ++m_used;
+                if (m_fill * 5 >= mask * 3)
+                {
+                    Resize(m_used > 50000 ? m_used * 2 : m_used * 4);
+                }
+                return;
+            }
+            if (e.st == ACTIVE && e.hash == hash && e.key == key)
+            {
+                return;
+            }
+            if (e.st == DUMMY)
+            {
+                freeslot = static_cast<long>(k);  // CPython 3.11 keeps the last dummy of the probe path
+            }
+            if (probes == 0)
+            {
+                break;
+            }
+            --probes;
+            ++k;
+        }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+}
+
+size_t
+PySet::Lookup(int64_t key, int64_t hash) const
+{
+    size_t mask = m_mask;
+    size_t i = static_cast<size_t>(hash) & mask;
+    size_t perturb = static_cast<size_t>(hash);
+    while (true)
+    {
+        size_t probes = (i + 9 <= mask) ? 9 : 0;
+        size_t k = i;
+        while (true)
+        {
+            const Entry& e = m_t[k];
+            if (e.st == EMPTY || (e.st == ACTIVE && e.hash == hash && e.key == key))
+            {
+                return k;
+            }
+            if (probes == 0)
+            {
+                break;
+            }
+            --probes;
+            ++k;
+        }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+}
+
+bool
+PySet::Discard(int64_t key, int64_t hash)
+{
+    size_t k = Lookup(key, hash);
+    if (m_t[k].st != ACTIVE)
+    {
+        return false;
+    }
+    m_t[k].st = DUMMY;
+    m_t[k].hash = -1;
+    --m_used;
+    return true;
+}
+
+bool
+PySet::Contains(int64_t key, int64_t hash) const
+{
+    return m_t[Lookup(key, hash)].st == ACTIVE;
+}
+
+int64_t
+PySet::Pop()
+{
+    if (m_used == 0)
+    {
+        throw std::runtime_error("pop from an empty set");
+    }
+    size_t i = m_finger & m_mask;
+    while (m_t[i].st != ACTIVE)
+    {
+        ++i;
+        if (i > m_mask)
+        {
+            i = 0;
+        }
+    }
+    int64_t key = m_t[i].key;
+    m_t[i].st = DUMMY;
+    m_t[i].hash = -1;
+    --m_used;
+    m_finger = i + 1;
+    return key;
+}
+
+void
+PySet::Merge(const PySet& o)
+{
+    if (o.m_used == 0 || &o == this)
+    {
+        return;
+    }
+    if ((m_fill + o.m_used) * 5 >= m_mask * 3)
+    {
+        Resize((m_used + o.m_used) * 2);
+    }
+    if (m_fill == 0 && m_mask == o.m_mask && o.m_fill == o.m_used)
+    {
+        m_t = o.m_t;
+        m_fill = o.m_fill;
+        m_used = o.m_used;
+        return;
+    }
+    if (m_fill == 0)
+    {
+        m_fill = o.m_used;
+        m_used = o.m_used;
+        for (const auto& e : o.m_t)
+        {
+            if (e.st == ACTIVE)
+            {
+                InsertClean(m_t, m_mask, e.key, e.hash);
+            }
+        }
+        return;
+    }
+    for (const auto& e : o.m_t)
+    {
+        if (e.st == ACTIVE)
+        {
+            Add(e.key, e.hash);
+        }
+    }
+}
+
+std::vector<int64_t>
+PySet::Keys() const
+{
+    std::vector<int64_t> out;
+    for (const auto& e : m_t)
+    {
+        if (e.st == ACTIVE)
+        {
+            out.push_back(e.key);
+        }
+    }
+    return out;
+}
+
+std::vector<Hex>
+PySet::Hexes() const
+{
+    std::vector<Hex> out;
+    for (int64_t k : Keys())
+    {
+        out.push_back(HexKey(k));
+    }
+    return out;
+}
+
+std::vector<int>
+PySet::Ints() const
+{
+    std::vector<int> out;
+    for (int64_t k : Keys())
+    {
+        out.push_back(static_cast<int>(k));
+    }
+    return out;
+}
+
+std::vector<int>
+PySetOrder(const std::vector<int>& seq)
+{
+    PySet s;
+    for (int v : seq)
+    {
+        s.Add(v, PySet::HashInt(v));
+    }
+    std::vector<int> out;
+    for (int64_t k : s.Keys())
+    {
+        out.push_back(static_cast<int>(k));
+    }
+    return out;
+}
+
+std::vector<Hex>
+PySetOrder(const std::vector<Hex>& seq)
+{
+    PySet s;
+    for (const Hex& h : seq)
+    {
+        s.AddHex(h);
+    }
+    return s.Hexes();
+}
+
+std::vector<int>
+PySetUnionOrder(const std::vector<int>& a, const std::vector<int>& b)
+{
+    PySet sa, sb, r;
+    for (int v : a)
+    {
+        sa.Add(v, PySet::HashInt(v));
+    }
+    for (int v : b)
+    {
+        sb.Add(v, PySet::HashInt(v));
+    }
+    r.Merge(sa);  // set_copy: a new set updated from a
+    r.Merge(sb);
+    std::vector<int> out;
+    for (int64_t k : r.Keys())
+    {
+        out.push_back(static_cast<int>(k));
+    }
+    return out;
 }
 
 std::vector<std::string>

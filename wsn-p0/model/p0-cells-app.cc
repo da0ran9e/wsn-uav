@@ -20,7 +20,7 @@ namespace
 {
 
 const uint16_t PAN = 0x0a0a;
-const uint8_t T_BEACON = 1, T_REPORT = 2, T_ADVERT = 3, T_REQUEST = 4;
+const uint8_t T_BEACON = 1, T_REPORT = 2, T_ADVERT = 3, T_REQUEST = 4, T_REPREQ = 5;
 const double INF = std::numeric_limits<double>::infinity();
 
 struct Writer
@@ -227,9 +227,16 @@ CellsNet::Start()
         t = t0 + m_c.p.hello * m_c.beaconPeriodS + 1.0;
     }
     m_tReport = t;
-    m_tFlood = m_tReport + m_c.reportWindowS + 1.0;
+    m_tReportRepair = m_tReport + m_c.reportWindowS + 1.0;
+    m_tFlood = m_tReportRepair + m_c.reportRepair * m_c.reportRepairWindowS + 1.0;
     m_tRepair = m_tFlood + m_c.floodWindowS;
     m_tDecide = m_tRepair + m_c.repair * m_c.repairWindowS + 1.0;
+    Simulator::Schedule(Seconds(m_tReportRepair - t0), [this]() {
+        for (const auto& n : m_nodes)
+        {
+            m_repMissingBefore += ReportsMissing(n, nullptr);
+        }
+    });
     for (auto& n : m_nodes)
     {
         Simulator::Schedule(Seconds(m_tReport - t0), &CellsNet::BuildReport, this, n.id);
@@ -239,6 +246,14 @@ CellsNet::Start()
                                 &CellsNet::SendReport,
                                 this,
                                 n.id);
+        }
+        for (int r = 0; r < m_c.reportRepair; ++r)
+        {
+            Simulator::Schedule(
+                Seconds(m_tReportRepair - t0 + r * m_c.reportRepairWindowS + Uniform(0, m_c.reportRepairWindowS / 4)),
+                &CellsNet::ReportRepairRound,
+                this,
+                n.id);
         }
         Simulator::Schedule(Seconds(m_tFlood - t0), &CellsNet::BuildAdvert, this, n.id);
         Simulator::Schedule(Seconds(m_tFlood - t0 + 0.001 + Uniform(0, m_c.floodStartS)),
@@ -329,7 +344,9 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
         int o = r.U16();
         int f = r.U8();
         int nf = r.U8();
-        if (n.rep.count(o))
+        // only the reports I use: of my cell (who hears whom, for the flood) and of the nodes I listed (do they list me?)
+        bool listed = std::any_of(n.list.begin(), n.list.end(), [o](const auto& e) { return e.first == o; });
+        if (n.rep.count(o) || (m_map.cell[o] != n.cell && !listed))
         {
             return;
         }
@@ -344,7 +361,10 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
         {
             int id = r.U16();
             int c = r.U8();
-            e.emplace_back(id, c);
+            if (id == me || m_map.cell[id] == n.cell)
+            {
+                e.emplace_back(id, c);
+            }
         }
         frs[f] = e.empty() ? std::vector<std::pair<int, int>>{{-1, 0}} : e;
         bool all = std::all_of(frs.begin(), frs.end(), [](const auto& v) { return !v.empty(); });
@@ -396,6 +416,23 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
         else
         {
             n.repairPending.erase(key);  // someone resent it: no need for me to
+        }
+        return;
+    }
+    if (type == T_REPREQ)
+    {
+        // a node lacks my report: resend it once in this round, however many ask
+        Reader r{b};
+        r.U8();
+        r.U16();
+        int k = r.U8();
+        for (int i = 0; i < k; ++i)
+        {
+            if (static_cast<int>(r.U16()) == me && !n.reportResendPending)
+            {
+                n.reportResendPending = true;
+                Simulator::Schedule(Seconds(Uniform(0.01, m_c.reportRepairWindowS / 2)), &CellsNet::SendReport, this, me);
+            }
         }
         return;
     }
@@ -500,6 +537,8 @@ void
 CellsNet::SendReport(int me)
 {
     Node& n = m_nodes[me];
+    std::string type = n.reportResendPending ? "report_repair" : "report";
+    n.reportResendPending = false;
     std::vector<std::vector<uint8_t>> entries;
     for (auto [s, c] : n.list)
     {
@@ -518,7 +557,47 @@ CellsNet::SendReport(int me)
     };
     for (const auto& fr : Pack(head, {}, entries, m_c.payload))
     {
-        Send(n, fr, "report");
+        Send(n, fr, type);
+    }
+}
+
+int
+CellsNet::ReportsMissing(const Node& n, std::vector<int>* who) const
+{
+    int k = 0;
+    for (auto [s, c] : n.list)
+    {
+        if (!n.rep.count(s))
+        {
+            ++k;
+            if (who)
+            {
+                who->push_back(s);
+            }
+        }
+    }
+    return k;
+}
+
+void
+CellsNet::ReportRepairRound(int me)
+{
+    Node& n = m_nodes[me];
+    std::vector<int> want;
+    ReportsMissing(n, &want);
+    size_t per = (m_c.payload - 4) / 2;
+    for (size_t i = 0; i < want.size(); i += per)
+    {
+        Writer w;
+        w.U8(T_REPREQ);
+        w.U16(me);
+        size_t k = std::min(per, want.size() - i);
+        w.U8(k);
+        for (size_t j = i; j < i + k; ++j)
+        {
+            w.U16(want[j]);
+        }
+        Send(n, w.b, "report_request");
     }
 }
 
@@ -599,6 +678,7 @@ void
 CellsNet::BuildAdvert(int me)
 {
     Node& n = m_nodes[me];
+    m_repMissingAfter += ReportsMissing(n, nullptr);
     std::vector<std::vector<uint8_t>> entries;
     Advert& a = n.adv[me];
     a = Advert{};
@@ -954,6 +1034,44 @@ CellsNet::Decide(int me)
     }
 }
 
+std::vector<CellsNet::NodeRoutes>
+CellsNet::Routes() const
+{
+    std::vector<NodeRoutes> out(m_nodes.size());
+    for (const auto& n : m_nodes)
+    {
+        NodeRoutes& r = out[n.id];
+        r.cell = n.cell;
+        r.chPick = n.chPick;
+        r.cgw = n.cgwOf;
+        const p0::Election& v = n.view;
+        auto ii = std::find(v.J.begin(), v.J.end(), n.id);
+        if (v.J.empty() || ii == v.J.end())
+        {
+            continue;
+        }
+        int i = ii - v.J.begin();
+        r.cl = v.J[v.cl];
+        std::set<int> dests{r.cl};
+        for (const auto& [g, pr] : n.cgwOf)
+        {
+            dests.insert(pr.first);
+        }
+        for (int dst : dests)
+        {
+            auto ki = std::find(v.J.begin(), v.J.end(), dst);
+            if (ki == v.J.end())
+            {
+                continue;
+            }
+            int k = ki - v.J.begin();
+            int hop = p0::Walk(v, k, i, nullptr).first;
+            r.next[dst] = hop > 0 ? v.J[v.pred[k][i]] : (hop == 0 ? n.id : -1);
+        }
+    }
+    return out;
+}
+
 p0::CellsResult
 CellsNet::Collect(CellsStats& st, const std::function<double(int, int)>& trueEtx) const
 {
@@ -990,6 +1108,22 @@ CellsNet::Collect(CellsStats& st, const std::function<double(int, int)>& trueEtx
             if (ot == other.cgwOf.end() || ot->second != std::make_pair(pr.second, pr.first))
             {
                 ++st.cellsCgwDiffers;
+                auto both = [this](int a, int b) {
+                    return std::string(m_nodes[a].rep.count(b) ? "y" : "n") + (m_nodes[b].rep.count(a) ? "y" : "n");
+                };
+                std::ostringstream o;
+                o << h.q << "," << h.r << "->" << g.q << "," << g.r << ": low picks " << pr.first << "-" << pr.second
+                  << " (reports held " << both(pr.first, pr.second) << ")";
+                if (ot == other.cgwOf.end())
+                {
+                    o << ", high picks none";
+                }
+                else
+                {
+                    o << ", high picks " << ot->second.second << "-" << ot->second.first << " (reports held "
+                      << both(ot->second.second, ot->second.first) << ")";
+                }
+                st.cgwDiffers.push_back(o.str());
             }
             int x = pr.first, y = pr.second;
             const Node& nx = m_nodes[x];
@@ -1154,6 +1288,8 @@ CellsNet::Collect(CellsStats& st, const std::function<double(int, int)>& trueEtx
     }
     res.routesCsv = routes.str();
     res.cellsCsv = cells.str();
+    st.reportsMissingBefore = m_repMissingBefore;
+    st.reportsMissingAfter = m_repMissingAfter;
     st.framesSent = m_frames;
     st.bytesSent = m_bytes;
     st.accessFailures = m_accessFailures;

@@ -11,12 +11,16 @@ build_lib(
     model/p0-cells-logic.cc
     model/neighbour-spectrum-channel.cc
     model/p0-cells-app.cc
+    model/p0-ch-logic.cc
+    model/p0-ch-app.cc
 
   HEADER_FILES
     model/p0-util.h
     model/p0-cells-logic.h
     model/neighbour-spectrum-channel.h
     model/p0-cells-app.h
+    model/p0-ch-logic.h
+    model/p0-ch-app.h
 
   LIBRARIES_TO_LINK
     ${libwsn-energy}

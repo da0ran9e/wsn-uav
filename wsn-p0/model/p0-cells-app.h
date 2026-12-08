@@ -8,6 +8,9 @@
 //   reports  every node lists the nodes it counted at least usable x hello times, of its own cell and of adjacent cells up
 //            to twice the reliable range, toward each adjacent cell the reportBest counted most (p0_cells step 2), and
 //            broadcasts that list `reports` times at random times of the report window, in frames of `payload` bytes;
+//            then `reportRepair` rounds: a node lacking the report of a node it listed asks for it, and the origin
+//            resends its report once per round however many asked (a usable link needs both reports, and a cross link
+//            is seen by one cell on each side, so a lost report would make the two cells pick different CGW pairs);
 //   flood    inside each cell every node's advertisement (position, capability, its usable links with both beacon counts,
 //            its best link toward each adjacent cell by the CGW order) spreads by neighbour coverage: a node that gets a
 //            fragment for the first time resends it after a random delay unless every usable neighbour of its own is one
@@ -48,6 +51,8 @@ struct CellsConfig
     double floodStartS{30.0};    ///< every node sends its own advertisement at a random time of this window
     double floodWindowS{300.0};  ///< the whole flood
     double fwdDelayMaxS{2.0};    ///< a forwarder waits U(0, this) before deciding
+    int reportRepair{2};         ///< rounds in which a node asks the nodes it listed for the reports it lacks
+    double reportRepairWindowS{20.0};
     int repair{3};
     double repairWindowS{60.0};
     double repairEtxDelayS{0.5}; ///< a responder waits ETX x this (plus a little jitter)
@@ -61,9 +66,13 @@ struct CellsStats
     std::map<std::string, uint64_t> bytesSent;
     uint64_t accessFailures{0};
     uint64_t framesReceived{0};
+    int reportsMissingBefore{0}; ///< (node, listed node) pairs whose report the node lacked after the report window
+    int reportsMissingAfter{0};  ///< the same after the report repair
     int nodesMissingAdverts{0};  ///< nodes lacking the advertisement of some node of their cell at the end
     int cellsClDiffers{0};       ///< cells whose nodes do not all compute the same CL
     int cellsCgwDiffers{0};      ///< adjacent cell pairs whose two cells do not compute the same CGW pair
+    std::vector<std::string> cgwDiffers;  ///< each such pair: both picks and whether each pick's two nodes hold each
+                                          ///< other's report
     double endS{0};
 };
 
@@ -79,6 +88,20 @@ class CellsNet
              const std::vector<Ptr<lrwpan::LrWpanNetDevice>>& devs,
              const std::map<std::pair<int, int>, std::pair<int, int>>* replay,
              uint64_t rngSeed);
+
+    /** What a node decided for forwarding: its cell, its CL, its next hop toward the CL and toward each CGW of its cell, the
+     * CGW pair toward each adjacent cell (node of mine, node of theirs), and the node its cell offers as CH. */
+    struct NodeRoutes
+    {
+        p0::Hex cell;
+        int cl{-1};
+        int chPick{-1};
+        std::map<int, int> next;
+        std::map<p0::Hex, std::pair<int, int>> cgw;
+    };
+
+    /** Every node's routes after the decisions. */
+    std::vector<NodeRoutes> Routes() const;
 
     /** Schedule the whole timeline from now; returns the time the decisions are taken. */
     double Start();
@@ -142,6 +165,7 @@ class CellsNet
         std::map<int, Advert> adv;                           ///< advertisements of my cell, mine included
         std::map<std::pair<int, int>, FloodState> flood;
         std::map<std::pair<int, int>, bool> repairPending;   ///< (origin, frag) I will resend for a request
+        bool reportResendPending{false};                     ///< my report will be resent in this repair round
         bool inRepair{false};
         p0::Election view;
         std::vector<p0::CellLink> links;                     ///< the usable links of my view
@@ -156,6 +180,8 @@ class CellsNet
     void SendBeacon(int me);
     void BuildReport(int me);
     void SendReport(int me);
+    void ReportRepairRound(int me);
+    int ReportsMissing(const Node& n, std::vector<int>* who) const;
     void BuildAdvert(int me);
     void SendOwnAdvert(int me);
     void ForwardDecision(int me, int origin, int frag);
@@ -176,6 +202,7 @@ class CellsNet
     const std::map<std::pair<int, int>, std::pair<int, int>>* m_replay;
     double m_rl{0};
     double m_tReport{0};
+    double m_tReportRepair{0};
     double m_tFlood{0};
     double m_tRepair{0};
     double m_tDecide{0};
@@ -183,6 +210,8 @@ class CellsNet
     std::map<std::string, uint64_t> m_frames;
     std::map<std::string, uint64_t> m_bytes;
     uint64_t m_accessFailures{0};
+    int m_repMissingBefore{0};
+    int m_repMissingAfter{0};
     uint64_t m_received{0};
 
     double Uniform(double lo, double hi);

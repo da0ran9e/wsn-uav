@@ -57,6 +57,8 @@ std::string PyRepr(double x);
 std::string PyRound(double x, int nd);
 /** round(x, nd) as a double. */
 double Round(double x, int nd);
+/** Python's math.dist of two points (CPython 3.11 vector_norm: scaled, compensated sum of squares, one correction). */
+double PyDist(double x1, double y1, double x2, double y2);
 /** printf into a string. */
 std::string Fmt(const char* fmt, ...);
 
@@ -83,6 +85,98 @@ double Prr(const Channel& ch, double d, double shadowDb);
 /** What the channel model says of a link of length d before any beacon (p0_cells.prior): mean delivery over the static
  * shadowing and the weight of a Beta prior with that mean and the shadowing's spread, at most `most`. */
 void Prior(const Channel& ch, double d, double most, double& m, double& w0);
+
+/**
+ * A model of CPython 3.11's set (setobject.c), for the iteration order of the sets the Python versions iterate: the table,
+ * linear probes then perturbation, the resize policy, set_merge. Keys are ints or (q, r) tuples, hashed as CPython does.
+ */
+class PySet
+{
+  public:
+    static int64_t HashInt(int64_t v);
+    static int64_t HashHex(const Hex& h);
+    /** The key a (q, r) tuple is stored under. */
+    static int64_t KeyHex(const Hex& h);
+    static Hex HexKey(int64_t k);
+
+    /** set.add (set_add_entry of 3.11: reuses the last dummy slot on the probe path) */
+    void Add(int64_t key, int64_t hash);
+    /** set.discard; true if it was there */
+    bool Discard(int64_t key, int64_t hash);
+    bool Contains(int64_t key, int64_t hash) const;
+    /** set.pop (from the search finger) */
+    int64_t Pop();
+    /** set |= other (set_merge); on an empty set this is set(other) */
+    void Merge(const PySet& other);
+    /** Keys in iteration order. */
+    std::vector<int64_t> Keys() const;
+    size_t Size() const
+    {
+        return m_used;
+    }
+
+    // tuples (q, r)
+    void AddHex(const Hex& h)
+    {
+        Add(KeyHex(h), HashHex(h));
+    }
+
+    bool DiscardHex(const Hex& h)
+    {
+        return Discard(KeyHex(h), HashHex(h));
+    }
+
+    bool HasHex(const Hex& h) const
+    {
+        return Contains(KeyHex(h), HashHex(h));
+    }
+
+    Hex PopHex()
+    {
+        return HexKey(Pop());
+    }
+
+    std::vector<Hex> Hexes() const;
+
+    // ints
+    void AddInt(int64_t v)
+    {
+        Add(v, HashInt(v));
+    }
+
+    std::vector<int> Ints() const;
+
+  private:
+    enum State : uint8_t
+    {
+        EMPTY,
+        ACTIVE,
+        DUMMY
+    };
+
+    struct Entry
+    {
+        State st{EMPTY};
+        int64_t key{0};
+        int64_t hash{0};
+    };
+
+    size_t Lookup(int64_t key, int64_t hash) const;  ///< slot of the key, or of the empty slot ending the probe
+    void Resize(size_t minused);
+    static void InsertClean(std::vector<Entry>& t, size_t mask, int64_t key, int64_t hash);
+
+    std::vector<Entry> m_t = std::vector<Entry>(8);
+    size_t m_mask{7};
+    size_t m_fill{0};  ///< active and dummy slots
+    size_t m_used{0};  ///< active slots
+    size_t m_finger{0};
+};
+
+/** Iteration order of set(seq) for ints and for (q, r) tuples, seq in insertion order. */
+std::vector<int> PySetOrder(const std::vector<int>& seq);
+std::vector<Hex> PySetOrder(const std::vector<Hex>& seq);
+/** Iteration order of set(a) | set(b), a and b in insertion order. */
+std::vector<int> PySetUnionOrder(const std::vector<int>& a, const std::vector<int>& b);
 
 /** Split a CSV line on commas (no quoting in the files of this project). */
 std::vector<std::string> SplitCsv(const std::string& line);

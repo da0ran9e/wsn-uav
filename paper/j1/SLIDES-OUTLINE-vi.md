@@ -2,7 +2,7 @@
 status: current
 updated: 2026-12-08
 ---
-# Bản nội dung từng slide, J1 (mục 491–498)
+# Bản nội dung từng slide, J1 (mục 491–499)
 
 Bộ slide trình bày bài toán ba pha của J1: bối cảnh; phát biểu bài toán từ mức tổng quát; phân tích từng pha và từng layer, mỗi layer
 có câu hỏi nghiên cứu, bài toán tổng quát và hình minh hoạ; kịch bản bản đồ; rồi các thuật toán đã làm của pha 0 (layer 1 và layer 2),
@@ -18,8 +18,10 @@ Mỗi slide có bốn phần:
 - tổng kết: một câu ở dưới cùng slide.
 
 Slide phân tích một layer (phần 3) có nội dung chính là câu hỏi nghiên cứu và các bài con, chữ nhỏ là bài toán tổng quát của layer.
-Ngay sau mỗi slide layer là các slide bài con của layer đó (mục 498), mỗi bài con một slide gồm: câu hỏi nghiên cứu, phát biểu (cho gì,
-tìm gì, sao cho), bài toán cổ điển gần nhất kèm độ khó và nguồn, chữ nhỏ nói chỗ khác bài cổ điển và trạng thái, câu tổng kết.
+Ngay sau mỗi slide layer là các slide bài con của layer đó (mục 498). Mỗi slide bài con đi như một lượt related works (mục 499): câu hỏi
+nghiên cứu viết ở mức chung; bài toán cổ điển kèm độ khó; các hướng đã có, mỗi hướng một cụm kèm nguồn; chữ nhỏ là phát biểu bài toán của
+J1 (cho gì, tìm gì, sao cho) và chỗ khác các hướng trên; câu tổng kết. Hình vẽ ý tưởng của bài cổ điển trên một ruộng node hay sơ đồ chung
+(LEACH, lưới ảo, đặt trạm, bài vận tải...), không dùng lưới cell lục giác, để người chưa biết bài vẫn hiểu.
 
 Hình và chú thích:
 
@@ -134,9 +136,10 @@ Tổng 86 slide, bảy phần. Mỗi slide ít chữ, nói khoảng 50 giây, c�
 
 Mỗi pha một slide tổng quan (câu hỏi của pha, phát biểu bài toán, cây layer), rồi mỗi layer một slide (câu hỏi nghiên cứu, bài con, bài
 toán tổng quát, hình minh hoạ), tiếp theo là một slide cho mỗi bài con của layer. Miền nhiệm vụ và rải node là kịch bản (phần 4), không
-tính là bài con. Bài toán cổ điển lấy từ bảng lý thuyết của [PROBLEM-TREE](PROBLEM-TREE-vi.md) mục 6; các bài con dựng cell, chia cụm,
-phân kênh, lịch truyền, tuổi thọ pin, chi phí dựng, cả ba bài con nhận dạng của pha 1 và sửa trực tuyến chưa có ở bảng đó, bài cổ điển
-của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại nguồn trước khi đưa vào bài báo.
+tính là bài con. Nguồn có ghi chú trong repo thì gắn link tới ghi chú và chữ "repo"; các nguồn còn lại (LEACH, HEED, GAF, Orchestra, CTP,
+Toregas, Hakimi, Hess, Ross và Soland, Ni, Bor, Scheirer, Stone, Brown, Sitters, Blum...) lấy từ kiến thức chung, chưa có ghi chú, cần kiểm
+lại trước khi đưa vào bài báo. Bài toán cổ điển của các bài con pha 0 layer 2 và pha 1 khớp bảng lý thuyết của
+[PROBLEM-TREE](PROBLEM-TREE-vi.md) mục 6.
 
 ### 9. Pha 0: bố trí điểm xử lý
 <img src="figures/sl-tree-p0.png" width="300">
@@ -163,41 +166,46 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 - Tổng kết: Layer 1 cho ra bộ khung mà mọi layer khác dựa vào.
 
 ### 11. Bài con: dựng cấu trúc cell
-<img src="figures/sl-sp-p0-cells.png" width="300">
+<img src="figures/sl-rw-gaf-grid.png" width="300">
 
-- Hình: `sl-sp-p0-cells.png`, một cell, liên kết dùng được, cây chặng kế về CL.
-- Câu hỏi nghiên cứu: các node trong một cell thống nhất CL và đường đi bằng cách nào khi chỉ trao đổi tin với nhau và khung có thể mất?
-- Phát biểu: cho các node cùng cell, mỗi node chỉ biết liên kết của mình; tìm CL, bảng định tuyến trong cell và một cặp CGW với mỗi cell
-  kề; sao cho mọi node tính ra cùng một kết quả, số khung phát ít, và kết quả vẫn đúng khi một phần khung bị mất.
-- Bài toán cổ điển: định tuyến trạng thái liên kết kèm đường ngắn nhất (mỗi node giữ cùng một bản đồ rồi tự tính); bầu thủ lĩnh; quảng bá
-  với ít node phát lại nhất là bài tập trội liên thông nhỏ nhất, NP-khó (Guha và Khuller 1998).
-- Chữ nhỏ: Khác bài cổ điển ở hai chỗ. Phạm vi chỉ gói trong một cell và các cell kề, nên bản đồ nhỏ; còn kênh mất khung nhiều, nên phải
-  gửi lặp và vá vòng sau. Bầu CL không cần tin bầu riêng vì mọi node chạy cùng một quy tắc trên cùng một bản đồ.
-- Tổng kết: Dựng cell là định tuyến trạng thái liên kết thu nhỏ trong từng cell.
+- Hình: `sl-rw-gaf-grid.png`, ý tưởng lưới ảo của GAF: ruộng node ngẫu nhiên, lưới ô vuông nét đứt, mỗi ô một node đại diện (cam), các node
+  đại diện nối thành xương sống định tuyến.
+- Câu hỏi nghiên cứu: mạng vừa rải tự chia vùng và chọn node đại diện cho từng vùng thế nào, chỉ bằng tin trao đổi cục bộ?
+- Bài toán cổ điển: phân vùng địa lý kèm bầu node đại diện, rồi định tuyến trạng thái liên kết theo đường ngắn nhất.
+- Các hướng đã có: GAF (Xu, Heidemann và Estrin 2001) chia ruộng thành lưới ảo, trong mỗi ô chỉ một node thức; định tuyến trạng thái liên kết
+  kiểu OSPF, mọi node giữ cùng bản đồ rồi tự tính đường; ước lượng chất lượng liên kết từ số gói nghe được ([dargie2021-lqe](../../research_notes/literature/papers/dargie2021-lqe.md), repo).
+- Chữ nhỏ: J1 dùng cùng ý tưởng, ô là lục giác và gọi là cell. Cho node đã rải, mỗi node biết toạ độ và năng lực; tìm CL của mỗi cell, bảng
+  định tuyến trong cell và một cặp CGW với mỗi cell kề; sao cho mọi node trong cell tính ra cùng một kết quả và vẫn đúng khi một phần khung
+  bị mất. Khác GAF, đại diện (CL) chọn theo ETX trung bình và năng lực, không luân phiên.
+- Tổng kết: Dựng cell là phân vùng theo lưới ảo kèm định tuyến trạng thái liên kết.
 
 ### 12. Bài con: chia cụm và chọn CH
-<img src="figures/sl-sp-p0-partition.png" width="300">
+<img src="figures/sl-rw-leach.png" width="320">
 
-- Hình: `sl-sp-p0-partition.png`, lưới cell chia thành các cụm liền, mỗi cụm một CH.
-- Câu hỏi nghiên cứu: gom cell thành cụm thế nào để mỗi cụm liền, cỡ gần đều và có một CH có LoRa, mà không gom dữ liệu về một chỗ?
-- Phát biểu: cho đồ thị cell nối bằng cặp CGW và tập cell có node mạnh; tìm cách chia cell thành cụm và một cell tâm cho mỗi cụm; sao cho
-  mỗi cụm liền, cell tâm có node mạnh, cỡ các cụm chênh nhau ít, và cell tâm gần mọi cell của cụm theo số chặng.
-- Bài toán cổ điển: chia đồ thị thành các phần liền và cân bằng, NP-khó (Dyer và Frieze 1985); p-median có sức chứa.
-- Chữ nhỏ: Bài cổ điển giải tập trung với số cụm cho trước. Ở đây số cụm không cho trước, và thuật toán chạy phân tán giữa các cell qua cặp
-  CGW, nên dùng vùng thô để sinh seed cục bộ rồi cân bằng dần giữa các cụm kề.
-- Tổng kết: Chọn CH là bài chia đồ thị liền và cân bằng, giải phân tán.
+- Hình: `sl-rw-leach.png`, ý tưởng của LEACH qua hai vòng: CH (cam) chọn ngẫu nhiên, node thường nối CH gần nhất, CH gửi về BS; sang vòng
+  sau CH đổi.
+- Câu hỏi nghiên cứu: gom node thành cụm và chọn CH thế nào để tải chia đều và mạng sống lâu?
+- Bài toán cổ điển: phân cụm mạng cảm biến; về lý thuyết là chia đồ thị thành các phần liền và cân bằng, NP-khó (Dyer và Frieze 1985).
+- Các hướng đã có: LEACH (Heinzelman, Chandrakasan và Balakrishnan 2000) cho node tự làm CH theo xác suất và luân phiên mỗi vòng; HEED (Younis
+  và Fahmy 2004) chọn CH theo năng lượng còn lại và chi phí trong cụm; PEGASIS và PEDAP gom dữ liệu theo chuỗi hay cây khung nhỏ nhất thay
+  cho cụm ([tan2003-pedap](../../research_notes/literature/papers/tan2003-pedap.md), repo).
+- Chữ nhỏ: Bài của J1: cho đồ thị cell và tập cell có node mạnh; chia cell thành cụm liền, cỡ gần đều, mỗi cụm một CH là node có LoRa, chạy
+  phân tán giữa các cell. Khác LEACH và HEED, CH chỉ chọn trong số node mạnh có LoRa nên không luân phiên, và cụm phải liền để đường bay pha 1
+  đi qua từng cụm.
+- Tổng kết: Chọn CH là phân cụm kiểu LEACH và HEED, thêm ràng buộc CH có LoRa và cụm liền.
 
 ### 13. Bài con: phân kênh radio
-<img src="figures/sl-sp-p0-coloring.png" width="300">
+<img src="figures/sl-rw-channels.png" width="300">
 
-- Hình: `sl-sp-p0-coloring.png`, 7 màu kênh lặp trên lưới cell.
-- Câu hỏi nghiên cứu: cell và cặp CGW dùng kênh nào để các cell gần nhau không phát chồng lên nhau?
-- Phát biểu: cho lưới cell và các cặp CGW; gán cho mỗi cell và mỗi cặp CGW một kênh trong số kênh có sẵn; sao cho hai cell kề không cùng
-  kênh và các cặp CGW gần nhau dùng kênh khác nhau.
-- Bài toán cổ điển: tô màu đồ thị, ở đây là tô màu khoảng cách 2 (một cell và mọi cell kề khác màu), NP-khó trên đồ thị bất kỳ.
-- Chữ nhỏ: Trên lưới lục giác đều, 7 màu theo mẫu lặp là đủ cho cell. Phần khó còn lại là cặp CGW, vì chúng nằm rải trên biên các cell và
-  không theo mẫu đều.
-- Tổng kết: Phân kênh là tô màu đồ thị trên lưới cell.
+- Hình: `sl-rw-channels.png`, các radio với vùng phủ tròn; hai vùng chồng nhau thì nối nét đứt; màu là kênh, hai radio nối nhau không cùng
+  màu.
+- Câu hỏi nghiên cứu: các nhóm radio gần nhau dùng kênh nào để không phát chồng lên nhau?
+- Bài toán cổ điển: gán tần số, quy về tô màu đồ thị nhiễu (Hale 1980), NP-khó trên đồ thị bất kỳ.
+- Các hướng đã có: chọn kênh cho điểm truy cập Wi-Fi (ba kênh không chồng 1, 6, 11 lặp theo vùng); nhảy kênh theo lịch của TSCH trong
+  802.15.4.
+- Chữ nhỏ: Bài của J1: cho lưới cell và các cặp CGW; gán kênh cho mỗi cell và mỗi cặp CGW sao cho cell kề và cặp CGW gần nhau dùng kênh khác
+  nhau. Trên lưới lục giác đều, 7 kênh theo mẫu lặp là đủ cho cell; phần khó còn lại là cặp CGW vì chúng rải không đều trên biên cell.
+- Tổng kết: Phân kênh là bài tô màu đồ thị nhiễu.
 
 ### 14. Pha 0, layer 2: bố trí nhận dạng
 <img src="figures/sl-p0-l2.png" width="300">
@@ -214,44 +222,46 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 - Tổng kết: Layer 2 đặt điểm xử lý lên bộ khung của layer 1.
 
 ### 15. Bài con: chọn AI cell
-<img src="figures/sl-sp-p0-cover.png" width="300">
+<img src="figures/sl-rw-facility.png" width="300">
 
-- Hình: `sl-sp-p0-cover.png`, các AI cell và vùng phủ trong một số chặng.
-- Câu hỏi nghiên cứu: cần ít nhất bao nhiêu AI cell, đặt ở đâu, để cell nào cũng có AI cell trong tầm?
-- Phát biểu: cho đồ thị cell và số chặng tối đa (mặc định 5); chọn tập AI cell; sao cho mọi cell cách một AI cell không quá số chặng đó,
-  số AI cell ít nhất, và năng lượng của node tốn nhất không vượt ngân sách.
-- Bài toán cổ điển: phủ tập (Karp 1972), cụ thể là tập trội khoảng cách H; dạng có bán kính là p-center. Cả hai NP-khó; nới lỏng LP cho
-  chặn dưới số AI cell.
-- Chữ nhỏ: Ràng buộc năng lượng đưa bài ra ngoài phủ tập thuần, vì tải của một node phụ thuộc mọi luồng đi qua nó; hai bộ phủ cùng số AI
-  cell có thể cho node tốn nhất rất khác nhau, nên thuật toán chấm từng bộ bằng năng lượng thật.
-- Tổng kết: Chọn AI cell là bài phủ tập có thêm ràng buộc năng lượng.
+- Hình: `sl-rw-facility.png`, bài đặt trạm: khách hàng (chấm), trạm mở (sao), vòng tròn là bán kính phục vụ, chấm đỏ là khách chưa được phục vụ.
+- Câu hỏi nghiên cứu: đặt ít nhất bao nhiêu điểm xử lý, ở đâu, để mọi camera có điểm xử lý trong tầm?
+- Bài toán cổ điển: phủ tập (Karp 1972) dạng đặt trạm phủ (Toregas và cộng sự 1971, đặt trạm cứu hoả); dạng cực tiểu bán kính là p-center
+  (Hakimi 1964). Cả hai NP-khó.
+- Các hướng đã có: quy hoạch nguyên cho bài nhỏ, nới lỏng LP cho chặn dưới, tham lam theo số khách phủ thêm cho bài lớn; trong mạng cảm biến
+  và tính toán biên, cùng khung này dùng để đặt nhiều sink hay máy chủ biên.
+- Chữ nhỏ: Bài của J1: cho đồ thị cell và số chặng tối đa (mặc định 5); chọn tập AI cell sao cho mọi cell cách một AI cell không quá số chặng
+  đó, số AI cell ít nhất, và năng lượng của node tốn nhất không vượt ngân sách. Ràng buộc năng lượng đưa bài ra ngoài phủ tập thuần, vì tải
+  của một node phụ thuộc mọi luồng đi qua nó.
+- Tổng kết: Chọn AI cell là bài đặt trạm phủ có thêm ràng buộc năng lượng.
 
 ### 16. Bài con: gán cell phụ thuộc
-<img src="figures/sl-sp-p0-gap.png" width="300">
+<img src="figures/sl-rw-gap.png" width="320">
 
-- Hình: `sl-sp-p0-gap.png`, cell bên trái, AI cell bên phải, nét đứt là lựa chọn, nét liền là cách gán, thanh là tải so với giới hạn.
-- Câu hỏi nghiên cứu: khi một cell nằm trong tầm của nhiều AI cell, giao cell đó cho AI cell nào?
-- Phát biểu: cho tập AI cell, số thiết bị mỗi cell và các AI cell trong tầm của từng cell; gán mỗi cell cho đúng một AI cell trong tầm;
-  sao cho vùng của mỗi AI cell liền, tải lớn nhất nhỏ nhất, rồi đường về AI cell ngắn nhất.
-- Bài toán cổ điển: bài gán tổng quát (GAP), NP-khó, có xấp xỉ qua LP (Shmoys và Tardos 1993); thêm ràng buộc liền vùng thì gần bài phân
-  khu (districting).
-- Chữ nhỏ: Tải ở đây là năng lượng của node bận nhất trong vùng, không cộng tuyến tính theo cell như trong GAP. Thuật toán dùng số thiết bị
-  thay cho tải rồi chỉnh trọng số qua vài vòng theo năng lượng.
+- Hình: `sl-rw-gap.png`, bài gán: các việc có kích thước khác nhau xếp vào máy, vạch cam là sức chứa của mỗi máy.
+- Câu hỏi nghiên cứu: một vùng nằm trong tầm của nhiều điểm xử lý thì giao cho điểm nào?
+- Bài toán cổ điển: bài gán tổng quát (GAP), NP-khó (Ross và Soland 1975), có xấp xỉ qua LP (Shmoys và Tardos 1993); thêm ràng buộc mỗi
+  vùng phục vụ phải liền thì gần bài phân khu (Hess và cộng sự 1965).
+- Các hướng đã có: nhánh cận và nới lỏng Lagrange cho GAP; gán người dùng cho máy chủ biên có sức chứa trong tính toán biên; phân khu bằng
+  quy hoạch nguyên có ràng buộc liền.
+- Chữ nhỏ: Bài của J1: cho tập AI cell, số thiết bị mỗi cell và các AI cell trong tầm của từng cell; gán mỗi cell cho đúng một AI cell trong
+  tầm sao cho vùng của mỗi AI cell liền, tải lớn nhất nhỏ nhất, rồi đường về ngắn nhất. Tải thật là năng lượng của node bận nhất, không cộng
+  tuyến tính như trong GAP, nên thuật toán dùng số thiết bị rồi chỉnh trọng số qua vài vòng theo năng lượng.
 - Tổng kết: Gán cell là bài gán tổng quát có thêm ràng buộc liền vùng.
 
 ### 17. Bài con: ước lượng chi phí
-<img src="figures/sl-sp-p0-estimate.png" width="320">
+<img src="figures/sl-rw-surrogate.png" width="320">
 
-- Hình: `sl-sp-p0-estimate.png`, đầu vào (AI cell, cách gán, đường đi của layer 1), luồng trên từng liên kết, năng lượng từng node (minh
-  hoạ, không phải số liệu).
-- Câu hỏi nghiên cứu: một cách đặt và gán AI cell tốn bao nhiêu năng lượng, và để lại gì cho nhiệm vụ về sau?
-- Phát biểu: cho tập AI cell, cách gán và bảng định tuyến của layer 1; tính luồng bản ghi trên từng liên kết, năng lượng một năm của từng
-  node và phần thời gian kênh bận của từng cell; phần chi phí cho pha 1 (thời gian phát truy vấn với cấu trúc này) để sau.
-- Bài toán cổ điển: phân bổ luồng trên cây đường ngắn nhất kèm mô hình năng lượng radio; phần cho pha 1 là mô hình thay thế (surrogate)
-  học từ mô phỏng.
-- Chữ nhỏ: Bài này chỉ đánh giá một phương án cho trước, thuật toán 1 và 2 gọi nó để so các phương án. Phần năng lượng pha 0 đã có (thuật
-  toán 3); phần chi phí cho pha 1 trên bản đồ rừng chưa có.
-- Tổng kết: Ước lượng chi phí là thước đo chung để so các phương án đặt AI cell.
+- Hình: `sl-rw-surrogate.png`, một cấu hình đi qua mô phỏng chi tiết (chậm) hoặc mô hình nhanh khớp từ vài lần mô phỏng; biểu đồ dự đoán so với
+  mô phỏng (sơ đồ, không phải số liệu).
+- Câu hỏi nghiên cứu: so hàng trăm phương án đặt điểm xử lý thế nào khi mô phỏng mỗi phương án mất hàng giờ?
+- Bài toán cổ điển: mô hình thay thế (surrogate) cho mô phỏng tốn kém; với năng lượng, cộng thời gian ở từng trạng thái radio nhân công suất.
+- Các hướng đã có: ước lượng năng lượng theo thời gian từng trạng thái kiểu Energest trong Contiki (Dunkels và cộng sự 2007); mô hình thay
+  thế học từ ns-3 của River ở bài ICC (repo).
+- Chữ nhỏ: Bài của J1: cho tập AI cell, cách gán và bảng định tuyến của layer 1; tính luồng bản ghi trên từng liên kết, năng lượng một năm của
+  từng node và phần thời gian kênh bận của từng cell. Bài này chỉ đánh giá một phương án cho trước, thuật toán 1 và 2 gọi nó để so các
+  phương án. Phần chi phí cho pha 1 trên bản đồ rừng chưa có.
+- Tổng kết: Ước lượng chi phí là thước đo nhanh thay cho mô phỏng khi so phương án.
 
 ### 18. Pha 0, layer 3: vận hành nền
 <img src="figures/sl-p0-l3.png" width="300">
@@ -268,49 +278,55 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 ### 19. Bài con: định tuyến luồng nền
 <img src="figures/sl-sp-p0-mcf.png" width="300">
 
-- Hình: `sl-sp-p0-mcf.png`, ba luồng từ ba nguồn về một AI node, liên kết bận nhất tô đỏ.
-- Câu hỏi nghiên cứu: luồng bản ghi từ nhiều camera về AI node đi đường nào để không liên kết nào quá tải?
-- Phát biểu: cho đồ thị liên kết có ETX, các nguồn và AI node đích của từng nguồn; chọn đường cho từng luồng; sao cho tải của liên kết hay
-  node bận nhất nhỏ nhất.
+- Hình: `sl-sp-p0-mcf.png`, ba luồng màu từ ba nguồn về một sink trên lưới đồ thị, liên kết bận nhất tô đỏ.
+- Câu hỏi nghiên cứu: luồng dữ liệu từ nhiều nguồn về điểm xử lý đi đường nào để không liên kết nào quá tải và mạng sống lâu?
 - Bài toán cổ điển: luồng nhiều hàng với nghẽn nhỏ nhất, giải LP rồi làm tròn ngẫu nhiên (Raghavan và Thompson 1987); định tuyến cho tuổi
   thọ lớn nhất (Chang và Tassiulas 2004).
-- Chữ nhỏ: Hiện luồng nền đi theo đường ngắn nhất của layer 1, chỉ có chọn cell kế tiếp mang ít luồng nhất (thuật toán 3); định tuyến luồng
-  nền như một bài tối ưu riêng còn mở.
+- Các hướng đã có: cây thu thập theo ETX như CTP (Gnawali và cộng sự 2009) và RPL; định tuyến đi vòng quanh lỗ của mạng, như hồ trong miền
+  rừng ([nguyen2021-hole](../../research_notes/literature/papers/nguyen2021-hole.md), repo).
+- Chữ nhỏ: Bài của J1: cho đồ thị liên kết có ETX, các nguồn bản ghi và AI node đích của từng nguồn; chọn đường cho từng luồng sao cho tải
+  của node bận nhất nhỏ nhất. Hiện luồng nền theo đường ngắn nhất của layer 1, chỉ chọn cell kế tiếp mang ít luồng nhất; bài tối ưu riêng
+  còn mở.
 - Tổng kết: Định tuyến luồng nền là bài luồng nhiều hàng với nghẽn nhỏ nhất.
 
 ### 20. Bài con: lịch truyền
 <img src="figures/sl-sp-p0-schedule.png" width="300">
 
-- Hình: `sl-sp-p0-schedule.png`, chuỗi liên kết, liên kết gần nhau nhiễu nhau, xếp vào lưới khe và kênh.
+- Hình: `sl-sp-p0-schedule.png`, chuỗi liên kết, liên kết gần nhau nhiễu nhau, xếp vào lưới khe thời gian nhân kênh.
 - Câu hỏi nghiên cứu: mỗi liên kết được phát ở khe nào, kênh nào để không đụng nhau mà radio ngủ được nhiều nhất?
-- Phát biểu: cho tập liên kết cần phát, số lần phát mỗi chu kỳ và quan hệ nhiễu giữa các liên kết; gán cho mỗi lần phát một khe thời gian và
-  một kênh; sao cho hai liên kết nhiễu nhau không chung ô, độ dài chu kỳ ngắn nhất, và mỗi môi trường không bận quá ngưỡng.
-- Bài toán cổ điển: lập lịch liên kết trên đồ thị xung đột, NP-đầy đủ (Ramanathan và Lloyd 1993); tương đương tô màu đồ thị xung đột.
-- Chữ nhỏ: Bản đầu là lịch kiểu TSCH trong mô hình năng lượng; khe trống thì radio ngủ. Lịch chưa tối ưu theo luồng thật của từng vùng.
+- Bài toán cổ điển: lập lịch liên kết trên đồ thị xung đột, NP-đầy đủ (Ramanathan và Lloyd 1993), tương đương tô màu đồ thị xung đột.
+- Các hướng đã có: TSCH của 802.15.4 với khung khe lặp và nhảy kênh; Orchestra (Duquennoy và cộng sự 2015) cho mỗi node tự suy lịch từ bảng
+  định tuyến; LWB lập lịch tập trung trên nền quảng bá đồng bộ ([ferrari2012-lwb](../../research_notes/literature/papers/ferrari2012-lwb.md), repo).
+- Chữ nhỏ: Bài của J1: cho tập liên kết cần phát, số lần phát mỗi chu kỳ và quan hệ nhiễu; gán khe và kênh sao cho hai liên kết nhiễu nhau
+  không chung ô, chu kỳ ngắn nhất và mỗi môi trường không bận quá ngưỡng. Bản đầu là lịch kiểu TSCH trong mô hình năng lượng.
 - Tổng kết: Lịch truyền là bài tô màu đồ thị xung đột theo khe và kênh.
 
 ### 21. Bài con: năng lượng và tuổi thọ pin
 <img src="figures/sl-sp-p0-lifetime.png" width="300">
 
-- Hình: `sl-sp-p0-lifetime.png`, pin từng node giảm theo thời gian, node bận nhất cạn trước.
+- Hình: `sl-sp-p0-lifetime.png`, pin từng node giảm theo thời gian, node bận nhất (đỏ) cạn trước.
 - Câu hỏi nghiên cứu: với cấu trúc, luồng và lịch đã chọn, mạng sống được bao lâu?
-- Phát biểu: cho lịch truyền, luồng trên từng node và mô hình năng lượng theo từng bộ phận; tính năng lượng một năm của từng node và thời
-  điểm node đầu tiên cạn pin; đòi thời điểm đó không sớm hơn tuổi thọ mục tiêu.
-- Bài toán cổ điển: tuổi thọ mạng tính tới node đầu tiên cạn pin, dạng bài định tuyến cho tuổi thọ lớn nhất giải bằng LP (Chang và
-  Tassiulas 2004).
-- Chữ nhỏ: Mô hình năng lượng mức 0 bằng Python và mức 1 trong module ns-3 `wsn-energy` đã có. Tuổi thọ mục tiêu chưa chốt.
+- Bài toán cổ điển: tuổi thọ mạng tính tới node đầu tiên cạn pin; định tuyến cho tuổi thọ lớn nhất giải bằng LP (Chang và Tassiulas 2004).
+- Các hướng đã có: cân tải theo năng lượng còn lại như PEDAP-PA ([tan2003-pedap](../../research_notes/literature/papers/tan2003-pedap.md),
+  repo); luân phiên vai tốn năng lượng như CH của LEACH; mô hình năng lượng theo từng trạng thái radio.
+- Chữ nhỏ: Bài của J1: cho lịch truyền, luồng trên từng node và mô hình năng lượng theo từng bộ phận; tính năng lượng một năm của từng node và
+  thời điểm node đầu tiên cạn pin, đòi thời điểm đó không sớm hơn tuổi thọ mục tiêu. Mô hình mức 0 bằng Python và mức 1 trong module ns-3
+  `wsn-energy` đã có; tuổi thọ mục tiêu chưa chốt.
 - Tổng kết: Tuổi thọ pin là ràng buộc nối mọi quyết định của pha 0.
 
 ### 22. Bài con: chi phí dựng pha 0
-<img src="figures/sl-sp-p0-setup.png" width="320">
+<img src="figures/sl-rw-flooding.png" width="320">
 
-- Hình: `sl-sp-p0-setup.png`, các loại bản tin lúc dựng mạng theo thứ tự.
-- Câu hỏi nghiên cứu: dựng cell, chọn CH và chọn AI cell tốn bao nhiêu khung và năng lượng?
-- Phát biểu: cho các thuật toán dựng mạng của pha 0; đếm số khung mỗi node phát và nghe (beacon, bản tin hàng xóm, quảng bá, vá, sóng lan
-  CH, báo dữ liệu về BS); đổi ra năng lượng và so với năng lượng vận hành một năm.
-- Bài toán cổ điển: độ phức tạp tin nhắn của thuật toán phân tán, ví dụ cây khung nhỏ nhất phân tán (Gallager, Humblet và Spira 1983).
-- Chữ nhỏ: Số khung của chọn CH đã đo được (3,7 khung mỗi node trên Kẻ Gỗ 200); phần còn lại, nhất là dữ liệu đo gửi về BS cho layer 2,
-  chưa tính.
+- Hình: `sl-rw-flooding.png`, cùng một mạng ngẫu nhiên: bên trái quảng bá mù, mọi node phát lại (xanh); bên phải chỉ một xương sống nhỏ phát
+  lại mà vẫn phủ hết.
+- Câu hỏi nghiên cứu: dựng cấu trúc của mạng tốn bao nhiêu khung và năng lượng?
+- Bài toán cổ điển: độ phức tạp tin nhắn của thuật toán phân tán; quảng bá với ít node phát lại nhất là tập trội liên thông nhỏ nhất, NP-khó
+  (Guha và Khuller 1998).
+- Các hướng đã có: bão quảng bá khi mọi node phát lại (Ni và cộng sự 1999); quảng bá qua xương sống tập trội liên thông; quảng bá đồng bộ dùng
+  giao thoa cộng hưởng kiểu Glossy và LWB ([ferrari2012-lwb](../../research_notes/literature/papers/ferrari2012-lwb.md), repo).
+- Chữ nhỏ: Bài của J1: cho các thuật toán dựng mạng của pha 0; đếm số khung mỗi node phát và nghe (beacon, bản tin hàng xóm, quảng bá, vá, sóng
+  lan CH, dữ liệu đo gửi về BS), đổi ra năng lượng và so với năng lượng vận hành một năm. Số khung của chọn CH đã đo (3,7 khung mỗi node trên
+  Kẻ Gỗ 200); phần còn lại chưa tính.
 - Tổng kết: Chi phí dựng pha 0 cho biết dựng mạng tốn bao nhiêu so với vận hành.
 
 ### 23. Pha 1: phân phối dữ liệu từ nguồn di động
@@ -342,34 +358,38 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 <img src="figures/sl-sp-p1-query.png" width="320">
 
 - Hình: `sl-sp-p1-query.png`, ảnh truy vấn chia khối nguồn, mã thành gói, mất vài gói vẫn giải được.
-- Câu hỏi nghiên cứu: truy vấn gồm gì và cỡ bao nhiêu để AI node đối sánh đủ tin cậy mà mạng chở được?
-- Phát biểu: cho các dạng truy vấn có thể (bộ ảnh, vector đặc trưng) và độ chính xác đối sánh của từng dạng; chọn thành phần, cỡ và cách
-  mã hoá; sao cho độ chính xác đạt ngưỡng và cỡ truy vấn nhỏ nhất.
-- Bài toán cổ điển: mã fountain (LT, Luby 2002), nhận đủ số gói hơi lớn hơn số khối nguồn từ bất kỳ nguồn nào là giải được; chọn thành phần
-  dưới giới hạn cỡ có dạng bài cái túi.
-- Chữ nhỏ: Mã fountain đã dùng ở bài ICC để ghép gói từ UAV và từ chuyển tiếp mặt đất. Truy vấn là ảnh hay vector đặc trưng còn mở.
+- Câu hỏi nghiên cứu: truy vấn gồm gì và cỡ bao nhiêu để đối sánh đủ tin cậy mà mạng năng lượng thấp chở được?
+- Bài toán cổ điển: mã xoá kiểu fountain (LT, Luby 2002), nhận đủ số gói hơi lớn hơn số khối nguồn từ bất kỳ nguồn nào là giải được; chọn
+  thành phần dưới giới hạn cỡ có dạng bài cái túi.
+- Các hướng đã có: phổ biến ảnh mã nguồn theo trang như Deluge ([hui2004-deluge](../../research_notes/literature/papers/hui2004-deluge.md),
+  repo); Pando ghép mã fountain với quảng bá đồng bộ ([du2017-pando](../../research_notes/literature/papers/du2017-pando.md), repo); gửi
+  vector đặc trưng thay cho ảnh để giảm cỡ.
+- Chữ nhỏ: Bài của J1: cho các dạng truy vấn (bộ ảnh, vector đặc trưng) và độ chính xác của từng dạng; chọn thành phần, cỡ và cách mã sao cho
+  độ chính xác đạt ngưỡng và cỡ nhỏ nhất. Mã fountain đã dùng ở bài ICC; ảnh hay vector còn mở.
 - Tổng kết: Cỡ truy vấn là đầu vào của mọi bài còn lại trong pha 1.
 
 ### 26. Bài con: đối sánh tại AI node
 <img src="figures/sl-sp-p1-match.png" width="300">
 
-- Hình: `sl-sp-p1-match.png`, phân bố điểm của người khác và của người mất tích, ngưỡng, vùng bỏ sót và báo nhầm.
-- Câu hỏi nghiên cứu: AI node quyết định một bản ghi là của người mất tích theo ngưỡng nào?
-- Phát biểu: cho truy vấn và các bản ghi camera đã lưu; tính điểm cho từng bản ghi và chọn ngưỡng báo; sao cho xác suất bỏ sót nhỏ hơn mức
-  cho phép và số báo nhầm ít nhất.
-- Bài toán cổ điển: kiểm định giả thuyết theo Neyman và Pearson; đường ROC binormal; nhận dạng lại tập mở.
-- Chữ nhỏ: Bài ưu tiên không bỏ sót, nên ngưỡng đặt thấp và chấp nhận một số báo nhầm; báo nhầm được lọc ở pha 2 khi UAV bay tới xác minh.
+- Hình: `sl-sp-p1-match.png`, phân bố điểm của người khác và của người cần tìm, ngưỡng, vùng bỏ sót và vùng báo nhầm.
+- Câu hỏi nghiên cứu: thiết bị biên quyết định một bản ghi là của người cần tìm theo ngưỡng nào?
+- Bài toán cổ điển: kiểm định giả thuyết theo Neyman và Pearson; đường ROC binormal.
+- Các hướng đã có: nhận dạng tập mở, mô hình phải từ chối người lạ (Scheirer và cộng sự 2013); nhận dạng lại người qua nhiều camera; mô hình
+  nhỏ chạy trên chip AI tiết kiệm năng lượng.
+- Chữ nhỏ: Bài của J1: cho truy vấn và các bản ghi camera đã lưu; tính điểm từng bản ghi và chọn ngưỡng báo sao cho xác suất bỏ sót nhỏ hơn mức
+  cho phép và báo nhầm ít nhất. Bài ưu tiên không bỏ sót, báo nhầm được lọc ở pha 2 khi UAV bay tới xác minh.
 - Tổng kết: Đối sánh là bài kiểm định giả thuyết, ưu tiên không bỏ sót.
 
 ### 27. Bài con: báo cáo về BS
 <img src="figures/sl-sp-p1-report.png" width="320">
 
-- Hình: `sl-sp-p1-report.png`, các lần phát LoRa của ba CH, khoảng phải im sau mỗi lần phát, hai báo cáo chồng nhau.
-- Câu hỏi nghiên cứu: điểm và lúc ghi về BS thế nào cho nhanh khi LoRa bị giới hạn thời gian phát?
-- Phát biểu: cho các AI node có kết quả, chuỗi LoRa qua các CH và giới hạn chu kỳ phát; chọn lúc phát và đường chuyển tiếp của từng báo
-  cáo; sao cho báo cáo quan trọng nhất về BS sớm nhất và ít đụng nhau.
+- Hình: `sl-sp-p1-report.png`, các lần phát LoRa của ba node, khoảng phải im sau mỗi lần phát, hai báo cáo chồng nhau ở bộ thu.
+- Câu hỏi nghiên cứu: kết quả về trạm gốc thế nào cho nhanh khi kênh tầm xa bị giới hạn thời gian phát?
 - Bài toán cổ điển: truy nhập ngẫu nhiên ALOHA (Abramson 1970) dưới giới hạn chu kỳ phát.
-- Chữ nhỏ: Báo cáo nhiệm vụ nhỏ và gấp, dữ liệu pha 0 lớn và không gấp, nên hai loại tách riêng. Đường LoRa đi nhiều chặng qua các CH.
+- Các hướng đã có: phân tích sức chứa của LoRa khi nhiều node cùng phát (Bor và cộng sự 2016); chọn SF theo khoảng cách; chuyển tiếp LoRa nhiều
+  chặng.
+- Chữ nhỏ: Bài của J1: cho các AI node có kết quả, chuỗi LoRa qua các CH và giới hạn chu kỳ phát; chọn lúc phát và đường chuyển tiếp sao cho báo
+  cáo quan trọng nhất về BS sớm nhất và ít đụng nhau. Báo cáo nhiệm vụ nhỏ và gấp nên tách khỏi dữ liệu pha 0.
 - Tổng kết: Báo cáo là bài truy nhập kênh LoRa có giới hạn thời gian phát.
 
 ### 28. Pha 1, layer đường bay
@@ -386,27 +406,32 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 - Tổng kết: Đường bay quyết định mỗi cell nhận trực tiếp được bao nhiêu.
 
 ### 29. Bài con: bản đồ nhận
-<img src="figures/sl-sp-p1-recvmap.png" width="300">
+<img src="figures/sl-rw-coverage.png" width="300">
 
-- Hình: `sl-sp-p1-recvmap.png`, một đường bay và xác suất nhận gói của từng cell.
-- Câu hỏi nghiên cứu: với một đường bay, mỗi cell nhận được bao nhiêu phần truy vấn?
-- Phát biểu: cho đường bay, độ cao, vị trí thiết bị và mô hình kênh từ UAV xuống qua tán lá; tính xác suất mỗi cell nhận một gói theo vị trí
-  UAV, cộng dọc đường bay ra phần truy vấn mỗi cell nhận.
-- Bài toán cổ điển: dự báo vùng phủ trên kênh fading Rician; bài này dựng mô hình, không có biến quyết định.
-- Chữ nhỏ: Bài ICC đã có công thức xác suất nhận khớp ns-3, sai số không quá 0,003. Trên bản đồ rừng cần khớp lại với suy hao qua tán.
+- Hình: `sl-rw-coverage.png`, UAV bay ngang một ruộng thiết bị; thiết bị càng xanh đậm càng dễ nghe được UAV.
+- Câu hỏi nghiên cứu: với một đường bay, mỗi thiết bị dưới đất nhận được bao nhiêu dữ liệu?
+- Bài toán cổ điển: dự báo vùng phủ từ không xuống đất; bài dựng mô hình, không có biến quyết định.
+- Các hướng đã có: độ cao tối ưu cho vùng phủ của trạm trên không ([alhourani2014-lap](../../research_notes/literature/papers/alhourani2014-lap.md),
+  repo); fading Rician với hệ số K theo góc ngẩng ([bensaoud2025-covopt](../../research_notes/literature/papers/bensaoud2025-covopt.md),
+  repo); đo kênh không xuống đất ([matolak2017-a2g](../../research_notes/literature/papers/matolak2017-a2g.md), repo).
+- Chữ nhỏ: Bài của J1: cho đường bay, độ cao, vị trí thiết bị và mô hình kênh qua tán lá; tính xác suất mỗi cell nhận một gói theo vị trí UAV,
+  cộng dọc đường bay. Bài ICC có công thức khớp ns-3, sai số không quá 0,003; bản rừng cần khớp lại với suy hao qua tán.
 - Tổng kết: Bản đồ nhận là mô hình mà bài chọn đường bay dựa vào.
 
 ### 30. Bài con: thứ tự cụm và hình học đường bay
 <img src="figures/sl-sp-p1-dtspn.png" width="300">
 
-- Hình: `sl-sp-p1-dtspn.png`, đường bay trơn đi qua lân cận của từng cụm, xuất phát từ BS.
-- Câu hỏi nghiên cứu: UAV đi qua các cụm theo thứ tự nào, bay đường nào?
-- Phát biểu: cho tập cụm, bản đồ nhận và giới hạn của UAV cánh bằng (tốc độ, bán kính quay, sức bền); chọn thứ tự cụm và đường bay khả thi;
-  sao cho phân vị có trọng số của thời điểm các AI cell nhận đủ là sớm nhất.
-- Bài toán cổ điển: bài người du lịch với lân cận cho xe Dubins, NP-khó (Le Ny 2012); đổi bài người du lịch tổng quát sang bài bất đối
-  xứng (Noon và Bean 1993).
-- Chữ nhỏ: Bài cổ điển chỉ đòi đi qua lân cận; ở đây mỗi cụm cần nhận đủ dữ liệu, nên thời gian bay trong lân cận cũng là biến. Bài ICC có
-  CHORD và LM-Tour.
+- Hình: `sl-sp-p1-dtspn.png`, đường bay trơn đi qua lân cận (vòng tím) của từng cụm, xuất phát từ BS.
+- Câu hỏi nghiên cứu: UAV cánh bằng đi qua các vùng theo thứ tự nào, bay đường nào?
+- Bài toán cổ điển: bài người du lịch với lân cận cho xe Dubins, NP-khó ([leny2012-dtsp](../../research_notes/literature/papers/leny2012-dtsp.md),
+  repo).
+- Các hướng đã có: đổi bài người du lịch tổng quát sang bài bất đối xứng rồi giải bằng LKH ([noon1993-gtsp](../../research_notes/literature/papers/noon1993-gtsp.md),
+  [isaacs2011-dtspn](../../research_notes/literature/papers/isaacs2011-dtspn.md), repo); UAV thu dữ liệu với bán kính nhận khác 0
+  ([penicka2019-datacoll](../../research_notes/literature/papers/penicka2019-datacoll.md), repo); tối ưu quỹ đạo và lịch đánh thức cảm biến
+  ([zhan2018-wsncollect](../../research_notes/literature/papers/zhan2018-wsncollect.md), repo).
+- Chữ nhỏ: Bài của J1: cho tập cụm, bản đồ nhận và giới hạn của UAV (tốc độ, bán kính quay, sức bền); chọn thứ tự cụm và đường bay sao cho
+  phân vị có trọng số của thời điểm các AI cell nhận đủ là sớm nhất. Khác bài cổ điển, mỗi cụm cần nhận đủ dữ liệu nên thời gian bay trong lân
+  cận cũng là biến. Bài ICC có CHORD và LM-Tour.
 - Tổng kết: Đường bay là bài người du lịch có lân cận cho xe Dubins.
 
 ### 31. Pha 1, layer hợp tác mặt đất
@@ -422,39 +447,45 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 - Tổng kết: Hợp tác mặt đất bù phần UAV không phát tới được.
 
 ### 32. Bài con: gán nguồn cho đích
-<img src="figures/sl-sp-p1-transport.png" width="300">
+<img src="figures/sl-rw-transport.png" width="300">
 
-- Hình: `sl-sp-p1-transport.png`, cell đã nhận từ UAV bên trái, AI cell còn thiếu bên phải, độ dày là lượng gửi.
-- Câu hỏi nghiên cứu: AI cell còn thiếu nhận phần còn lại từ những cell nào?
-- Phát biểu: cho phần truy vấn mỗi cell dự kiến nhận từ UAV và phần còn thiếu của từng AI cell; chọn lượng mỗi nguồn gửi cho mỗi đích; sao
-  cho mọi AI cell đủ và nguồn bận nhất xong sớm nhất.
+- Hình: `sl-rw-transport.png`, bài vận tải: kho có hàng (ô xanh) gửi tới nơi cần (vòng vàng), độ dày là lượng gửi.
+- Câu hỏi nghiên cứu: nơi còn thiếu dữ liệu nhận phần còn lại từ những nơi nào?
 - Bài toán cổ điển: bài vận tải (Hitchcock 1941), dạng tải lớn nhất; nới lỏng LP cho chặn dưới của thời gian hoàn tất.
-- Chữ nhỏ: Bài ICC đã có LP tải lớn nhất làm chặn dưới; phát biểu thành mệnh đề và chặn cho mục tiêu phân vị 90 % còn phải viết.
+- Các hướng đã có: chọn người gửi để tránh tranh chấp khi phổ biến dữ liệu như MNP ([kulkarni2005-mnp](../../research_notes/literature/papers/kulkarni2005-mnp.md),
+  repo); phân luồng theo LP trong mạng có nhiều nguồn.
+- Chữ nhỏ: Bài của J1: cho phần truy vấn mỗi cell dự kiến nhận từ UAV và phần còn thiếu của từng AI cell; chọn lượng mỗi nguồn gửi cho mỗi đích
+  sao cho mọi AI cell đủ và nguồn bận nhất xong sớm nhất. Bài ICC có LP tải lớn nhất làm chặn dưới; chặn cho mục tiêu phân vị 90 % còn phải viết.
 - Tổng kết: Gán nguồn cho đích là bài vận tải.
 
 ### 33. Bài con: lịch chuyển tiếp và năng lượng
 <img src="figures/sl-sp-p1-mlbs.png" width="300">
 
 - Hình: `sl-sp-p1-mlbs.png`, cây phát từ một nguồn, số trên mũi tên là khe phát.
-- Câu hỏi nghiên cứu: các cell chuyển tiếp theo lịch nào để dữ liệu tới đích nhanh mà không đụng nhau và không cạn pin?
-- Phát biểu: cho nguồn, đích, đồ thị liên kết và kênh dùng chung; chọn cây chuyển tiếp và khe phát của từng node; sao cho mọi đích nhận đủ
-  trong ít khe nhất, hai node gần nhau không phát cùng khe, và năng lượng mỗi node trong ngân sách.
-- Bài toán cổ điển: lập lịch phát với thời gian nhỏ nhất (MLBS), NP-khó (Gandhi và cộng sự 2003).
-- Chữ nhỏ: Bài ICC có River (lịch tính trước tại BS) và Mệnh đề 2 (chặn dưới với một radio); River cách chặn khoảng 5 lần. Chặn năng lượng
-  tối thiểu còn phải viết.
-- Tổng kết: Lịch chuyển tiếp là bài MLBS có thêm ràng buộc năng lượng.
+- Câu hỏi nghiên cứu: các node chuyển tiếp theo lịch nào để dữ liệu tới đích nhanh mà không đụng nhau và không cạn pin?
+- Bài toán cổ điển: lập lịch phát với thời gian nhỏ nhất (MLBS), NP-khó (Gandhi và cộng sự 2003;
+  [you2013-mlbs](../../research_notes/literature/papers/you2013-mlbs.md), repo).
+- Các hướng đã có: Deluge phổ biến theo trang với thương lượng ba bước ([hui2004-deluge](../../research_notes/literature/papers/hui2004-deluge.md),
+  repo); Splash dùng quảng bá đồng bộ và đường ống nhiều kênh ([doddavenkatappa2013-splash](../../research_notes/literature/papers/doddavenkatappa2013-splash.md),
+  repo); Pando thêm mã fountain ([du2017-pando](../../research_notes/literature/papers/du2017-pando.md), repo).
+- Chữ nhỏ: Bài của J1: cho nguồn, đích, đồ thị liên kết và kênh dùng chung; chọn cây chuyển tiếp và khe phát sao cho mọi đích nhận đủ trong ít
+  khe nhất, hai node gần nhau không phát cùng khe, và năng lượng mỗi node trong ngân sách. Khác các giao thức trên, J1 chỉ đưa dữ liệu tới một
+  số AI cell, không tới mọi node. Bài ICC có River và chặn dưới với một radio; River cách chặn khoảng 5 lần.
+- Tổng kết: Lịch chuyển tiếp là bài MLBS tới một tập đích, có ràng buộc năng lượng.
 
 ### 34. Bài con: sửa trực tuyến
-<img src="figures/sl-sp-p1-takeover.png" width="300">
+<img src="figures/sl-rw-replan.png" width="300">
 
-- Hình: `sl-sp-p1-takeover.png`, đường bay dự kiến và đường bay thật, cell bị hụt và cell kề nhận việc.
-- Câu hỏi nghiên cứu: khi UAV lệch đường bay dự kiến, kế hoạch chuyển tiếp được sửa thế nào?
-- Phát biểu: cho kế hoạch tính trước và phần thực nhận của từng cell khi UAV đã bay qua; chọn cell kề nhận thay việc của cell bị hụt; sao cho
-  thời điểm hoàn tất tăng ít nhất và số tin điều phối ít.
+- Hình: `sl-rw-replan.png`, đường bay dự kiến (đứt) và đường bay thật (liền) lệch xuống; node bị hụt (đỏ), node kề chuyển tiếp thay (xanh, mũi
+  tên cam).
+- Câu hỏi nghiên cứu: khi thực tế lệch kế hoạch tính trước, kế hoạch được sửa thế nào mà ít tốn tin điều phối?
 - Bài toán cổ điển: lập lịch trực tuyến, đo bằng tỉ số cạnh tranh so với lời giải biết trước tương lai (Borodin và El-Yaniv 1998).
-- Chữ nhỏ: Bài ICC có takeover và Mệnh đề 3 dự đoán xác suất kích hoạt (dự đoán 2,0, 18,2 và 51,7 %, đo được 3, 17 và 48 %); bản takeover
-  không cần biết trước còn phải làm.
-- Tổng kết: Sửa trực tuyến bù sai lệch giữa đường bay dự kiến và đường bay thật.
+- Các hướng đã có: lập lịch lại khi có nhiễu loạn trong vận trù; kế hoạch dự phòng tính trước cho các tình huống lệch hay gặp; kế hoạch theo
+  đường chân trời lùi ([ma2006-receding](../../research_notes/literature/papers/ma2006-receding.md), repo).
+- Chữ nhỏ: Bài của J1: cho kế hoạch tính trước và phần thực nhận của từng cell khi UAV đã bay qua; chọn cell kề nhận thay việc của cell bị hụt
+  sao cho thời điểm hoàn tất tăng ít nhất. Bài ICC có takeover và mệnh đề dự đoán xác suất kích hoạt (dự đoán 2,0, 18,2 và 51,7 %, đo được 3,
+  17 và 48 %).
+- Tổng kết: Sửa trực tuyến bù sai lệch giữa kế hoạch và thực tế.
 
 ### 35. Pha 2: tìm kiếm theo thông tin đến dần
 <img src="figures/sl-tree-p2.png" width="300">
@@ -481,25 +512,28 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 - Tổng kết: Suy luận vị trí biến báo cáo thành bản đồ xác suất cho đường bay xác minh.
 
 ### 37. Bài con: vị trí hiện tại
-<img src="figures/sl-sp-p2-moving.png" width="320">
+<img src="figures/sl-rw-moving.png" width="320">
 
-- Hình: `sl-sp-p2-moving.png`, xác suất vị trí loang dần từ cell có bản ghi qua ba mốc thời gian.
-- Câu hỏi nghiên cứu: từ các báo cáo đã có, người mất tích đang ở cell nào?
-- Phát biểu: cho các báo cáo (điểm, lúc ghi, cell) và mô hình di chuyển của người; tính xác suất người đang ở từng cell vào lúc hiện tại.
-- Bài toán cổ điển: tìm mục tiêu di động rời rạc (Brown 1980); lọc Bayes và lý thuyết tìm kiếm tối ưu (Stone 1975).
-- Chữ nhỏ: Người đi qua nhiều cell nên vết cũ cũng cho điểm cao, và xác suất loang dần theo thời gian kể cả khi không có báo cáo mới. Cần
-  chọn mô hình di chuyển trước; bài chưa có lời giải.
+- Hình: `sl-rw-moving.png`, xác suất vị trí người loang dần từ điểm thấy cuối qua ba mốc thời gian.
+- Câu hỏi nghiên cứu: từ các báo cáo đã có, người cần tìm đang ở đâu?
+- Bài toán cổ điển: lý thuyết tìm kiếm tối ưu với cập nhật Bayes (Stone 1975); tìm mục tiêu di động rời rạc (Brown 1980).
+- Các hướng đã có: hồ sơ hành vi người mất tích theo nhóm, ví dụ người sa sút trí tuệ đi bao xa ([koester1998-adrd](../../research_notes/literature/papers/koester1998-adrd.md),
+  repo); lọc Bayes theo lưới cho tìm kiếm cứu nạn.
+- Chữ nhỏ: Bài của J1: cho các báo cáo (điểm, lúc ghi, cell) và mô hình di chuyển của người; tính xác suất người đang ở từng cell vào lúc hiện
+  tại. Người đi qua nhiều cell nên vết cũ cũng cho điểm cao. Bộ suy luận hiện là bản tạm trong [P2-DEV](P2-DEV-vi.md).
 - Tổng kết: Suy vị trí là bài lọc Bayes cho mục tiêu di động.
 
 ### 38. Bài con: kiểm tra không thấy
 <img src="figures/sl-sp-p2-miss.png" width="300">
 
-- Hình: `sl-sp-p2-miss.png`, xác suất sáu cell trước và sau khi kiểm cell 3 không thấy.
-- Câu hỏi nghiên cứu: UAV kiểm một cell mà không thấy người thì xác suất các cell thay đổi thế nào?
-- Phát biểu: cho xác suất hiện tại của từng cell và xác suất phát hiện khi kiểm; cập nhật xác suất sau một lần kiểm không thấy.
-- Bài toán cổ điển: cập nhật Bayes khi phát hiện sót (Stone 1975), xác suất của cell vừa kiểm giảm theo xác suất phát hiện, các cell khác
-  tăng theo tỉ lệ.
-- Chữ nhỏ: Kiểm không thấy vẫn cho thông tin, vì xác suất dồn sang các cell chưa kiểm. Bài chưa có lời giải trong J1.
+- Hình: `sl-sp-p2-miss.png`, xác suất sáu vùng trước và sau khi kiểm vùng 3 không thấy.
+- Câu hỏi nghiên cứu: kiểm một vùng mà không thấy người thì xác suất các vùng thay đổi thế nào?
+- Bài toán cổ điển: cập nhật Bayes khi phát hiện sót (Stone 1975), xác suất của vùng vừa kiểm giảm theo xác suất phát hiện, các vùng khác tăng
+  theo tỉ lệ.
+- Các hướng đã có: phân bổ công sức tìm kiếm theo lý thuyết tìm kiếm của Koopman; quy trình tìm kiếm cứu nạn cập nhật bản đồ xác suất sau mỗi
+  lượt.
+- Chữ nhỏ: Bài của J1: cho xác suất hiện tại của từng cell và xác suất phát hiện khi UAV kiểm; cập nhật sau một lần kiểm không thấy. Kiểm không
+  thấy vẫn cho thông tin, vì xác suất dồn sang các cell chưa kiểm.
 - Tổng kết: Kiểm không thấy cũng cập nhật bản đồ xác suất.
 
 ### 39. Pha 2, layer đường bay xác minh
@@ -518,29 +552,28 @@ của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại ngu�
 ### 40. Bài con: xuất phát hay chờ
 <img src="figures/sl-sp-p2-stopping.png" width="300">
 
-- Hình: `sl-sp-p2-stopping.png`, sơ đồ (không phải số liệu): thông tin thêm từ báo cáo mới, quãng người đã đi, thời gian kỳ vọng tới khi
-  xác nhận, điểm thấp nhất là lúc xuất phát.
-- Câu hỏi nghiên cứu: UAV cánh quay nên xuất phát ngay hay chờ thêm báo cáo?
-- Phát biểu: cho các báo cáo đã có, tốc độ báo cáo mới tới và mô hình di chuyển của người; chọn lúc xuất phát; sao cho thời gian kỳ vọng tới
-  khi xác nhận người nhỏ nhất.
-- Bài toán cổ điển: dừng tối ưu; giá trị của thông tin.
-- Chữ nhỏ: Chờ thêm thì bản đồ xác suất rõ hơn nhưng người đi xa hơn; xuất phát sớm thì có thể bay tới chỗ sai. Điều kiện để chờ thêm một
-  báo cáo có lợi còn phải viết. Bộ điều khiển thử ở [P2-DEV](P2-DEV-vi.md) đi khi ô đầu kế hoạch nặng ít nhất bằng tổng trọng số các vùng
-  sắp báo cáo, không thì chờ trên không và bay dần về phía các vùng đó.
+- Hình: `sl-sp-p2-stopping.png`, sơ đồ (không phải số liệu): thông tin thêm từ báo cáo mới, quãng người đã đi, thời gian kỳ vọng tới khi xác
+  nhận, điểm thấp nhất là lúc xuất phát.
+- Câu hỏi nghiên cứu: nên hành động ngay hay chờ thêm thông tin?
+- Bài toán cổ điển: dừng tối ưu (bài thư ký là dạng quen nhất); giá trị của thông tin.
+- Các hướng đã có: quy tắc dừng theo ngưỡng giá trị kỳ vọng; lập kế hoạch theo đường chân trời lùi, quyết định lại mỗi khi có thông tin mới.
+- Chữ nhỏ: Bài của J1: cho các báo cáo đã có, tốc độ báo cáo mới tới và mô hình di chuyển của người; chọn lúc UAV cánh quay xuất phát sao cho
+  thời gian kỳ vọng tới khi xác nhận người nhỏ nhất. Bộ điều khiển thử ở [P2-DEV](P2-DEV-vi.md) đi khi ô đầu kế hoạch nặng ít nhất bằng tổng
+  trọng số các vùng sắp báo cáo, không thì chờ trên không và bay dần về phía các vùng đó.
 - Tổng kết: Xuất phát hay chờ là bài dừng tối ưu.
 
 ### 41. Bài con: thứ tự kiểm tra
 <img src="figures/sl-sp-p2-latency.png" width="300">
 
-- Hình: `sl-sp-p2-latency.png`, các cell nghi vấn (cỡ vòng là xác suất), thứ tự UAV ghé từ BS.
-- Câu hỏi nghiên cứu: UAV ghé các cell nghi vấn theo thứ tự nào?
-- Phát biểu: cho các cell nghi vấn, xác suất người ở từng cell, thời gian bay giữa các cell và thời gian kiểm mỗi cell; chọn thứ tự ghé; sao
-  cho tổng thời gian tới mỗi cell nhân xác suất của cell đó nhỏ nhất.
-- Bài toán cổ điển: bài độ trễ nhỏ nhất có trọng số (người thợ sửa chữa lưu động), NP-khó cả trên cây (Sitters 2002), có xấp xỉ hằng số
-  (Blum và cộng sự 1994).
-- Chữ nhỏ: Bài cổ điển coi trọng số cố định; ở đây trọng số đổi khi báo cáo mới tới và khi kiểm không thấy. Hiện có chính sách tham lam kiểm
-  theo điểm giảm dần (bài ICC); bộ điều khiển thử ở [P2-DEV](P2-DEV-vi.md) lấy 12 ô nặng nhất, dựng thứ tự theo tỉ số trọng số trên thời
-  gian rồi cải thiện bằng Or-opt, và lập lại kế hoạch mỗi khi có báo cáo mới.
+- Hình: `sl-sp-p2-latency.png`, các vùng nghi vấn (cỡ vòng là xác suất), thứ tự UAV ghé từ BS.
+- Câu hỏi nghiên cứu: ghé các vùng nghi vấn theo thứ tự nào để tìm thấy sớm nhất?
+- Bài toán cổ điển: bài độ trễ nhỏ nhất có trọng số (người thợ sửa chữa lưu động), NP-khó cả trên cây (Sitters 2002), có xấp xỉ hằng số (Blum
+  và cộng sự 1994).
+- Các hướng đã có: tìm kiếm mở rộng trên đồ thị có xác suất ở đỉnh ([hermans2019-expsearch](../../research_notes/literature/papers/hermans2019-expsearch.md),
+  repo); quy tắc Smith khi không tính quãng bay (Smith 1956).
+- Chữ nhỏ: Bài của J1: cho các cell nghi vấn, xác suất, thời gian bay và thời gian kiểm; chọn thứ tự ghé sao cho tổng thời gian tới mỗi cell
+  nhân xác suất nhỏ nhất. Khác bài cổ điển, trọng số đổi khi báo cáo mới tới và khi kiểm không thấy. Bộ điều khiển thử ở [P2-DEV](P2-DEV-vi.md)
+  lấy 12 ô nặng nhất, dựng thứ tự theo tỉ số trọng số trên thời gian rồi cải thiện bằng Or-opt.
 - Tổng kết: Thứ tự kiểm tra là bài độ trễ nhỏ nhất có trọng số thay đổi.
 
 ## Phần 4. Kịch bản (2 slide)

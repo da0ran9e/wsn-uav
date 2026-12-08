@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-30
+updated: 2026-12-08
 ---
 # J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3
 
@@ -198,3 +198,61 @@ Chi tiết ở [log S0](../../logs/2026-11-30_1039-s0-ns3/README.md).
   ([log](../../logs/2026-11-30_1530-forest-maps/README.md)).
 - Chưa chạy lượt bay và River trên bản đồ rừng: khoảng 40–45 phút máy mỗi bản đồ.
 - Mục 448: chưa chạy pha 1 trên bản đồ rừng; hoàn thiện mô hình pha 0 trước theo [P0-MODEL](P0-MODEL-vi.md).
+
+## 10. Đưa các thuật toán pha 0 và pha 2 vào ns-3 (chatlog mục 496)
+
+Mục 496: các thuật toán đã cài mới chạy bằng Python, cần chạy đúng từng bước logic và từng gói tin trong ns-3. Bản Python của dựng cell đã
+lấy mất khung theo kênh rừng của ns-3 (cùng bốc bóng mờ), nhưng không có MAC: không có va chạm, chờ kênh, thời gian truyền hay năng lượng
+từng khung. Chọn CH phân tán chỉ đếm tin nhắn theo chặng cell.
+
+### 10.1 Hiện trạng
+
+| Thuật toán | Mã Python | Kiểu | Đã có trong ns-3 | Còn thiếu |
+|---|---|---|---|---|
+| Dựng cell | `p0_cells.py` | phân tán, mọi node cùng chạy | kênh rừng `forest-g2g-loss`, PHY lr-wpan | ứng dụng giao thức trên node (beacon, báo cáo hàng xóm, phát tràn trạng thái liên kết có vá, chọn CL, CGW, bảng định tuyến); MAC CSMA/CA khi chưa có lịch |
+| Chọn CH phân tán | `p0_ch.py` | phân tán giữa các cell qua cặp CGW | không | chuyển tiếp theo bảng định tuyến (CL, CGW, CGW bên kia, CL), unicast có ACK, các vòng của giao thức |
+| Chia cụm theo trục | `p0_axis.py` | tập trung ở BS | không | gom bảng cell về BS qua LoRa, phát kết quả xuống |
+| Chọn AI cell, gán cell phụ thuộc | `p0_aicells3.py`, `p0_aiassign.py` | tập trung ở BS, có MILP | không | gom ETX đo được về BS, phát phép gán xuống |
+| Chi phí hợp tác | `p0_aicost.py` | ước lượng giải tích | `energy-bg`: luồng bản ghi trên MAC theo lịch, năng lượng từng bộ phận | nối với phép gán mới và lịch của `p0_tsch.py` |
+| Điều khiển xác minh pha 2 | `p2_verify.py` | tập trung ở BS, báo cáo đến dần | `river-bin`, `pass-bin` của uav-coop2 (cụm cũ) | pha 1 trên bản đồ rừng, đường báo cáo AI node, CH, LoRa nhiều chặng, BS; đội 2 bay theo lệnh |
+| LoRa | | | ns-3 gốc không có | mô hình LoRa (câu Q2) |
+
+Quy mô Kẻ Gỗ 200: 4971 node, 253 cell. Bản Python của dựng cell gửi khoảng 139 nghìn khung (44,7 nghìn beacon, 5 nghìn báo cáo, 89,4 nghìn
+khung phát tràn), mỗi khung quảng bá tới vài chục node nghe; chọn CH khoảng 18,5 nghìn khung unicast.
+
+### 10.2 Cách làm đề xuất
+
+- Mỗi thuật toán phân tán là một ứng dụng ns-3 chạy trên mọi node, gửi gói thật qua PHY lr-wpan và kênh rừng. Lúc dựng mạng chưa có lịch nên
+  dùng CSMA/CA không chia khe của lr-wpan; lúc vận hành dùng `slot-mac`.
+- Thuật toán tập trung chạy trong ứng dụng của BS: BS chỉ tính khi đã nhận đủ dữ liệu qua gói tin, rồi phát kết quả xuống bằng gói tin.
+  Phần tính toán giữ đúng mã Python (BS gọi nó khi mô phỏng tới thời điểm đó) hoặc viết lại bằng C++ (câu Q3).
+- Kiểm tương đương logic trước: chạy bản ns-3 với kênh không mất khung, so đầu ra (CL, CGW, bảng định tuyến, cụm, CH) với Python từng byte.
+  Sau đó mới bật kênh và MAC thật, rồi so số khung, thời gian xong và năng lượng với ước lượng của Python.
+- Ghi từng gói ra tệp (thời điểm, node gửi, node nhận, loại tin, kết quả nhận) để kiểm và vẽ hình từng bước.
+- Không sửa lớp nào của ns-3 (mục 451); mô hình mới nằm trong module của repo.
+
+### 10.3 Các bước
+
+| Bước | Việc | Phụ thuộc |
+|---|---|---|
+| N0 | dựng ns-3.46 với `wsn-energy` và các bản vá (`tools/ns3-setup.sh`), khoảng 40 phút máy | |
+| N1 | phần dùng chung: nạp bản đồ rừng (node, năng lực, LoRa), kênh, MAC CSMA/CA, tệp ghi gói | N0 |
+| N2 | dựng cell trong ns-3, kiểm tương đương với `p0_cells.py` | N1 |
+| N3 | chọn CH phân tán, kiểm với `p0_ch.py` | N2 |
+| N4 | LoRa: mô hình, CH gửi bảng cell về BS, BS phát kết quả xuống | N1, Q2 |
+| N5 | thuật toán tập trung chạy ở BS: chia cụm theo trục, chọn AI cell, gán cell phụ thuộc | N4, Q3 |
+| N6 | chi phí hợp tác: `energy-bg` trên phép gán mới | N5 |
+| N7 | pha 2 trong ns-3: cần pha 1 trên bản đồ rừng chạy trong ns-3 trước | N5, pha 1 |
+
+Mỗi bước N2–N5 là vài trăm tới hơn một nghìn dòng C++; đây là ước lượng thô. Thời gian máy của một lượt dựng cell trên Kẻ Gỗ 200 chưa
+đo, cỡ vài phút tới vài chục phút.
+
+### 10.4 Câu cần bạn quyết
+
+- Q1. Thứ tự: đề xuất N0, N1, N2 trước và báo cáo kèm hình từng bước, rồi mới sang N3.
+- Q2. LoRa: viết một mô hình LoRa điểm tới điểm gọn trong module của repo (thời gian phát theo công thức của Semtech, độ nhạy theo SF, va
+  chạm có hiệu ứng bắt, chu kỳ hoạt động 1 %), hay dùng module `lorawan` của nhóm signetlabdei (đầy đủ hơn, nhưng thiết kế cho LoRaWAN
+  một chặng tới gateway, phải sửa để CH chuyển tiếp cho nhau).
+- Q3. Thuật toán tập trung: BS gọi đúng mã Python hiện có tại thời điểm mô phỏng (giữ nguyên logic, gói tin vẫn mô phỏng đủ), hay viết lại
+  bằng C++ (MILP cần thêm bộ giải C++).
+- Q4. MAC lúc dựng mạng: CSMA/CA không chia khe của lr-wpan với tham số mặc định theo chuẩn, hay một lịch khởi động trên `slot-mac`.

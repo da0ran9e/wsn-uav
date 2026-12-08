@@ -501,3 +501,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 493 | 2026-12-07 | yêu cầu · chạy lại các thuật toán còn lại của pha 0, báo cáo kèm hình từng bước | [2026-12](2026-12.md) |
 | 494 | 2026-12-08 | yêu cầu · thêm slide phân tích từng pha, từng layer; đưa hình từng bước của phiên cài đặt vào bài; vẽ thêm hình bằng code, giữ mã | [2026-12](2026-12.md) |
 | 495 | 2026-12-08 | yêu cầu · cài đặt thuật toán điều khiển đường bay xác minh ở pha 2, tìm theo mục tiêu có trọng số đến dần | [2026-12](2026-12.md) |
+| 496 | 2026-12-08 | yêu cầu · các thuật toán đã chạy vẫn là Python; chạy đúng từng bước logic và từng gói tin trong ns-3 | [2026-12](2026-12.md) |

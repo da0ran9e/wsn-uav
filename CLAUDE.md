@@ -384,6 +384,7 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   báo cáo kèm hình ở mỗi bước, như mục 480 và 487.
 - Mục 495: bắt đầu pha 2: cài thuật toán điều khiển đường bay xác minh của UAV cánh quay theo các mục tiêu có trọng số đến dần
   (`paper/j1/P2-DEV-vi.md`).
+- Mục 496: các thuật toán đã cài (pha 0, pha 2) mới chạy bằng Python; yêu cầu chạy đúng từng bước logic và từng gói tin trong ns-3.
 - Mục 490–494: bộ slide J1 cho cả bài toán ba pha; bản nội dung từng slide trước (`paper/j1/SLIDES-OUTLINE-vi.md`), tiêu đề tổng quát, câu tổng kết
   cuối slide, chữ nhỏ mô tả đầy đủ, chú thích hình bằng tiếng Anh; mỗi pha và layer một slide có câu hỏi nghiên cứu và bài toán tổng quát;
   phiên thiết kế được dùng code để vẽ hình trình bày, giữ mã trong repo (`paper/j1/analysis/fig_slides_1208.py`) (mục 494).

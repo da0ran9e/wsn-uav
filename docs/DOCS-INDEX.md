@@ -4,7 +4,7 @@ Sinh bằng `python3 tools/build_index.py` từ phần đầu (front matter) c�
 Thí nghiệm: `docs/EXPERIMENTS-INDEX.md`. Log: `logs/INDEX.md`. Chat log: `docs/chatlog/INDEX.md`.
 Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (xem bản đồ trong `CLAUDE.md`).
 
-## Hiện hành (69): nguồn số liệu và mô tả đang dùng
+## Hiện hành (70): nguồn số liệu và mô tả đang dùng
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
@@ -27,6 +27,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/P0-DEV-vi.md`](../paper/j1/P0-DEV-vi.md) | J1 pha 0: phát triển deploy và chọn AI node (chatlog mục 450) | 2026-12-06 |  |
 | [`paper/j1/P0-INSIGHTS-vi.md`](../paper/j1/P0-INSIGHTS-vi.md) | J1 pha 0: điều bài ICC chưa xét và cơ chế thử nhanh | 2026-11-30 |  |
 | [`paper/j1/P0-MODEL-vi.md`](../paper/j1/P0-MODEL-vi.md) | J1 pha 0: mô hình giả lập | 2026-12-06 |  |
+| [`paper/j1/P2-DEV-vi.md`](../paper/j1/P2-DEV-vi.md) | J1 pha 2: bộ điều khiển đường bay xác minh (chatlog mục 495) | 2026-12-08 |  |
 | [`paper/j1/PLAN-K9-DATA-vi.md`](../paper/j1/PLAN-K9-DATA-vi.md) | Kế hoạch kỹ thuật: node thường gửi gì về AI node, và số critical cell tối ưu | 2026-11-20 |  |
 | [`paper/j1/PLAN-TRACKS-vi.md`](../paper/j1/PLAN-TRACKS-vi.md) | Kế hoạch J1 theo hai nhánh: lý thuyết và kỹ thuật | 2026-11-18 |  |
 | [`paper/j1/PROBLEM-TREE-vi.md`](../paper/j1/PROBLEM-TREE-vi.md) | J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề | 2026-12-06 |  |

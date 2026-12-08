@@ -2,7 +2,7 @@
 status: current
 updated: 2026-12-08
 ---
-# Bản nội dung từng slide, J1 (mục 491–494)
+# Bản nội dung từng slide, J1 (mục 491–498)
 
 Bộ slide trình bày bài toán ba pha của J1: bối cảnh; phát biểu bài toán từ mức tổng quát; phân tích từng pha và từng layer, mỗi layer
 có câu hỏi nghiên cứu, bài toán tổng quát và hình minh hoạ; kịch bản bản đồ; rồi các thuật toán đã làm của pha 0 (layer 1 và layer 2),
@@ -18,6 +18,8 @@ Mỗi slide có bốn phần:
 - tổng kết: một câu ở dưới cùng slide.
 
 Slide phân tích một layer (phần 3) có nội dung chính là câu hỏi nghiên cứu và các bài con, chữ nhỏ là bài toán tổng quát của layer.
+Ngay sau mỗi slide layer là các slide bài con của layer đó (mục 498), mỗi bài con một slide gồm: câu hỏi nghiên cứu, phát biểu (cho gì,
+tìm gì, sao cho), bài toán cổ điển gần nhất kèm độ khó và nguồn, chữ nhỏ nói chỗ khác bài cổ điển và trạng thái, câu tổng kết.
 
 Hình và chú thích:
 
@@ -28,7 +30,7 @@ Hình và chú thích:
   mục 470); sửa chữ hay màu trong hàm `fig_<tên>()` rồi chạy lại. Hình cắt cũng do script này sinh.
 - Hình từng bước của dựng cell, chọn CH phân tán, gán cell và chi phí lấy từ báo cáo của phiên cài đặt ([P0-DEV](P0-DEV-vi.md) mục 10).
 
-Tổng 64 slide, bảy phần. Mỗi slide ít chữ, nói khoảng 50 giây, cả bộ khoảng 55 phút.
+Tổng 86 slide, bảy phần. Mỗi slide ít chữ, nói khoảng 50 giây, cả bộ khoảng 75 phút.
 
 ## Phần 1. Bối cảnh (5 slide)
 
@@ -66,20 +68,24 @@ Tổng 64 slide, bảy phần. Mỗi slide ít chữ, nói khoảng 50 giây, c�
 - Tổng kết: Thời gian cần rút ngắn tính từ lúc cất cánh tới khi xác nhận người.
 
 ### 4. Mật độ thiết bị trong rừng
-<img src="figures/draft2-density-gap-labelled.png" width="260">
+<img src="figures/draft2-density-gap-labelled.png" width="260"> <img src="figures/sl-spacing.png" width="260">
 
-- Hình: `draft2-density-gap-labelled.png`.
+- Hình: `draft2-density-gap-labelled.png` bên trái; `sl-spacing.png` bên phải (vẽ mới): một cell có node giãn cách gần bằng tầm radio, mọi
+  node nối được với nhau; cell thưa hơn vỡ thành hai mảnh và một node lẻ.
 - Nội dung chính:
   - Triển khai thật thưa hơn ngưỡng lưới liền nhiều bậc
   - Bài thử bốn mức: 816, 400, 200, 100 node/km²
 - Chữ nhỏ: Sáu triển khai thật (bẫy ảnh, camera cháy rừng, cảm biến Dryad) có mật độ từ khoảng 0,003 tới khoảng 120 thiết bị/km². Mesh
-  802.15.4 cần khoảng 300 thiết bị/km² mới liền, còn mô hình gốc dùng 816. Bài coi mật độ cao là giả định cho tương lai.
+  802.15.4 cần khoảng 300 thiết bị/km² mới liền, còn mô hình gốc dùng 816. Khoảng cách giữa hai node gần nhau phải gần bằng tầm radio; thưa
+  hơn thì trong một cell không còn đường nối mọi node, cấu trúc trong cell vỡ và CL không tới được một phần cell. Bài coi mật độ cao là giả
+  định cho tương lai.
 - Tổng kết: Mạng dày là giả định, nên bài xét nhiều mức mật độ.
 
 ### 5. Liên kết từ UAV xuống qua tán lá
-<img src="figures/draft2-canopy-loss-labelled.png" width="240">
+<img src="figures/draft2-canopy-loss-labelled.png" width="240"> <img src="figures/sl-canopy.png" width="260">
 
-- Hình: `draft2-canopy-loss-labelled.png`.
+- Hình: `draft2-canopy-loss-labelled.png` bên trái; `sl-canopy.png` bên phải (vẽ mới): mặt cắt rừng, UAV ở trên, thiết bị dưới tán, ba
+  đường liên lạc, đoạn đi trong tán tô đỏ ngắn với thiết bị gần và dài với thiết bị xa.
 - Nội dung chính:
   - Tán lá làm suy hao 10–40 dB trên đường xiên
   - Thiết bị càng xa, suy hao càng lớn
@@ -124,10 +130,13 @@ Tổng 64 slide, bảy phần. Mỗi slide ít chữ, nói khoảng 50 giây, c�
   định, định tuyến tác tử di động theo độ trễ, lập lịch truyền trên kênh dùng chung.
 - Tổng kết: Ba pha, tám layer, ba loại layer; phần sau đi qua từng layer.
 
-## Phần 3. Phân tích từng pha và layer (11 slide)
+## Phần 3. Phân tích từng pha, layer và bài con (33 slide)
 
 Mỗi pha một slide tổng quan (câu hỏi của pha, phát biểu bài toán, cây layer), rồi mỗi layer một slide (câu hỏi nghiên cứu, bài con, bài
-toán tổng quát, hình minh hoạ).
+toán tổng quát, hình minh hoạ), tiếp theo là một slide cho mỗi bài con của layer. Miền nhiệm vụ và rải node là kịch bản (phần 4), không
+tính là bài con. Bài toán cổ điển lấy từ bảng lý thuyết của [PROBLEM-TREE](PROBLEM-TREE-vi.md) mục 6; các bài con dựng cell, chia cụm,
+phân kênh, lịch truyền, tuổi thọ pin, chi phí dựng, cả ba bài con nhận dạng của pha 1 và sửa trực tuyến chưa có ở bảng đó, bài cổ điển
+của chúng do tôi bổ sung từ kiến thức chung, cần kiểm lại nguồn trước khi đưa vào bài báo.
 
 ### 9. Pha 0: bố trí điểm xử lý
 <img src="figures/sl-tree-p0.png" width="300">
@@ -153,7 +162,44 @@ toán tổng quát, hình minh hoạ).
   cụm cân bằng, CH có đường LoRa về BS, số khung mỗi thiết bị phát ít, và chạy đúng khi khung bị mất.
 - Tổng kết: Layer 1 cho ra bộ khung mà mọi layer khác dựa vào.
 
-### 11. Pha 0, layer 2: bố trí nhận dạng
+### 11. Bài con: dựng cấu trúc cell
+<img src="figures/sl-sp-p0-cells.png" width="300">
+
+- Hình: `sl-sp-p0-cells.png`, một cell, liên kết dùng được, cây chặng kế về CL.
+- Câu hỏi nghiên cứu: các node trong một cell thống nhất CL và đường đi bằng cách nào khi chỉ trao đổi tin với nhau và khung có thể mất?
+- Phát biểu: cho các node cùng cell, mỗi node chỉ biết liên kết của mình; tìm CL, bảng định tuyến trong cell và một cặp CGW với mỗi cell
+  kề; sao cho mọi node tính ra cùng một kết quả, số khung phát ít, và kết quả vẫn đúng khi một phần khung bị mất.
+- Bài toán cổ điển: định tuyến trạng thái liên kết kèm đường ngắn nhất (mỗi node giữ cùng một bản đồ rồi tự tính); bầu thủ lĩnh; quảng bá
+  với ít node phát lại nhất là bài tập trội liên thông nhỏ nhất, NP-khó (Guha và Khuller 1998).
+- Chữ nhỏ: Khác bài cổ điển ở hai chỗ. Phạm vi chỉ gói trong một cell và các cell kề, nên bản đồ nhỏ; còn kênh mất khung nhiều, nên phải
+  gửi lặp và vá vòng sau. Bầu CL không cần tin bầu riêng vì mọi node chạy cùng một quy tắc trên cùng một bản đồ.
+- Tổng kết: Dựng cell là định tuyến trạng thái liên kết thu nhỏ trong từng cell.
+
+### 12. Bài con: chia cụm và chọn CH
+<img src="figures/sl-sp-p0-partition.png" width="300">
+
+- Hình: `sl-sp-p0-partition.png`, lưới cell chia thành các cụm liền, mỗi cụm một CH.
+- Câu hỏi nghiên cứu: gom cell thành cụm thế nào để mỗi cụm liền, cỡ gần đều và có một CH có LoRa, mà không gom dữ liệu về một chỗ?
+- Phát biểu: cho đồ thị cell nối bằng cặp CGW và tập cell có node mạnh; tìm cách chia cell thành cụm và một cell tâm cho mỗi cụm; sao cho
+  mỗi cụm liền, cell tâm có node mạnh, cỡ các cụm chênh nhau ít, và cell tâm gần mọi cell của cụm theo số chặng.
+- Bài toán cổ điển: chia đồ thị thành các phần liền và cân bằng, NP-khó (Dyer và Frieze 1985); p-median có sức chứa.
+- Chữ nhỏ: Bài cổ điển giải tập trung với số cụm cho trước. Ở đây số cụm không cho trước, và thuật toán chạy phân tán giữa các cell qua cặp
+  CGW, nên dùng vùng thô để sinh seed cục bộ rồi cân bằng dần giữa các cụm kề.
+- Tổng kết: Chọn CH là bài chia đồ thị liền và cân bằng, giải phân tán.
+
+### 13. Bài con: phân kênh radio
+<img src="figures/sl-sp-p0-coloring.png" width="300">
+
+- Hình: `sl-sp-p0-coloring.png`, 7 màu kênh lặp trên lưới cell.
+- Câu hỏi nghiên cứu: cell và cặp CGW dùng kênh nào để các cell gần nhau không phát chồng lên nhau?
+- Phát biểu: cho lưới cell và các cặp CGW; gán cho mỗi cell và mỗi cặp CGW một kênh trong số kênh có sẵn; sao cho hai cell kề không cùng
+  kênh và các cặp CGW gần nhau dùng kênh khác nhau.
+- Bài toán cổ điển: tô màu đồ thị, ở đây là tô màu khoảng cách 2 (một cell và mọi cell kề khác màu), NP-khó trên đồ thị bất kỳ.
+- Chữ nhỏ: Trên lưới lục giác đều, 7 màu theo mẫu lặp là đủ cho cell. Phần khó còn lại là cặp CGW, vì chúng nằm rải trên biên các cell và
+  không theo mẫu đều.
+- Tổng kết: Phân kênh là tô màu đồ thị trên lưới cell.
+
+### 14. Pha 0, layer 2: bố trí nhận dạng
 <img src="figures/sl-p0-l2.png" width="300">
 
 - Hình: `sl-p0-l2.png`, hai vùng AI cell, luồng bản ghi về AI node, node bận nhất ở cửa vào.
@@ -167,7 +213,47 @@ toán tổng quát, hình minh hoạ).
   luồng đi qua nó.
 - Tổng kết: Layer 2 đặt điểm xử lý lên bộ khung của layer 1.
 
-### 12. Pha 0, layer 3: vận hành nền
+### 15. Bài con: chọn AI cell
+<img src="figures/sl-sp-p0-cover.png" width="300">
+
+- Hình: `sl-sp-p0-cover.png`, các AI cell và vùng phủ trong một số chặng.
+- Câu hỏi nghiên cứu: cần ít nhất bao nhiêu AI cell, đặt ở đâu, để cell nào cũng có AI cell trong tầm?
+- Phát biểu: cho đồ thị cell và số chặng tối đa (mặc định 5); chọn tập AI cell; sao cho mọi cell cách một AI cell không quá số chặng đó,
+  số AI cell ít nhất, và năng lượng của node tốn nhất không vượt ngân sách.
+- Bài toán cổ điển: phủ tập (Karp 1972), cụ thể là tập trội khoảng cách H; dạng có bán kính là p-center. Cả hai NP-khó; nới lỏng LP cho
+  chặn dưới số AI cell.
+- Chữ nhỏ: Ràng buộc năng lượng đưa bài ra ngoài phủ tập thuần, vì tải của một node phụ thuộc mọi luồng đi qua nó; hai bộ phủ cùng số AI
+  cell có thể cho node tốn nhất rất khác nhau, nên thuật toán chấm từng bộ bằng năng lượng thật.
+- Tổng kết: Chọn AI cell là bài phủ tập có thêm ràng buộc năng lượng.
+
+### 16. Bài con: gán cell phụ thuộc
+<img src="figures/sl-sp-p0-gap.png" width="300">
+
+- Hình: `sl-sp-p0-gap.png`, cell bên trái, AI cell bên phải, nét đứt là lựa chọn, nét liền là cách gán, thanh là tải so với giới hạn.
+- Câu hỏi nghiên cứu: khi một cell nằm trong tầm của nhiều AI cell, giao cell đó cho AI cell nào?
+- Phát biểu: cho tập AI cell, số thiết bị mỗi cell và các AI cell trong tầm của từng cell; gán mỗi cell cho đúng một AI cell trong tầm;
+  sao cho vùng của mỗi AI cell liền, tải lớn nhất nhỏ nhất, rồi đường về AI cell ngắn nhất.
+- Bài toán cổ điển: bài gán tổng quát (GAP), NP-khó, có xấp xỉ qua LP (Shmoys và Tardos 1993); thêm ràng buộc liền vùng thì gần bài phân
+  khu (districting).
+- Chữ nhỏ: Tải ở đây là năng lượng của node bận nhất trong vùng, không cộng tuyến tính theo cell như trong GAP. Thuật toán dùng số thiết bị
+  thay cho tải rồi chỉnh trọng số qua vài vòng theo năng lượng.
+- Tổng kết: Gán cell là bài gán tổng quát có thêm ràng buộc liền vùng.
+
+### 17. Bài con: ước lượng chi phí
+<img src="figures/sl-sp-p0-estimate.png" width="320">
+
+- Hình: `sl-sp-p0-estimate.png`, đầu vào (AI cell, cách gán, đường đi của layer 1), luồng trên từng liên kết, năng lượng từng node (minh
+  hoạ, không phải số liệu).
+- Câu hỏi nghiên cứu: một cách đặt và gán AI cell tốn bao nhiêu năng lượng, và để lại gì cho nhiệm vụ về sau?
+- Phát biểu: cho tập AI cell, cách gán và bảng định tuyến của layer 1; tính luồng bản ghi trên từng liên kết, năng lượng một năm của từng
+  node và phần thời gian kênh bận của từng cell; phần chi phí cho pha 1 (thời gian phát truy vấn với cấu trúc này) để sau.
+- Bài toán cổ điển: phân bổ luồng trên cây đường ngắn nhất kèm mô hình năng lượng radio; phần cho pha 1 là mô hình thay thế (surrogate)
+  học từ mô phỏng.
+- Chữ nhỏ: Bài này chỉ đánh giá một phương án cho trước, thuật toán 1 và 2 gọi nó để so các phương án. Phần năng lượng pha 0 đã có (thuật
+  toán 3); phần chi phí cho pha 1 trên bản đồ rừng chưa có.
+- Tổng kết: Ước lượng chi phí là thước đo chung để so các phương án đặt AI cell.
+
+### 18. Pha 0, layer 3: vận hành nền
 <img src="figures/sl-p0-l3.png" width="300">
 
 - Hình: `sl-p0-l3.png`, lưới khe thời gian kiểu TSCH.
@@ -179,7 +265,55 @@ toán tổng quát, hình minh hoạ).
   mục tiêu. Đã có mô hình năng lượng theo từng bộ phận và bản đầu của lịch kiểu TSCH; định tuyến luồng nền và chi phí dựng pha 0 còn mở.
 - Tổng kết: Layer 3 nối các quyết định của pha 0 với tuổi thọ pin.
 
-### 13. Pha 1: phân phối dữ liệu từ nguồn di động
+### 19. Bài con: định tuyến luồng nền
+<img src="figures/sl-sp-p0-mcf.png" width="300">
+
+- Hình: `sl-sp-p0-mcf.png`, ba luồng từ ba nguồn về một AI node, liên kết bận nhất tô đỏ.
+- Câu hỏi nghiên cứu: luồng bản ghi từ nhiều camera về AI node đi đường nào để không liên kết nào quá tải?
+- Phát biểu: cho đồ thị liên kết có ETX, các nguồn và AI node đích của từng nguồn; chọn đường cho từng luồng; sao cho tải của liên kết hay
+  node bận nhất nhỏ nhất.
+- Bài toán cổ điển: luồng nhiều hàng với nghẽn nhỏ nhất, giải LP rồi làm tròn ngẫu nhiên (Raghavan và Thompson 1987); định tuyến cho tuổi
+  thọ lớn nhất (Chang và Tassiulas 2004).
+- Chữ nhỏ: Hiện luồng nền đi theo đường ngắn nhất của layer 1, chỉ có chọn cell kế tiếp mang ít luồng nhất (thuật toán 3); định tuyến luồng
+  nền như một bài tối ưu riêng còn mở.
+- Tổng kết: Định tuyến luồng nền là bài luồng nhiều hàng với nghẽn nhỏ nhất.
+
+### 20. Bài con: lịch truyền
+<img src="figures/sl-sp-p0-schedule.png" width="300">
+
+- Hình: `sl-sp-p0-schedule.png`, chuỗi liên kết, liên kết gần nhau nhiễu nhau, xếp vào lưới khe và kênh.
+- Câu hỏi nghiên cứu: mỗi liên kết được phát ở khe nào, kênh nào để không đụng nhau mà radio ngủ được nhiều nhất?
+- Phát biểu: cho tập liên kết cần phát, số lần phát mỗi chu kỳ và quan hệ nhiễu giữa các liên kết; gán cho mỗi lần phát một khe thời gian và
+  một kênh; sao cho hai liên kết nhiễu nhau không chung ô, độ dài chu kỳ ngắn nhất, và mỗi môi trường không bận quá ngưỡng.
+- Bài toán cổ điển: lập lịch liên kết trên đồ thị xung đột, NP-đầy đủ (Ramanathan và Lloyd 1993); tương đương tô màu đồ thị xung đột.
+- Chữ nhỏ: Bản đầu là lịch kiểu TSCH trong mô hình năng lượng; khe trống thì radio ngủ. Lịch chưa tối ưu theo luồng thật của từng vùng.
+- Tổng kết: Lịch truyền là bài tô màu đồ thị xung đột theo khe và kênh.
+
+### 21. Bài con: năng lượng và tuổi thọ pin
+<img src="figures/sl-sp-p0-lifetime.png" width="300">
+
+- Hình: `sl-sp-p0-lifetime.png`, pin từng node giảm theo thời gian, node bận nhất cạn trước.
+- Câu hỏi nghiên cứu: với cấu trúc, luồng và lịch đã chọn, mạng sống được bao lâu?
+- Phát biểu: cho lịch truyền, luồng trên từng node và mô hình năng lượng theo từng bộ phận; tính năng lượng một năm của từng node và thời
+  điểm node đầu tiên cạn pin; đòi thời điểm đó không sớm hơn tuổi thọ mục tiêu.
+- Bài toán cổ điển: tuổi thọ mạng tính tới node đầu tiên cạn pin, dạng bài định tuyến cho tuổi thọ lớn nhất giải bằng LP (Chang và
+  Tassiulas 2004).
+- Chữ nhỏ: Mô hình năng lượng mức 0 bằng Python và mức 1 trong module ns-3 `wsn-energy` đã có. Tuổi thọ mục tiêu chưa chốt.
+- Tổng kết: Tuổi thọ pin là ràng buộc nối mọi quyết định của pha 0.
+
+### 22. Bài con: chi phí dựng pha 0
+<img src="figures/sl-sp-p0-setup.png" width="320">
+
+- Hình: `sl-sp-p0-setup.png`, các loại bản tin lúc dựng mạng theo thứ tự.
+- Câu hỏi nghiên cứu: dựng cell, chọn CH và chọn AI cell tốn bao nhiêu khung và năng lượng?
+- Phát biểu: cho các thuật toán dựng mạng của pha 0; đếm số khung mỗi node phát và nghe (beacon, bản tin hàng xóm, quảng bá, vá, sóng lan
+  CH, báo dữ liệu về BS); đổi ra năng lượng và so với năng lượng vận hành một năm.
+- Bài toán cổ điển: độ phức tạp tin nhắn của thuật toán phân tán, ví dụ cây khung nhỏ nhất phân tán (Gallager, Humblet và Spira 1983).
+- Chữ nhỏ: Số khung của chọn CH đã đo được (3,7 khung mỗi node trên Kẻ Gỗ 200); phần còn lại, nhất là dữ liệu đo gửi về BS cho layer 2,
+  chưa tính.
+- Tổng kết: Chi phí dựng pha 0 cho biết dựng mạng tốn bao nhiêu so với vận hành.
+
+### 23. Pha 1: phân phối dữ liệu từ nguồn di động
 <img src="figures/sl-tree-p1.png" width="300">
 
 - Hình: `sl-tree-p1.png`, cây con pha 1.
@@ -192,7 +326,7 @@ toán tổng quát, hình minh hoạ).
   tiếp dưới mặt đất, sao cho các thiết bị đích nhận đủ dữ liệu trong thời gian ngắn nhất.
 - Tổng kết: Pha 1 là trụ cột trung tâm, đã có lời giải ở bài ICC.
 
-### 14. Pha 1, layer nhận dạng
+### 24. Pha 1, layer nhận dạng
 <img src="figures/sl-p1-l1.png" width="320">
 
 - Hình: `sl-p1-l1.png`, chuỗi truy vấn, gói mã hoá, đối sánh, điểm, báo cáo LoRa.
@@ -204,7 +338,41 @@ toán tổng quát, hình minh hoạ).
   Đối sánh và báo cáo đã có mô hình; thành phần và cỡ truy vấn còn mở.
 - Tổng kết: Cỡ truy vấn quyết định lượng dữ liệu hai layer còn lại phải chở.
 
-### 15. Pha 1, layer đường bay
+### 25. Bài con: thành phần và cỡ truy vấn
+<img src="figures/sl-sp-p1-query.png" width="320">
+
+- Hình: `sl-sp-p1-query.png`, ảnh truy vấn chia khối nguồn, mã thành gói, mất vài gói vẫn giải được.
+- Câu hỏi nghiên cứu: truy vấn gồm gì và cỡ bao nhiêu để AI node đối sánh đủ tin cậy mà mạng chở được?
+- Phát biểu: cho các dạng truy vấn có thể (bộ ảnh, vector đặc trưng) và độ chính xác đối sánh của từng dạng; chọn thành phần, cỡ và cách
+  mã hoá; sao cho độ chính xác đạt ngưỡng và cỡ truy vấn nhỏ nhất.
+- Bài toán cổ điển: mã fountain (LT, Luby 2002), nhận đủ số gói hơi lớn hơn số khối nguồn từ bất kỳ nguồn nào là giải được; chọn thành phần
+  dưới giới hạn cỡ có dạng bài cái túi.
+- Chữ nhỏ: Mã fountain đã dùng ở bài ICC để ghép gói từ UAV và từ chuyển tiếp mặt đất. Truy vấn là ảnh hay vector đặc trưng còn mở.
+- Tổng kết: Cỡ truy vấn là đầu vào của mọi bài còn lại trong pha 1.
+
+### 26. Bài con: đối sánh tại AI node
+<img src="figures/sl-sp-p1-match.png" width="300">
+
+- Hình: `sl-sp-p1-match.png`, phân bố điểm của người khác và của người mất tích, ngưỡng, vùng bỏ sót và báo nhầm.
+- Câu hỏi nghiên cứu: AI node quyết định một bản ghi là của người mất tích theo ngưỡng nào?
+- Phát biểu: cho truy vấn và các bản ghi camera đã lưu; tính điểm cho từng bản ghi và chọn ngưỡng báo; sao cho xác suất bỏ sót nhỏ hơn mức
+  cho phép và số báo nhầm ít nhất.
+- Bài toán cổ điển: kiểm định giả thuyết theo Neyman và Pearson; đường ROC binormal; nhận dạng lại tập mở.
+- Chữ nhỏ: Bài ưu tiên không bỏ sót, nên ngưỡng đặt thấp và chấp nhận một số báo nhầm; báo nhầm được lọc ở pha 2 khi UAV bay tới xác minh.
+- Tổng kết: Đối sánh là bài kiểm định giả thuyết, ưu tiên không bỏ sót.
+
+### 27. Bài con: báo cáo về BS
+<img src="figures/sl-sp-p1-report.png" width="320">
+
+- Hình: `sl-sp-p1-report.png`, các lần phát LoRa của ba CH, khoảng phải im sau mỗi lần phát, hai báo cáo chồng nhau.
+- Câu hỏi nghiên cứu: điểm và lúc ghi về BS thế nào cho nhanh khi LoRa bị giới hạn thời gian phát?
+- Phát biểu: cho các AI node có kết quả, chuỗi LoRa qua các CH và giới hạn chu kỳ phát; chọn lúc phát và đường chuyển tiếp của từng báo
+  cáo; sao cho báo cáo quan trọng nhất về BS sớm nhất và ít đụng nhau.
+- Bài toán cổ điển: truy nhập ngẫu nhiên ALOHA (Abramson 1970) dưới giới hạn chu kỳ phát.
+- Chữ nhỏ: Báo cáo nhiệm vụ nhỏ và gấp, dữ liệu pha 0 lớn và không gấp, nên hai loại tách riêng. Đường LoRa đi nhiều chặng qua các CH.
+- Tổng kết: Báo cáo là bài truy nhập kênh LoRa có giới hạn thời gian phát.
+
+### 28. Pha 1, layer đường bay
 <img src="../../uav-l2/docs/figures/c4-phase1/c4-phase1-k8-s1-r200-lmtour.png" width="160">
 
 - Hình: `c4-phase1-k8-s1-r200-lmtour.png` (bài ICC). Chú thích có mũi tên: "flight path (LM-Tour)" → nét cam; "cluster" → một vùng màu; "base
@@ -217,7 +385,31 @@ toán tổng quát, hình minh hoạ).
   xe Dubins, NP-khó. Bài ICC có CHORD (đường bay qua CH) và LM-Tour (đường bay theo bộ dự đoán học từ ns-3).
 - Tổng kết: Đường bay quyết định mỗi cell nhận trực tiếp được bao nhiêu.
 
-### 16. Pha 1, layer hợp tác mặt đất
+### 29. Bài con: bản đồ nhận
+<img src="figures/sl-sp-p1-recvmap.png" width="300">
+
+- Hình: `sl-sp-p1-recvmap.png`, một đường bay và xác suất nhận gói của từng cell.
+- Câu hỏi nghiên cứu: với một đường bay, mỗi cell nhận được bao nhiêu phần truy vấn?
+- Phát biểu: cho đường bay, độ cao, vị trí thiết bị và mô hình kênh từ UAV xuống qua tán lá; tính xác suất mỗi cell nhận một gói theo vị trí
+  UAV, cộng dọc đường bay ra phần truy vấn mỗi cell nhận.
+- Bài toán cổ điển: dự báo vùng phủ trên kênh fading Rician; bài này dựng mô hình, không có biến quyết định.
+- Chữ nhỏ: Bài ICC đã có công thức xác suất nhận khớp ns-3, sai số không quá 0,003. Trên bản đồ rừng cần khớp lại với suy hao qua tán.
+- Tổng kết: Bản đồ nhận là mô hình mà bài chọn đường bay dựa vào.
+
+### 30. Bài con: thứ tự cụm và hình học đường bay
+<img src="figures/sl-sp-p1-dtspn.png" width="300">
+
+- Hình: `sl-sp-p1-dtspn.png`, đường bay trơn đi qua lân cận của từng cụm, xuất phát từ BS.
+- Câu hỏi nghiên cứu: UAV đi qua các cụm theo thứ tự nào, bay đường nào?
+- Phát biểu: cho tập cụm, bản đồ nhận và giới hạn của UAV cánh bằng (tốc độ, bán kính quay, sức bền); chọn thứ tự cụm và đường bay khả thi;
+  sao cho phân vị có trọng số của thời điểm các AI cell nhận đủ là sớm nhất.
+- Bài toán cổ điển: bài người du lịch với lân cận cho xe Dubins, NP-khó (Le Ny 2012); đổi bài người du lịch tổng quát sang bài bất đối
+  xứng (Noon và Bean 1993).
+- Chữ nhỏ: Bài cổ điển chỉ đòi đi qua lân cận; ở đây mỗi cụm cần nhận đủ dữ liệu, nên thời gian bay trong lân cận cũng là biến. Bài ICC có
+  CHORD và LM-Tour.
+- Tổng kết: Đường bay là bài người du lịch có lân cận cho xe Dubins.
+
+### 31. Pha 1, layer hợp tác mặt đất
 <img src="figures/sl-p1-l3.png" width="320">
 
 - Hình: `sl-p1-l3.png`, cell gần đường bay nhận một phần, mũi tên chuyển tiếp mặt đất tới AI cell xa.
@@ -229,7 +421,42 @@ toán tổng quát, hình minh hoạ).
   việc khi đường bay lệch).
 - Tổng kết: Hợp tác mặt đất bù phần UAV không phát tới được.
 
-### 17. Pha 2: tìm kiếm theo thông tin đến dần
+### 32. Bài con: gán nguồn cho đích
+<img src="figures/sl-sp-p1-transport.png" width="300">
+
+- Hình: `sl-sp-p1-transport.png`, cell đã nhận từ UAV bên trái, AI cell còn thiếu bên phải, độ dày là lượng gửi.
+- Câu hỏi nghiên cứu: AI cell còn thiếu nhận phần còn lại từ những cell nào?
+- Phát biểu: cho phần truy vấn mỗi cell dự kiến nhận từ UAV và phần còn thiếu của từng AI cell; chọn lượng mỗi nguồn gửi cho mỗi đích; sao
+  cho mọi AI cell đủ và nguồn bận nhất xong sớm nhất.
+- Bài toán cổ điển: bài vận tải (Hitchcock 1941), dạng tải lớn nhất; nới lỏng LP cho chặn dưới của thời gian hoàn tất.
+- Chữ nhỏ: Bài ICC đã có LP tải lớn nhất làm chặn dưới; phát biểu thành mệnh đề và chặn cho mục tiêu phân vị 90 % còn phải viết.
+- Tổng kết: Gán nguồn cho đích là bài vận tải.
+
+### 33. Bài con: lịch chuyển tiếp và năng lượng
+<img src="figures/sl-sp-p1-mlbs.png" width="300">
+
+- Hình: `sl-sp-p1-mlbs.png`, cây phát từ một nguồn, số trên mũi tên là khe phát.
+- Câu hỏi nghiên cứu: các cell chuyển tiếp theo lịch nào để dữ liệu tới đích nhanh mà không đụng nhau và không cạn pin?
+- Phát biểu: cho nguồn, đích, đồ thị liên kết và kênh dùng chung; chọn cây chuyển tiếp và khe phát của từng node; sao cho mọi đích nhận đủ
+  trong ít khe nhất, hai node gần nhau không phát cùng khe, và năng lượng mỗi node trong ngân sách.
+- Bài toán cổ điển: lập lịch phát với thời gian nhỏ nhất (MLBS), NP-khó (Gandhi và cộng sự 2003).
+- Chữ nhỏ: Bài ICC có River (lịch tính trước tại BS) và Mệnh đề 2 (chặn dưới với một radio); River cách chặn khoảng 5 lần. Chặn năng lượng
+  tối thiểu còn phải viết.
+- Tổng kết: Lịch chuyển tiếp là bài MLBS có thêm ràng buộc năng lượng.
+
+### 34. Bài con: sửa trực tuyến
+<img src="figures/sl-sp-p1-takeover.png" width="300">
+
+- Hình: `sl-sp-p1-takeover.png`, đường bay dự kiến và đường bay thật, cell bị hụt và cell kề nhận việc.
+- Câu hỏi nghiên cứu: khi UAV lệch đường bay dự kiến, kế hoạch chuyển tiếp được sửa thế nào?
+- Phát biểu: cho kế hoạch tính trước và phần thực nhận của từng cell khi UAV đã bay qua; chọn cell kề nhận thay việc của cell bị hụt; sao cho
+  thời điểm hoàn tất tăng ít nhất và số tin điều phối ít.
+- Bài toán cổ điển: lập lịch trực tuyến, đo bằng tỉ số cạnh tranh so với lời giải biết trước tương lai (Borodin và El-Yaniv 1998).
+- Chữ nhỏ: Bài ICC có takeover và Mệnh đề 3 dự đoán xác suất kích hoạt (dự đoán 2,0, 18,2 và 51,7 %, đo được 3, 17 và 48 %); bản takeover
+  không cần biết trước còn phải làm.
+- Tổng kết: Sửa trực tuyến bù sai lệch giữa đường bay dự kiến và đường bay thật.
+
+### 35. Pha 2: tìm kiếm theo thông tin đến dần
 <img src="figures/sl-tree-p2.png" width="300">
 
 - Hình: `sl-tree-p2.png`, cây con pha 2.
@@ -241,7 +468,7 @@ toán tổng quát, hình minh hoạ).
   truyền tải vì báo cáo qua LoRa đã thuộc layer nhận dạng của pha 1.
 - Tổng kết: Pha 2 là bài tìm mục tiêu di động với thông tin đến trễ.
 
-### 18. Pha 2, layer suy luận vị trí
+### 36. Pha 2, layer suy luận vị trí
 <img src="figures/sl-p2-l1.png" width="300">
 
 - Hình: `sl-p2-l1.png`, xác suất vị trí loang theo thời gian từ vết ghi cũ, cell đã kiểm không thấy bị hạ.
@@ -253,7 +480,29 @@ toán tổng quát, hình minh hoạ).
   giảm theo xác suất phát hiện. Cả hai bài con còn mở.
 - Tổng kết: Suy luận vị trí biến báo cáo thành bản đồ xác suất cho đường bay xác minh.
 
-### 19. Pha 2, layer đường bay xác minh
+### 37. Bài con: vị trí hiện tại
+<img src="figures/sl-sp-p2-moving.png" width="320">
+
+- Hình: `sl-sp-p2-moving.png`, xác suất vị trí loang dần từ cell có bản ghi qua ba mốc thời gian.
+- Câu hỏi nghiên cứu: từ các báo cáo đã có, người mất tích đang ở cell nào?
+- Phát biểu: cho các báo cáo (điểm, lúc ghi, cell) và mô hình di chuyển của người; tính xác suất người đang ở từng cell vào lúc hiện tại.
+- Bài toán cổ điển: tìm mục tiêu di động rời rạc (Brown 1980); lọc Bayes và lý thuyết tìm kiếm tối ưu (Stone 1975).
+- Chữ nhỏ: Người đi qua nhiều cell nên vết cũ cũng cho điểm cao, và xác suất loang dần theo thời gian kể cả khi không có báo cáo mới. Cần
+  chọn mô hình di chuyển trước; bài chưa có lời giải.
+- Tổng kết: Suy vị trí là bài lọc Bayes cho mục tiêu di động.
+
+### 38. Bài con: kiểm tra không thấy
+<img src="figures/sl-sp-p2-miss.png" width="300">
+
+- Hình: `sl-sp-p2-miss.png`, xác suất sáu cell trước và sau khi kiểm cell 3 không thấy.
+- Câu hỏi nghiên cứu: UAV kiểm một cell mà không thấy người thì xác suất các cell thay đổi thế nào?
+- Phát biểu: cho xác suất hiện tại của từng cell và xác suất phát hiện khi kiểm; cập nhật xác suất sau một lần kiểm không thấy.
+- Bài toán cổ điển: cập nhật Bayes khi phát hiện sót (Stone 1975), xác suất của cell vừa kiểm giảm theo xác suất phát hiện, các cell khác
+  tăng theo tỉ lệ.
+- Chữ nhỏ: Kiểm không thấy vẫn cho thông tin, vì xác suất dồn sang các cell chưa kiểm. Bài chưa có lời giải trong J1.
+- Tổng kết: Kiểm không thấy cũng cập nhật bản đồ xác suất.
+
+### 39. Pha 2, layer đường bay xác minh
 <img src="../../docs/figures/proposal/nd6-phase2-score-ordered-visits.png" width="220">
 
 - Hình: `nd6-phase2-score-ordered-visits.png`. Chú thích có mũi tên: "base station" → thoi đen; "suspect cell (darker = higher score)" → ô
@@ -262,14 +511,43 @@ toán tổng quát, hình minh hoạ).
   - Câu hỏi nghiên cứu: UAV cánh quay xuất phát lúc nào và kiểm các cell theo thứ tự nào?
   - Bài con: đi hay chờ thêm báo cáo; thứ tự kiểm tra
 - Chữ nhỏ: Chờ thêm thì có thêm báo cáo nhưng người đi xa hơn; xuất phát sớm thì có thể bay tới chỗ sai. Thứ tự kiểm tra là bài độ trễ nhỏ
-  nhất có trọng số, NP-khó ngay cả khi người đứng yên. Hiện có một chính sách tham lam kiểm theo điểm giảm dần.
+  nhất có trọng số, NP-khó ngay cả khi người đứng yên. Đã có bộ điều khiển thử trên bộ suy luận tạm ([P2-DEV](P2-DEV-vi.md)), chưa nối
+  với pha 1 thật.
 - Tổng kết: Đường bay xác minh khép lại thời gian từ cất cánh tới khi xác nhận người.
+
+### 40. Bài con: xuất phát hay chờ
+<img src="figures/sl-sp-p2-stopping.png" width="300">
+
+- Hình: `sl-sp-p2-stopping.png`, sơ đồ (không phải số liệu): thông tin thêm từ báo cáo mới, quãng người đã đi, thời gian kỳ vọng tới khi
+  xác nhận, điểm thấp nhất là lúc xuất phát.
+- Câu hỏi nghiên cứu: UAV cánh quay nên xuất phát ngay hay chờ thêm báo cáo?
+- Phát biểu: cho các báo cáo đã có, tốc độ báo cáo mới tới và mô hình di chuyển của người; chọn lúc xuất phát; sao cho thời gian kỳ vọng tới
+  khi xác nhận người nhỏ nhất.
+- Bài toán cổ điển: dừng tối ưu; giá trị của thông tin.
+- Chữ nhỏ: Chờ thêm thì bản đồ xác suất rõ hơn nhưng người đi xa hơn; xuất phát sớm thì có thể bay tới chỗ sai. Điều kiện để chờ thêm một
+  báo cáo có lợi còn phải viết. Bộ điều khiển thử ở [P2-DEV](P2-DEV-vi.md) đi khi ô đầu kế hoạch nặng ít nhất bằng tổng trọng số các vùng
+  sắp báo cáo, không thì chờ trên không và bay dần về phía các vùng đó.
+- Tổng kết: Xuất phát hay chờ là bài dừng tối ưu.
+
+### 41. Bài con: thứ tự kiểm tra
+<img src="figures/sl-sp-p2-latency.png" width="300">
+
+- Hình: `sl-sp-p2-latency.png`, các cell nghi vấn (cỡ vòng là xác suất), thứ tự UAV ghé từ BS.
+- Câu hỏi nghiên cứu: UAV ghé các cell nghi vấn theo thứ tự nào?
+- Phát biểu: cho các cell nghi vấn, xác suất người ở từng cell, thời gian bay giữa các cell và thời gian kiểm mỗi cell; chọn thứ tự ghé; sao
+  cho tổng thời gian tới mỗi cell nhân xác suất của cell đó nhỏ nhất.
+- Bài toán cổ điển: bài độ trễ nhỏ nhất có trọng số (người thợ sửa chữa lưu động), NP-khó cả trên cây (Sitters 2002), có xấp xỉ hằng số
+  (Blum và cộng sự 1994).
+- Chữ nhỏ: Bài cổ điển coi trọng số cố định; ở đây trọng số đổi khi báo cáo mới tới và khi kiểm không thấy. Hiện có chính sách tham lam kiểm
+  theo điểm giảm dần (bài ICC); bộ điều khiển thử ở [P2-DEV](P2-DEV-vi.md) lấy 12 ô nặng nhất, dựng thứ tự theo tỉ số trọng số trên thời
+  gian rồi cải thiện bằng Or-opt, và lập lại kế hoạch mỗi khi có báo cáo mới.
+- Tổng kết: Thứ tự kiểm tra là bài độ trễ nhỏ nhất có trọng số thay đổi.
 
 ## Phần 4. Kịch bản (2 slide)
 
 Bản đồ và mạng thiết bị là đầu vào cố định của bài, chuẩn bị trước pha 0; ở đây không có thuật toán.
 
-### 20. Bản đồ rừng
+### 42. Bản đồ rừng
 <img src="figures/rv3-units.png" width="320">
 
 - Hình: `rv3-units.png`. Nhãn dưới ba ô: "Ke Go", "Algonquin", "Bau Sau (control)". Chú thích có mũi tên: "lake" → mảng xanh lớn ở Kẻ Gỗ;
@@ -282,7 +560,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   chứng.
 - Tổng kết: Bản đồ là địa hình tự nhiên, không có thuật toán ở bước này.
 
-### 21. Mạng thiết bị trên bản đồ
+### 43. Mạng thiết bị trên bản đồ
 <img src="figures/sl-crop-n5-spaced.png" width="260">
 
 - Hình: `sl-crop-n5-spaced.png` (hàng dưới của `n5-place-levels.png`). Chú thích có mũi tên: "ordinary device" → chấm xám; "strong device
@@ -298,7 +576,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
 
 ## Phần 5. Pha 0, layer 1: tổ chức mạng (23 slide)
 
-### 22. Tổng quan layer 1
+### 44. Tổng quan layer 1
 <img src="figures/sl-l1-overview.png" width="300">
 
 - Hình: `sl-l1-overview.png`.
@@ -311,7 +589,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   giữa của vùng có mạng, kèm một đường bay ước lượng.
 - Tổng kết: Layer 1 cho ra cell, CL, cặp CGW, cụm và CH.
 
-### 23. Dựng cell: cell từ toạ độ
+### 45. Dựng cell: cell từ toạ độ
 <img src="figures/cb-s1-cell-kego200.png" width="200">
 
 - Hình: `cb-s1-cell-kego200.png`. Chú thích có mũi tên: "one cell" → một mảng màu; "device, coloured by the cell it computed" → một chấm.
@@ -322,7 +600,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   hai node cùng cell tính ra cùng một chỉ số nên tự nhận ra nhau ở bước sau.
 - Tổng kết: Cell có sẵn trước khi node nào phát tin.
 
-### 24. Dựng cell: beacon và bản tin hàng xóm
+### 46. Dựng cell: beacon và bản tin hàng xóm
 <img src="figures/cb-s2-links-kego200.png" width="200">
 
 - Hình: `cb-s2-links-kego200.png`. Chú thích có mũi tên: "usable link inside a cell" → nét xám; "usable link to a neighbour cell" → nét cam;
@@ -335,7 +613,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   độ dài đó; ETX bằng nghịch đảo chất lượng.
 - Tổng kết: Mỗi node biết liên kết của mình, có ETX ước lượng.
 
-### 25. Dựng cell: quảng bá trạng thái liên kết
+### 47. Dựng cell: quảng bá trạng thái liên kết
 <img src="figures/cb-s3-flood-kego200.png" width="180">
 
 - Hình: `cb-s3-flood-kego200.png`. Chú thích có mũi tên: "origin" → node vòng đen; "rebroadcasts" → chấm xanh; "listens only" → chấm trắng;
@@ -347,7 +625,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   thì phát lại nếu còn láng giềng cùng cell chưa nằm trong vùng phủ của người gửi; sau đó tối đa ba vòng vá cho bản tin còn thiếu.
 - Tổng kết: Mọi node trong cell có cùng một bản đồ liên kết của cell.
 
-### 26. Dựng cell: bầu CL
+### 48. Dựng cell: bầu CL
 <img src="figures/cb-s4-cl-kego200.png" width="180">
 
 - Hình: `cb-s4-cl-kego200.png`. Chú thích có mũi tên: "darker = lower mean ETX" → chấm xanh đậm; "eligible (near the middle)" → vòng xanh dương;
@@ -360,7 +638,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   cao nhất trong nhóm, nên node mạnh thường gánh vai CL, vai tốn năng lượng nhất trong cell. Mọi node tính ra cùng một CL.
 - Tổng kết: CL nằm gần giữa cell và ưu tiên node mạnh.
 
-### 27. Dựng cell: cặp CGW
+### 49. Dựng cell: cặp CGW
 <img src="figures/cb-s5-cgw-kego200.png" width="200">
 
 - Hình: `cb-s5-cgw-kego200.png`. Chú thích có mũi tên: "usable links to a neighbour cell" → nét cam; "chosen CGW pair" → nét đen đậm nối hai ô
@@ -372,7 +650,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   dùng cùng quy tắc trên cùng dữ liệu nên tính ra cùng một cặp mà không cần thương lượng.
 - Tổng kết: Cặp CGW nối các cell thành một đồ thị, dùng cho mọi bước sau.
 
-### 28. Dựng cell: bảng định tuyến
+### 50. Dựng cell: bảng định tuyến
 <img src="figures/cb-s6-routes-kego200.png" width="180">
 
 - Hình: `cb-s6-routes-kego200.png`. Chú thích có mũi tên: "next hop towards CL" → nét đen; "CL" → sao; "next hop towards a CGW" → nét đứt xanh;
@@ -384,7 +662,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   không thì node mạnh gần giữa nhất trong cell.
 - Tổng kết: Xong thuật toán 1, mỗi cell có CL, cặp CGW và đường đi bên trong.
 
-### 29. Chọn CH phân tán: vùng thô và seed
+### 51. Chọn CH phân tán: vùng thô và seed
 <img src="figures/ch-s2-seeds-kego200.png" width="200">
 
 - Hình: `ch-s2-seeds-kego200.png` (có thể đặt `ch-s1-zones-kego200.png` thu nhỏ bên cạnh). Chú thích có mũi tên: "coarse region" → một mảng màu;
@@ -398,7 +676,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   mỗi mảnh có ứng viên được một seed.
 - Tổng kết: Seed sinh ra cục bộ, không cell nào cần biết cả miền.
 
-### 30. Chọn CH phân tán: sóng lan
+### 52. Chọn CH phân tán: sóng lan
 <img src="figures/ch-s3-wave-kego200.png" width="200">
 
 - Hình: `ch-s3-wave-kego200.png`. Chú thích có mũi tên: "one cluster" → một vùng màu; "seed" → chấm đen.
@@ -409,7 +687,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   mục của mình ngược cây về seed, nên seed giữ đồ thị cụm mình; seed báo kích thước cụm cho seed của các cụm kề.
 - Tổng kết: Sau sóng lan, mỗi cell thuộc một cụm liền.
 
-### 31. Chọn CH phân tán: giải tán cụm nhỏ
+### 53. Chọn CH phân tán: giải tán cụm nhỏ
 <img src="figures/ch-s4-small-kego200.png" width="200">
 
 - Hình: `ch-s4-small-kego200.png`. Chú thích có mũi tên: "seed of a dissolved cluster" → dấu nhân đỏ; "cell reassigned" → ô gạch đỏ.
@@ -420,7 +698,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   nó kề thì giải tán; seed giao từng cell cho cụm kề gần nhất. Lặp tới khi không còn cụm nào giải tán được.
 - Tổng kết: Các cụm vụn ở biên miền và ven hồ được gộp vào cụm kề.
 
-### 32. Chọn CH phân tán: cân bằng
+### 54. Chọn CH phân tán: cân bằng
 <img src="figures/ch-s5-balance-kego200.png" width="200">
 
 - Hình: `ch-s5-balance-kego200.png`. Chú thích có mũi tên: "cell moved to a smaller neighbour cluster" → ô gạch đỏ.
@@ -431,7 +709,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   Cụm đang đề nghị thì từ chối mọi đề nghị, cụm khác nhận đề nghị của cụm lớn nhất. Mỗi lượt chuyển được nhiều cell nên số vòng ít.
 - Tổng kết: Cỡ các cụm gần bằng nhau.
 
-### 33. Chọn CH phân tán: cell tâm
+### 55. Chọn CH phân tán: cell tâm
 <img src="figures/ch-s6-centre-kego200.png" width="200">
 
 - Hình: `ch-s6-centre-kego200.png`. Chú thích có mũi tên: "centre cell" → sao trắng; "seed" → chấm đen; "seed moves to centre" → mũi tên xanh.
@@ -442,7 +720,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   là cell tâm; seed chỉ là chỗ bắt đầu sóng lan nên thường không nằm giữa cụm sau khi cân bằng.
 - Tổng kết: Cell tâm nằm giữa cụm theo số chặng.
 
-### 34. Chọn CH phân tán: CH
+### 56. Chọn CH phân tán: CH
 <img src="figures/ch-s7-ch-kego200.png" width="200">
 
 - Hình: `ch-s7-ch-kego200.png`. Chú thích có mũi tên: "CH is also the CL of the centre cell" → sao đen; "CH is another strong device" → sao
@@ -454,7 +732,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   cụm có CH trùng CL; ở cụm còn lại CH là một node mạnh khác trong cùng cell tâm.
 - Tổng kết: Mỗi cụm liền, cỡ gần đều, có một CH có LoRa ở giữa.
 
-### 35. Chia cụm theo trục: ý tưởng
+### 57. Chia cụm theo trục: ý tưởng
 <img src="figures/axis-s10-shape-kego200.png" width="200">
 
 - Hình: `axis-s10-shape-kego200.png` (kết quả cuối, xem trước). Chú thích có mũi tên: "estimated tour" → nét xám; "cluster" → một vùng màu;
@@ -468,7 +746,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   hạn chế bay trên vùng trống; tour qua mỗi cụm một lần; cỡ cụm gần bằng nhau.
 - Tổng kết: Cụm là các đoạn liên tiếp của một đường bay ước lượng.
 
-### 36. Chia cụm theo trục: ứng viên CH và đồ thị LoRa
+### 58. Chia cụm theo trục: ứng viên CH và đồ thị LoRa
 <img src="figures/axis-s1-lora-graph-kego200.png" width="200">
 
 - Hình: `axis-s1-lora-graph-kego200.png`. Chú thích có mũi tên: "BS" → ô vuông đen; "ground LoRa device" → chấm tròn; "elevated LoRa device"
@@ -481,7 +759,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   viên về BS; ứng viên quá 5 chặng thì loại.
 - Tổng kết: Chỉ node LoRa trong 5 chặng về BS được làm CH.
 
-### 37. Chia cụm theo trục: vùng trống và độ sâu
+### 59. Chia cụm theo trục: vùng trống và độ sâu
 <img src="figures/axis-s2-depth-kego200.png" width="200">
 
 - Hình: `axis-s2-depth-kego200.png`. Chú thích có mũi tên: "lake = empty area" → vùng xanh nhạt giữa; "deeper" → ô xanh đậm nhất; "small hole
@@ -494,7 +772,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   của mọi cell tính bằng một lượt duyệt theo chiều rộng xuất phát đồng thời từ mọi cell trống.
 - Tổng kết: Độ sâu cho biết cell nằm giữa hay sát mép vùng có mạng.
 
-### 38. Chia cụm theo trục: trục giữa
+### 60. Chia cụm theo trục: trục giữa
 <img src="figures/axis-s3-middle-axis-kego200.png" width="300">
 
 - Hình: `axis-s3-middle-axis-kego200.png`, ba ô. Nhãn dưới ba ô: "local depth maxima", "after thinning", "after pruning". Chú thích có mũi
@@ -508,7 +786,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   quanh hồ thay vì bay ngang qua.
 - Tổng kết: Trục giữa là bộ khung rộng một cell của vùng có mạng.
 
-### 39. Chia cụm theo trục: thân chính, nhánh và làn
+### 61. Chia cụm theo trục: thân chính, nhánh và làn
 <img src="figures/sl-crop-axis-s4-trunk.png" width="200">
 
 - Hình: `sl-crop-axis-s4-trunk.png` (ô trái của `axis-s4-trunk-kego200.png`). Chú thích có mũi tên: "trunk" → nét đen đậm; "tour start" → chấm xanh lá; "far end" →
@@ -521,7 +799,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   mọi phần trục quá khoảng lệch ngang tối đa thì quét xa nhất hai lần trong vùng đó để thêm một làn, rồi nối làn vào trục.
 - Tổng kết: Thân chính bắt đầu ở đầu gần BS và chạy suốt vùng có mạng.
 
-### 40. Chia cụm theo trục: tour ước lượng
+### 62. Chia cụm theo trục: tour ước lượng
 <img src="figures/axis-s5-tour-kego200.png" width="200">
 
 - Hình: `axis-s5-tour-kego200.png`. Chú thích có mũi tên: "tour start" → chấm xanh lá; "tour end" → chấm đỏ; "transit, not part of any
@@ -534,7 +812,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   rẽ làm trơn bằng cung tròn theo bán kính quay của UAV. Đoạn đi lại chỉ là quãng chuyển, không thuộc cụm nào.
 - Tổng kết: Tour ước lượng chỉ dùng để chia cụm; pha 1 vẫn tính đường bay thật.
 
-### 41. Chia cụm theo trục: chiếu cell lên tour
+### 63. Chia cụm theo trục: chiếu cell lên tour
 <img src="figures/axis-s6-projection-kego200.png" width="200">
 
 - Hình: `axis-s6-projection-kego200.png`. Chú thích: "colour = position along the tour, start (yellow) to end (blue)"; mũi tên "axis cells
@@ -547,7 +825,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   gắn với cell trục đứng trước trên tour.
 - Tổng kết: Bài chia cụm hai chiều thành bài cắt một đường.
 
-### 42. Chia cụm theo trục: cắt tour bằng quy hoạch động
+### 64. Chia cụm theo trục: cắt tour bằng quy hoạch động
 <img src="figures/axis-s7-dp-cut-kego200.png" width="300">
 
 - Hình: `axis-s7-dp-cut-kego200.png`, hai ô. Chú thích ô trái: "cut at a narrowing" → chấm xanh dương; "cut at a sharp turn" → chấm cam. Ô
@@ -561,7 +839,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   vùng trống hay cỡ lệch trung bình; điểm cắt được thưởng khi rơi vào chỗ thắt giữa hai hồ hay chỗ tour đổi hướng gấp.
 - Tổng kết: Một lượt quy hoạch động chọn cùng lúc chỗ cắt và chuỗi CH.
 
-### 43. Chia cụm theo trục: sửa liền và cân lại
+### 65. Chia cụm theo trục: sửa liền và cân lại
 <img src="figures/axis-s8-repair-algonquin816.png" width="300">
 
 - Hình: `axis-s8-repair-algonquin816.png`, hai ô. Nhãn dưới hai ô: "after dynamic programming", "after rebalancing". Chú thích có mũi tên:
@@ -574,7 +852,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   LoRa.
 - Tổng kết: Sau bước này mọi cụm liền trên đồ thị cặp CGW.
 
-### 44. Chia cụm theo trục: chốt CH và chuỗi LoRa
+### 66. Chia cụm theo trục: chốt CH và chuỗi LoRa
 <img src="figures/axis-s9-final-ch-kego200.png" width="200">
 
 - Hình: `axis-s9-final-ch-kego200.png`. Chú thích có mũi tên: "larger star = more relay load" → sao to nhất; "LoRa chain" → nét liền;
@@ -589,7 +867,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
 
 ## Phần 6. Pha 0, layer 2: AI node (19 slide)
 
-### 45. Tổng quan layer 2
+### 67. Tổng quan layer 2
 <img src="figures/sl-l2-overview.png" width="300">
 
 - Hình: `sl-l2-overview.png`.
@@ -602,7 +880,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   các phương án.
 - Tổng kết: Thuật toán 3 là thước đo chung của thuật toán 1 và 2.
 
-### 46. Luồng bản ghi và điểm nóng
+### 68. Luồng bản ghi và điểm nóng
 <img src="figures/ai1-s3-scored-kego200.png" width="200">
 
 - Hình: `ai1-s3-scored-kego200.png`. Chú thích có mũi tên: "AI cell" → sao trắng; "region of one AI cell" → một vùng màu; "15 most loaded
@@ -615,7 +893,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   chứa node đó; nhánh nóng là các cell có luồng đi qua node đó. Ngân sách năng lượng là mức tối đa node tốn nhất được tiêu trong một năm.
 - Tổng kết: Đỉnh năng lượng của mạng nằm ở cửa vào AI cell.
 
-### 47. Thuật toán 1: các bước
+### 69. Thuật toán 1: các bước
 <img src="figures/sl-alg1-flow.png" width="300">
 
 - Hình: `sl-alg1-flow.png`.
@@ -628,7 +906,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   một năm của node tốn nhất.
 - Tổng kết: Số AI cell bắt đầu từ mức tối thiểu và chỉ tăng khi năng lượng đòi hỏi.
 
-### 48. Thuật toán 1: tầm 5 chặng
+### 70. Thuật toán 1: tầm 5 chặng
 <img src="figures/ai1-s1-ranges-kego200.png" width="200">
 
 - Hình: `ai1-s1-ranges-kego200.png`. Chú thích có mũi tên: "range of the cell reaching the fewest cells" → viền xanh dương; "range of the cell
@@ -640,7 +918,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   trong tầm. Đồ thị bị hồ hay cặp thiếu CGW cắt thành nhiều mảnh thì bước 2 làm riêng từng mảnh.
 - Tổng kết: Tầm của các cell là đầu vào của bài phủ.
 
-### 49. Thuật toán 1: bộ phủ, bản heuristic
+### 71. Thuật toán 1: bộ phủ, bản heuristic
 <img src="figures/sl-crop-ai1-s2-heuristic.png" width="200">
 
 - Hình: `sl-crop-ai1-s2-heuristic.png` (ô trái của `ai1-s2-covers-kego200.png`). Chú thích có mũi tên: "darker = AI cell in more of the 8 covers" → ô tím đậm;
@@ -654,7 +932,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   cần một AI cell riêng.
 - Tổng kết: Bản heuristic cho 8 bộ phủ và một cận dưới, không cần bộ giải.
 
-### 50. Thuật toán 1: bộ phủ, bản bộ giải
+### 72. Thuật toán 1: bộ phủ, bản bộ giải
 <img src="figures/sl-crop-ai1-s2-solver.png" width="200">
 
 - Hình: `sl-crop-ai1-s2-solver.png` (ô phải của `ai1-s2-covers-kego200.png`), cùng chú thích như slide trước.
@@ -666,7 +944,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   heuristic. Bộ tiếp theo có thêm ràng buộc cấm chọn lại quá số AI cell trừ 2 trong bộ vừa có, giữ đúng số AI cell, giải lại tới khi đủ 8 bộ.
 - Tổng kết: Bản bộ giải cho số AI cell tối thiểu, heuristic làm phương án dự phòng.
 
-### 51. Thuật toán 1: chấm thật và đổi chỗ
+### 73. Thuật toán 1: chấm thật và đổi chỗ
 <img src="figures/ai1-s4-swap-kego200.png" width="300">
 
 - Hình: `ai1-s4-swap-kego200.png`, hai ô. Nhãn dưới hai ô: "before swap", "after swap". Chú thích có mũi tên: "hot AI cell" → vòng xanh ô trái;
@@ -679,7 +957,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   AI cell nóng có thể sang chỗ khác; lặp tối đa 3 vòng.
 - Tổng kết: Số AI cell giữ nguyên, chỉ dời chỗ để hạ điểm nóng.
 
-### 52. Thuật toán 1: thêm AI cell vào nhánh nóng
+### 74. Thuật toán 1: thêm AI cell vào nhánh nóng
 <img src="figures/ai1-s6-add-kego200.png" width="300">
 
 - Hình: `ai1-s6-add-kego200.png`, hai ô. Nhãn dưới hai ô: "hot branch", "after adding one AI cell". Chú thích có mũi tên: "redder = more flow
@@ -691,7 +969,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   node tốn nhất nhất, thêm thử từng cell làm AI cell mới và chấm thật, giữ cell làm node tốn nhất thấp nhất. Sau đó quay lại bước 4 với bộ mới.
 - Tổng kết: AI cell mới cắt bớt luồng đang dồn vào node tốn nhất.
 
-### 53. Thuật toán 1: vòng lặp tới ngân sách
+### 75. Thuật toán 1: vòng lặp tới ngân sách
 <img src="figures/ai1-s5-budget-kego200-labelled.png" width="240">
 
 - Hình: `ai1-s5-budget-kego200-labelled.png`. Chú thích có mũi tên: "budget" → nét đứt đỏ; "solver version" → đường đen; "heuristic version" →
@@ -703,7 +981,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   AI cell. Bản bộ giải bắt đầu từ 6 AI cell và đạt ngân sách ở 9; bản heuristic bắt đầu từ 7 và đạt ở 10.
 - Tổng kết: Vòng lặp tăng dần số AI cell cho tới khi năng lượng nằm trong ngân sách.
 
-### 54. Thuật toán 1: bộ AI cell trả về
+### 76. Thuật toán 1: bộ AI cell trả về
 <img src="figures/ai1-s7-final-kego200.png" width="300">
 
 - Hình: `ai1-s7-final-kego200.png`, hai ô. Chú thích ô trái: "AI cell from the minimum cover" → sao trắng; "added or moved AI cell" → sao đen.
@@ -716,7 +994,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   ở đó kiêm CH.
 - Tổng kết: Đầu ra là tập AI cell, lý do dừng và mức dự phòng của từng AI cell.
 
-### 55. Thuật toán 2: ràng buộc liền vùng
+### 77. Thuật toán 2: ràng buộc liền vùng
 <img src="figures/sl-contiguity.png" width="300">
 
 - Hình: `sl-contiguity.png`.
@@ -727,7 +1005,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   mảnh, và từ mỗi cell có một đường ngắn nhất tới AI cell nằm trọn trong vùng, bản ghi không phải đi qua vùng khác.
 - Tổng kết: Ràng buộc liền vùng giữ đường đi của bản ghi trong vùng của nó.
 
-### 56. Thuật toán 2: lựa chọn của mỗi cell
+### 78. Thuật toán 2: lựa chọn của mỗi cell
 <img src="figures/as-s1-options-kego200.png" width="200">
 
 - Hình: `as-s1-options-kego200.png`. Chú thích có mũi tên: "only one AI cell within 5 hops" → ô đỏ nhạt; "two or more" → ô xanh lá đậm; "AI cell"
@@ -739,7 +1017,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   lựa chọn là chỗ hai bước sau được quyết định.
 - Tổng kết: Phần quyết định của bài gán nằm ở vùng giáp ranh giữa các AI cell.
 
-### 57. Thuật toán 2: cân tải
+### 79. Thuật toán 2: cân tải
 <img src="figures/as-s2-balance-kego200.png" width="200">
 
 - Hình: `as-s2-balance-kego200.png`. Chú thích có mũi tên: "region of one AI cell" → một vùng màu; "larger star = more devices sent to it" → sao
@@ -748,10 +1026,10 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   - MILP thứ nhất: AI cell nhận nhiều thiết bị nhất nhận ít nhất
   - Giữ ràng buộc liền vùng
 - Chữ nhỏ: Mỗi cặp cell và AI cell lựa chọn có một biến 0 hay 1, thêm một biến là tải lớn nhất. Mỗi cell gán đúng một AI cell; tổng thiết bị gán
-  cho mỗi AI cell không quá tải lớn nhất; ràng buộc liền vùng như slide trước. Mục tiêu là tải lớn nhất nhỏ nhất, sai số chấp nhận 1 %.
+  cho mỗi AI cell không quá tải lớn nhất; ràng buộc liền vùng như ở slide ràng buộc liền vùng. Mục tiêu là tải lớn nhất nhỏ nhất, sai số chấp nhận 1 %.
 - Tổng kết: Vùng cân về số thiết bị.
 
-### 58. Thuật toán 2: rút ngắn đường
+### 80. Thuật toán 2: rút ngắn đường
 <img src="figures/as-s3-shortest-kego200.png" width="200">
 
 - Hình: `as-s3-shortest-kego200.png`. Chú thích có mũi tên: "cell changed region vs. the previous step" → ô gạch đỏ.
@@ -762,7 +1040,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   đường về AI cell ngắn nhất tính theo số thiết bị. Bộ giải không ra lời giải thì giữ lời giải của MILP thứ nhất.
 - Tổng kết: Trong các cách gán cân như nhau, giữ cách có đường ngắn nhất.
 
-### 59. Thuật toán 2: vòng theo năng lượng
+### 81. Thuật toán 2: vòng theo năng lượng
 <img src="figures/as-s4-rounds-kego200-labelled.png" width="300">
 
 - Hình: `as-s4-rounds-kego200.png`, bản không chữ cho ô phải; ô trái (đường năng lượng qua các vòng) dùng bản có nhãn hoặc thêm nhãn trục bằng
@@ -775,7 +1053,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   vòng giữ cách gán có node tốn nhất thấp nhất trong 5 cách, gồm cách ban đầu.
 - Tổng kết: Cách gán chuyển dần từ cân thiết bị sang cân năng lượng.
 
-### 60. Thuật toán 3: tốc độ sinh bản ghi
+### 82. Thuật toán 3: tốc độ sinh bản ghi
 <img src="figures/co-s1-rates-kego200.png" width="200">
 
 - Hình: `co-s1-rates-kego200.png`. Chú thích: "darker orange = more frames per second"; mũi tên "AI cell" → sao.
@@ -786,7 +1064,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   khung 99 B của 802.15.4. Cộng theo thiết bị ra số khung mỗi giây của từng cell.
 - Tổng kết: Cell càng nhiều thiết bị thì sinh càng nhiều khung.
 
-### 61. Thuật toán 3: đường đi cấp cell
+### 83. Thuật toán 3: đường đi cấp cell
 <img src="figures/co-s2-cell-paths-kego200.png" width="200">
 
 - Hình: `co-s2-cell-paths-kego200.png`. Chú thích có mũi tên: "next cell towards the AI cell, width = flow carried" → nét đen dày; "AI cell" → sao.
@@ -797,7 +1075,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   vòng, cell mang nhiều luồng chọn trước, và chọn cell kế tiếp đang mang ít luồng nhất, nên luồng vào AI cell chia đều trên các cặp CGW của nó.
 - Tổng kết: Luồng vào AI cell được chia qua nhiều cửa.
 
-### 62. Thuật toán 3: đường đi cấp node
+### 84. Thuật toán 3: đường đi cấp node
 <img src="figures/co-s3-node-paths-kego200.png" width="180">
 
 - Hình: `co-s3-node-paths-kego200.png`. Chú thích có mũi tên: "hop used, width = transmissions" → nét đen dày; "CGW" → ô vuông đen; "AI node" →
@@ -809,7 +1087,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   Liên kết có ETX e tốn e lần truyền mỗi khung, nên đường đi tính cả phát lại.
 - Tổng kết: Mỗi node biết mình phát và nhận bao nhiêu khung.
 
-### 63. Thuật toán 3: năng lượng và thời gian bận
+### 85. Thuật toán 3: năng lượng và thời gian bận
 <img src="figures/co-s4-energy-kego200.png" width="300">
 
 - Hình: `co-s4-energy-kego200.png`, hai ô. Chú thích ô trái: "redder and larger = more energy" → chấm đỏ to; "most loaded device" → vòng đen. Ô
@@ -821,7 +1099,7 @@ Bản đồ và mạng thiết bị là đầu vào cố định của bài, chu
   CC2652P. Mỗi môi trường, tức một cell hay một cặp CGW, bận một khoảng cố định cho mỗi lần truyền; cộng lại ra phần thời gian kênh bận.
 - Tổng kết: Thuật toán 3 trả năng lượng từng node và độ bận từng môi trường.
 
-### 64. Luồng các thuật toán pha 0
+### 86. Luồng các thuật toán pha 0
 <img src="figures/sl-p0-pipeline.png" width="320">
 
 - Hình: `sl-p0-pipeline.png`.

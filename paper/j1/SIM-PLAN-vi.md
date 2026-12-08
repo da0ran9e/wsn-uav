@@ -256,3 +256,14 @@ Mỗi bước N2–N5 là vài trăm tới hơn một nghìn dòng C++; đây l�
 - Q3. Thuật toán tập trung: BS gọi đúng mã Python hiện có tại thời điểm mô phỏng (giữ nguyên logic, gói tin vẫn mô phỏng đủ), hay viết lại
   bằng C++ (MILP cần thêm bộ giải C++).
 - Q4. MAC lúc dựng mạng: CSMA/CA không chia khe của lr-wpan với tham số mặc định theo chuẩn, hay một lịch khởi động trên `slot-mac`.
+
+### 10.5 Quyết định (chatlog mục 497)
+
+- Làm hết N0–N6 rồi mới báo cáo; N7 (pha 2) chờ pha 1 trên bản đồ rừng.
+- LoRa dùng module `lorawan` của signetlabdei: dùng PHY, kênh và mô hình nhiễu của module; phần MAC điểm tới điểm cho CH chuyển tiếp nhiều
+  chặng và BS viết trong module của repo, không sửa mã của `lorawan`.
+- Thuật toán tập trung (chia cụm theo trục, chọn AI cell, gán cell phụ thuộc, chi phí hợp tác) viết lại bằng C++ trong module của repo;
+  MILP giải bằng HiGHS, bộ giải mà `scipy.optimize.milp` đang dùng, để bản C++ và bản Python cho cùng nghiệm khi cùng đầu vào.
+- MAC lúc dựng mạng là CSMA/CA không chia khe của lr-wpan, tham số mặc định theo chuẩn.
+- Kiểm tương đương: mỗi phần C++ chạy lại trên đúng đầu vào mà bản Python dùng và so đầu ra từng byte; phần giao thức trên ns-3 ghi lại
+  dữ liệu mỗi node có lúc quyết định, để chạy lại phần tính của bản Python trên đúng dữ liệu đó và so kết quả.

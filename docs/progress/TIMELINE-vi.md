@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Công việc theo mốc thời gian
 
@@ -21,6 +21,7 @@ kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 b�
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 08/12 | 494 | Thêm phần phân tích từng pha và layer vào bản nội dung slide, vẽ sơ đồ bằng code | 64 slide; thêm 11 slide pha và layer (câu hỏi nghiên cứu, bài con, bài toán tổng quát, hình); dựng cell, chọn CH phân tán và layer 2 dùng hình từng bước của mục 493; 23 sơ đồ và hình cắt mới sinh bằng `fig_slides_1208.py`; bộ slide chưa dựng lại, chờ duyệt bản nội dung | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md), [script](../../paper/j1/analysis/fig_slides_1208.py) |
 | 07/12 | 493 | Chạy lại các thuật toán còn lại của pha 0, hình từng bước | dựng cell (6 hình), chọn CH phân tán (7), gán cell phụ thuộc (4), chi phí hợp tác (4) trên Kẻ Gỗ 200; đầu ra giống từng byte lần trước; node tốn nhất 9,66 kJ một năm với 9 AI cell mới | [P0-DEV](../../paper/j1/P0-DEV-vi.md) mục 10, [log](../../logs/2026-12-07_1620-p0-steps/README.md) |
 | 07/12 | 492 | Viết lại bản nội dung slide theo góp ý | 51 slide: bối cảnh, bài toán từ tổng quát xuống ba pha và layer, kịch bản bản đồ, layer 1 (dựng cell, chọn CH phân tán, chia cụm theo trục) và layer 2 (ba thuật toán) từng bước; mỗi slide có chữ chính, chữ nhỏ, câu tổng kết; 13 sơ đồ cần vẽ mới | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md) |
 | 07/12 | 491 | Bản nội dung từng slide trước khi làm lại bộ slide | 33 slide, mỗi slide một ý, một hình chính, tối đa ba dòng chữ; 27 slide có hình sẵn, 4 hình đề xuất vẽ thêm | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md) |

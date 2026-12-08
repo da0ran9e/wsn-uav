@@ -500,3 +500,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 492 | 2026-12-07 | yêu cầu · sửa outline slide: tiêu đề tổng quát, câu tổng kết cuối slide, cả ba pha, chữ nhỏ mô tả đầy đủ, vẽ lại sơ đồ, chú thích tiếng Anh, chỉ mô tả thuật toán đã làm | [2026-12](2026-12.md) |
 | 493 | 2026-12-07 | yêu cầu · chạy lại các thuật toán còn lại của pha 0, báo cáo kèm hình từng bước | [2026-12](2026-12.md) |
 | 494 | 2026-12-08 | yêu cầu · thêm slide phân tích từng pha, từng layer; đưa hình từng bước của phiên cài đặt vào bài; vẽ thêm hình bằng code, giữ mã | [2026-12](2026-12.md) |
+| 495 | 2026-12-08 | yêu cầu · cài đặt thuật toán điều khiển đường bay xác minh ở pha 2, tìm theo mục tiêu có trọng số đến dần | [2026-12](2026-12.md) |

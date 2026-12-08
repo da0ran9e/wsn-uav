@@ -1,0 +1,260 @@
+#include "p0-mesh.h"
+
+#include "ns3/lr-wpan-mac.h"
+#include "ns3/mac16-address.h"
+#include "ns3/packet.h"
+#include "ns3/simulator.h"
+
+#include <algorithm>
+
+namespace ns3
+{
+namespace wsnp0
+{
+
+namespace
+{
+const uint16_t PAN = 0x0a0a;
+const uint8_t T_MESH = 0x20;
+
+struct Head
+{
+    uint8_t kind;
+    int from;
+    int seq;
+    int target;
+    int frag;
+    int nfrag;
+    std::vector<p0::Hex> path;
+    size_t dataAt;
+};
+
+Head
+Parse(const std::vector<uint8_t>& f)
+{
+    Head h;
+    size_t i = 1;
+    h.kind = f[i++];
+    h.from = f[i] | (f[i + 1] << 8);
+    i += 2;
+    h.seq = f[i] | (f[i + 1] << 8);
+    i += 2;
+    h.target = f[i] | (f[i + 1] << 8);
+    i += 2;
+    h.frag = f[i++];
+    h.nfrag = f[i++];
+    int pl = f[i++];
+    for (int k = 0; k < pl; ++k)
+    {
+        h.path.push_back(p0::Hex{static_cast<int8_t>(f[i]), static_cast<int8_t>(f[i + 1])});
+        i += 2;
+    }
+    h.dataAt = i;
+    return h;
+}
+} // namespace
+
+MeshNet::MeshNet(const std::vector<CellsNet::NodeRoutes>& routes,
+                 const std::vector<Ptr<lrwpan::LrWpanNetDevice>>& devs,
+                 int payload,
+                 int retries,
+                 uint64_t seed)
+    : m_routes(routes),
+      m_devs(devs),
+      m_payload(payload),
+      m_retries(retries),
+      m_rng(p0::Mix(seed ^ 0x3e54ULL)),
+      m_handle(devs.size(), 200)
+{
+    for (size_t i = 0; i < devs.size(); ++i)
+    {
+        int me = static_cast<int>(i);
+        Ptr<lrwpan::LrWpanMac> mac = devs[i]->GetMac();
+        mac->SetMcpsDataIndicationCallback(
+            lrwpan::McpsDataIndicationCallback([this, me](lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk) {
+                OnReceive(me, prm, pk);
+            }));
+        mac->SetMcpsDataConfirmCallback(
+            lrwpan::McpsDataConfirmCallback([this, me](lrwpan::McpsDataConfirmParams prm) { OnConfirm(me, prm); }));
+    }
+}
+
+double
+MeshNet::Uniform(double lo, double hi)
+{
+    m_rng += 0x9e3779b97f4a7c15ULL;
+    return lo + (hi - lo) * ((p0::Mix(m_rng) >> 11) * 0x1.0p-53);
+}
+
+void
+MeshNet::Send(int from, const std::vector<p0::Hex>& path, int target, uint8_t kind, const std::vector<uint8_t>& bytes)
+{
+    NS_ASSERT_MSG(!bytes.empty(), "a mesh message holds at least one byte");
+    ++m_st.msgsSent;
+    int seq = m_seq[from]++ & 0xffff;
+    m_sentAt[{from, seq}] = Simulator::Now().GetSeconds();
+    size_t head = 10 + 2 * path.size();
+    size_t room = m_payload - head;
+    int nfrag = std::max<int>(1, static_cast<int>((bytes.size() + room - 1) / room));
+    for (int f = 0; f < nfrag; ++f)
+    {
+        std::vector<uint8_t> fr{T_MESH,
+                                kind,
+                                static_cast<uint8_t>(from & 0xff),
+                                static_cast<uint8_t>(from >> 8),
+                                static_cast<uint8_t>(seq & 0xff),
+                                static_cast<uint8_t>(seq >> 8),
+                                static_cast<uint8_t>(target & 0xff),
+                                static_cast<uint8_t>(target >> 8),
+                                static_cast<uint8_t>(f),
+                                static_cast<uint8_t>(nfrag),
+                                static_cast<uint8_t>(path.size())};
+        for (const auto& h : path)
+        {
+            fr.push_back(static_cast<uint8_t>(static_cast<int8_t>(h.q)));
+            fr.push_back(static_cast<uint8_t>(static_cast<int8_t>(h.r)));
+        }
+        size_t a = f * room, b = std::min(bytes.size(), a + room);
+        fr.insert(fr.end(), bytes.begin() + a, bytes.begin() + b);
+        ++m_st.fragsSent;
+        Forward(from, fr);
+    }
+}
+
+void
+MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
+{
+    Head h = Parse(fr);
+    const auto& rt = m_routes[v];
+    const p0::Hex dest = h.path.back();
+    auto deliverHere = [&]() {
+        auto& slot = m_reasm[{h.from, h.seq, h.target}];
+        if (slot.second.empty())
+        {
+            slot.second.resize(h.nfrag);
+        }
+        if (!slot.second[h.frag].empty())
+        {
+            return;
+        }
+        slot.second[h.frag] = std::vector<uint8_t>(fr.begin() + h.dataAt, fr.end());
+        if (++slot.first == static_cast<size_t>(h.nfrag))
+        {
+            std::vector<uint8_t> all;
+            for (const auto& part : slot.second)
+            {
+                all.insert(all.end(), part.begin(), part.end());
+            }
+            ++m_st.msgsDelivered;
+            auto it = m_sentAt.find({h.from, h.seq});
+            if (it != m_sentAt.end())
+            {
+                m_st.maxDelayS = std::max(m_st.maxDelayS, Simulator::Now().GetSeconds() - it->second);
+            }
+            if (m_deliver)
+            {
+                m_deliver(h.kind, h.path.front(), v, all);
+            }
+        }
+    };
+    auto drop = [&]() { ++m_st.droppedNoRoute; };
+    if (v == h.target)
+    {
+        return deliverHere();
+    }
+    if (rt.cell == dest)
+    {
+        auto it = rt.next.find(h.target);
+        if (it != rt.next.end() && it->second >= 0 && it->second != v)
+        {
+            return Unicast(v, it->second, fr, 0);
+        }
+        if (v == rt.cl)
+        {
+            return deliverHere();  // no route toward the target: the CL takes the message
+        }
+        auto jt = rt.next.find(rt.cl);
+        if (rt.cl < 0 || jt == rt.next.end() || jt->second < 0)
+        {
+            return drop();
+        }
+        return Unicast(v, jt->second, fr, 0);
+    }
+    auto pos = std::find(h.path.begin(), h.path.end(), rt.cell);
+    if (pos == h.path.end() || pos + 1 == h.path.end())
+    {
+        return drop();
+    }
+    auto gw = rt.cgw.find(*(pos + 1));
+    if (gw == rt.cgw.end())
+    {
+        return drop();
+    }
+    if (gw->second.first == v)
+    {
+        return Unicast(v, gw->second.second, fr, 0);
+    }
+    auto it = rt.next.find(gw->second.first);
+    if (it == rt.next.end() || it->second < 0)
+    {
+        return drop();
+    }
+    Unicast(v, it->second, fr, 0);
+}
+
+void
+MeshNet::Unicast(int v, int dst, const std::vector<uint8_t>& fr, int tries)
+{
+    uint8_t hd = m_handle[v]++;
+    m_pending[{v, hd}] = Pending{dst, fr, tries};
+    lrwpan::McpsDataRequestParams p;
+    p.m_srcAddrMode = lrwpan::SHORT_ADDR;
+    p.m_dstAddrMode = lrwpan::SHORT_ADDR;
+    p.m_dstPanId = PAN;
+    p.m_dstAddr = Mac16Address(static_cast<uint16_t>(dst + 1));
+    p.m_txOptions = lrwpan::TX_OPTION_ACK;
+    p.m_msduHandle = hd;
+    m_devs[v]->GetMac()->McpsDataRequest(p, Create<Packet>(fr.data(), fr.size()));
+    ++(tries ? m_st.framesResent : m_st.framesData);
+    m_st.bytesSent += fr.size();
+}
+
+void
+MeshNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
+{
+    auto it = m_pending.find({me, prm.m_msduHandle});
+    if (it == m_pending.end())
+    {
+        return;
+    }
+    Pending pd = it->second;
+    m_pending.erase(it);
+    if (prm.m_status == lrwpan::MacStatus::SUCCESS)
+    {
+        return;
+    }
+    if (pd.tries < m_retries)
+    {
+        double hi = 0.05 * (1 << std::min(pd.tries, 6));
+        Simulator::Schedule(Seconds(Uniform(0.01, hi)), &MeshNet::Unicast, this, me, pd.dst, pd.bytes, pd.tries + 1);
+    }
+    else
+    {
+        ++m_st.droppedRetries;
+    }
+}
+
+void
+MeshNet::OnReceive(int me, lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk)
+{
+    std::vector<uint8_t> b(pk->GetSize());
+    pk->CopyData(b.data(), b.size());
+    if (b.size() < 11 || b[0] != T_MESH)
+    {
+        return;
+    }
+    Forward(me, b);
+}
+
+} // namespace wsnp0
+} // namespace ns3

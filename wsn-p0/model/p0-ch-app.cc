@@ -6,6 +6,8 @@
 #include "ns3/simulator.h"
 
 #include <algorithm>
+#include <deque>
+#include <iostream>
 #include <set>
 
 namespace ns3
@@ -141,7 +143,48 @@ ChNet::DoRound(size_t k)
 void
 ChNet::SendMsg(const p0::ChMsg& m)
 {
-    std::vector<p0::Hex> path = m_ag.Route(m);
+    std::vector<p0::Hex> path = m.path.empty() ? m_ag.Route(m) : m.path;
+    // a path the sender's knowledge cannot give (a cell it believes is the border of the target cluster has moved and does
+    // not know its new tree yet): the shortest path of cells instead, as a cell-level routing table would give it
+    bool valid = !path.empty() && path.front() == m.from && path.back() == m.to;
+    for (size_t k = 0; valid && k + 1 < path.size(); ++k)
+    {
+        const auto& nb = m_in.adj.at(path[k]);
+        valid = std::find(nb.begin(), nb.end(), path[k + 1]) != nb.end();
+    }
+    if (!valid)
+    {
+        ++m_st.rerouted;
+        std::map<p0::Hex, p0::Hex> par{{m.from, m.from}};
+        std::deque<p0::Hex> todo{m.from};
+        while (!todo.empty() && !par.count(m.to))
+        {
+            p0::Hex h = todo.front();
+            todo.pop_front();
+            for (const auto& g : m_in.adj.at(h))
+            {
+                if (!par.count(g))
+                {
+                    par[g] = h;
+                    todo.push_back(g);
+                }
+            }
+        }
+        path.clear();
+        if (par.count(m.to))
+        {
+            for (p0::Hex h = m.to; h != m.from; h = par.at(h))
+            {
+                path.push_back(h);
+            }
+            path.push_back(m.from);
+            std::reverse(path.begin(), path.end());
+        }
+        else
+        {
+            path = {m.from, m.to};
+        }
+    }
     std::vector<uint8_t> bytes = m.Encode();
     int seq = m_seq[m.from]++;
     size_t head = 10 + 2 * path.size();
@@ -177,7 +220,20 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
     Head h = Parse(fr);
     const auto& rt = m_routes[v];
     const p0::Hex dest = h.path.back();
-    auto drop = [&]() { ++m_st.fragsDropped; };
+    auto dropWhy = [&](int why) {
+        ++m_st.fragsDropped;
+        ++m_st.droppedNoRoute;
+        if (m_st.droppedNoRoute <= 12)
+        {
+            std::cerr << "CH frame dropped (" << why << ") at node " << v << " cell " << rt.cell.q << "," << rt.cell.r
+                      << " cl " << rt.cl << " path";
+            for (const auto& c : h.path)
+            {
+                std::cerr << " " << c.q << "," << c.r;
+            }
+            std::cerr << "\n";
+        }
+    };
     if (rt.cell == dest)
     {
         if (rt.cl == v)
@@ -214,19 +270,19 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
         auto it = rt.next.find(rt.cl);
         if (rt.cl < 0 || it == rt.next.end() || it->second < 0)
         {
-            return drop();
+            return dropWhy(1);
         }
         return Unicast(v, it->second, fr, 0);
     }
     auto pos = std::find(h.path.begin(), h.path.end(), rt.cell);
     if (pos == h.path.end() || pos + 1 == h.path.end())
     {
-        return drop();
+        return dropWhy(2);
     }
     auto gw = rt.cgw.find(*(pos + 1));
     if (gw == rt.cgw.end())
     {
-        return drop();
+        return dropWhy(3);
     }
     if (gw->second.first == v)
     {
@@ -235,7 +291,7 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
     auto it = rt.next.find(gw->second.first);
     if (it == rt.next.end() || it->second < 0)
     {
-        return drop();
+        return dropWhy(4);
     }
     Unicast(v, it->second, fr, 0);
 }
@@ -270,9 +326,11 @@ ChNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     {
         return;
     }
+    ++m_st.macFailures;
     if (pd.tries < m_c.retries)
     {
-        Simulator::Schedule(Seconds(Uniform(0.05, 0.3)), &ChNet::Unicast, this, me, pd.dst, pd.bytes, pd.tries + 1);
+        double hi = 0.05 * (1 << std::min(pd.tries, 6));
+        Simulator::Schedule(Seconds(Uniform(0.01, hi)), &ChNet::Unicast, this, me, pd.dst, pd.bytes, pd.tries + 1);
     }
     else
     {

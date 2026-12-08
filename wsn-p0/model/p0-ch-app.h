@@ -26,8 +26,8 @@ namespace wsnp0
 
 struct ChNetConfig
 {
-    double roundS{10.0};
-    int retries{4};         ///< resends after the MAC gives up
+    double roundS{15.0};
+    int retries{30};        ///< resends after the MAC gives up, after U(0, 0.05 x 2^min(k, 6)) s for the k-th
     int payload{100};
 };
 
@@ -36,6 +36,9 @@ struct ChNetStats
     std::map<std::string, uint64_t> frames;  ///< "data", "resend"
     uint64_t fragsSent{0};
     uint64_t fragsDropped{0};    ///< gave up after every resend, or no route
+    uint64_t droppedNoRoute{0};
+    uint64_t rerouted{0};        ///< messages whose sender knew no valid path, sent on the shortest cell path
+    uint64_t macFailures{0};     ///< frames the MAC gave up on (no ACK or no channel access); each is resent
     uint64_t msgsSent{0};
     uint64_t msgsDelivered{0};
     uint64_t msgsLate{0};
@@ -58,6 +61,10 @@ class ChNet
     double Start();
     p0::ChResult Result() const;
     ChNetStats Stats() const;
+    const p0::ChAgents& Agents() const
+    {
+        return m_ag;
+    }
 
   private:
     struct Pending

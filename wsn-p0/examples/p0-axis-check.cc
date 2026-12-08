@@ -4,7 +4,7 @@
 //   p0-axis-check CELLS_DIR MAP_DIR OUT_DIR --map NAME [--seed 1] [--size 0] ...
 //       -> OUT_DIR/<map>-axis.json, <map>-axis-clusters.csv, <map>-axis-ch.csv
 
-#include "p0-axis-logic.h"
+#include "../model/p0-axis-logic.h"
 
 #include <cstdlib>
 #include <fstream>

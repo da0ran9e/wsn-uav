@@ -1,5 +1,7 @@
 #include "p0-cells-app.h"
 
+#include "p0-table.h"
+
 #include "ns3/lr-wpan-mac.h"
 #include "ns3/mac16-address.h"
 #include "ns3/packet.h"
@@ -1057,6 +1059,10 @@ CellsNet::Routes() const
         {
             dests.insert(pr.first);
         }
+        if (n.chPick >= 0)
+        {
+            dests.insert(n.chPick);  // the CH node, for the reports of phase 0
+        }
         for (int dst : dests)
         {
             auto ki = std::find(v.J.begin(), v.J.end(), dst);
@@ -1070,6 +1076,68 @@ CellsNet::Routes() const
         }
     }
     return out;
+}
+
+p0::CellTable
+CellsNet::Table(int me) const
+{
+    const Node& n = m_nodes[me];
+    const p0::Election& v = n.view;
+    p0::CellTable t;
+    t.cell = n.cell;
+    t.nodes = v.J;
+    if (v.J.empty())
+    {
+        return t;
+    }
+    t.cl = v.J[v.cl];
+    t.chPick = n.chPick;
+    std::set<std::pair<int, p0::Hex>> cgwNodes;
+    for (const auto& [g, pr] : n.cgwOf)
+    {
+        cgwNodes.insert({pr.first, g});
+        if (!(n.cell < g))
+        {
+            continue;
+        }
+        int x = pr.first, y = pr.second;
+        double q = 0;
+        auto at = n.adv.find(x);
+        if (at != n.adv.end())
+        {
+            for (const auto& c : at->second.cross)
+            {
+                if (c.peer == y)
+                {
+                    q = Quality(x, y, c.c1, c.c2, at->second.x, at->second.y, c.px, c.py);
+                }
+            }
+        }
+        t.pairs.push_back(p0::CellTable::Pair{g, x, y, p0::QualityCode(q)});
+    }
+    t.dests.push_back(p0::CellTable::Dest{t.cl, false, n.cell});
+    for (const auto& [node, g] : cgwNodes)
+    {
+        t.dests.push_back(p0::CellTable::Dest{node, true, g});
+    }
+    for (const auto& d : t.dests)
+    {
+        std::vector<std::pair<int, int64_t>> row;
+        auto ki = std::find(v.J.begin(), v.J.end(), d.node);
+        for (size_t i = 0; i < v.J.size(); ++i)
+        {
+            if (ki == v.J.end())
+            {
+                row.emplace_back(-1, -1);
+                continue;
+            }
+            int k = ki - v.J.begin();
+            int hop = p0::Walk(v, k, i, nullptr).first;
+            row.emplace_back(hop > 0 ? v.pred[k][i] : -1, hop >= 0 ? p0::EtxCode(v.E[i][k]) : -1);
+        }
+        t.rows.push_back(row);
+    }
+    return t;
 }
 
 p0::CellsResult

@@ -13,6 +13,10 @@ build_lib(
     model/p0-cells-app.cc
     model/p0-ch-logic.cc
     model/p0-ch-app.cc
+    model/p0-ai-logic.cc
+    model/p0-axis-logic.cc
+    model/p0-table.cc
+    model/p0-mesh.cc
 
   HEADER_FILES
     model/p0-util.h
@@ -21,6 +25,11 @@ build_lib(
     model/p0-cells-app.h
     model/p0-ch-logic.h
     model/p0-ch-app.h
+    model/p0-json.h
+    model/p0-ai-logic.h
+    model/p0-axis-logic.h
+    model/p0-table.h
+    model/p0-mesh.h
 
   LIBRARIES_TO_LINK
     ${libwsn-energy}
@@ -34,3 +43,11 @@ build_lib(
 
 # The ports must round as numpy does: no fused multiply-add unless written (-march=native turns FMA on).
 target_compile_options(wsn-p0 PRIVATE -ffp-contract=off)
+
+# HiGHS 1.12.0, the MILP solver of scipy 1.17.1 (tools/ns3-setup.sh builds it into HIGHS_ROOT).
+if(NOT DEFINED HIGHS_ROOT)
+  set(HIGHS_ROOT /home/user/highs)
+endif()
+target_include_directories(wsn-p0 PRIVATE ${HIGHS_ROOT}/include/highs)
+target_link_libraries(wsn-p0 PUBLIC ${HIGHS_ROOT}/lib/libhighs.so)
+set_target_properties(wsn-p0 PROPERTIES BUILD_RPATH ${HIGHS_ROOT}/lib INSTALL_RPATH ${HIGHS_ROOT}/lib)

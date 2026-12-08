@@ -32,3 +32,29 @@ build_lib_example(
     ${libnetwork}
     ${libcore}
 )
+
+# Checks of the centralized algorithms of the BS against p0_aicells3.py (solver), p0_aiassign.py, p0_aicost.py, p0_axis.py,
+# and of the cell tables the BS rebuilds its inputs from (no packets).
+build_lib_example(
+  NAME p0-ai-check
+  SOURCE_FILES p0-ai-check.cc
+  LIBRARIES_TO_LINK
+    ${libwsn-p0}
+    ${libcore}
+)
+
+build_lib_example(
+  NAME p0-axis-check
+  SOURCE_FILES p0-axis-check.cc
+  LIBRARIES_TO_LINK
+    ${libwsn-p0}
+    ${libcore}
+)
+
+build_lib_example(
+  NAME p0-table-check
+  SOURCE_FILES p0-table-check.cc
+  LIBRARIES_TO_LINK
+    ${libwsn-p0}
+    ${libcore}
+)

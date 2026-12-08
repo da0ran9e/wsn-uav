@@ -23,6 +23,7 @@
 // Counts can be replayed from p0_cells.py --dump-counts instead of the beacons (the check of the protocol's logic).
 
 #include "p0-cells-logic.h"
+#include "p0-table.h"
 
 #include "ns3/lr-wpan-mac-base.h"
 #include "ns3/lr-wpan-net-device.h"
@@ -102,6 +103,8 @@ class CellsNet
 
     /** Every node's routes after the decisions. */
     std::vector<NodeRoutes> Routes() const;
+    /** The cell table (p0-table.h) as node `me` (the CL) computes it on its own view of its cell. */
+    p0::CellTable Table(int me) const;
 
     /** Schedule the whole timeline from now; returns the time the decisions are taken. */
     double Start();

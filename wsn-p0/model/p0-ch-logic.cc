@@ -481,7 +481,7 @@ ChAgents::Seeds(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChMsg
                 m.to = g;
                 m.key = a.best.first;
                 m.a = a.best.second;
-                out.push_back(m);
+                Emit(out, m);
             }
         }
         a.changed = false;
@@ -506,7 +506,7 @@ ChAgents::Wave(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChMsg>
             m.b = a.hasParent ? a.parent : Hex{};
             m.flag = a.hasParent;
             m.n = a.hops;
-            out.push_back(m);
+            Emit(out, m);
         }
     };
     if (r == 0 && a.seedCand)
@@ -614,7 +614,7 @@ ChAgents::Gather(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChMs
     m.a = a.mySeed;
     m.entries = a.got;
     a.got.clear();
-    out.push_back(m);
+    Emit(out, m);
 }
 
 void
@@ -673,7 +673,7 @@ ChAgents::TellSizes(Agent& s, std::vector<ChMsg>& out)
         m.to = t;
         m.a = s.me;
         m.n = s.size;
-        out.push_back(m);
+        Emit(out, m);
     }
     for (const auto& [h, p] : s.bfsParent)
     {
@@ -685,7 +685,7 @@ ChAgents::TellSizes(Agent& s, std::vector<ChMsg>& out)
             m.from = s.me;
             m.to = h;
             m.a = p;
-            out.push_back(m);
+            Emit(out, m);
             s.toldParent[h] = p;
         }
     }
@@ -840,7 +840,7 @@ ChAgents::Dissolve(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<Ch
             m.from = a.me;
             m.to = h;
             m.a = to.at(h);
-            out.push_back(m);
+            Emit(out, m);
         }
         for (auto& [A, es] : give)
         {
@@ -850,7 +850,7 @@ ChAgents::Dissolve(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<Ch
             m.to = A;
             m.a = a.me;
             m.entries = es;
-            out.push_back(m);
+            Emit(out, m);
         }
         a.isSeed = false;
         a.members.clear();
@@ -873,7 +873,7 @@ ChAgents::Dissolve(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<Ch
                     u.to = g;
                     u.a = a.me;
                     u.b = m.a;
-                    out.push_back(u);
+                    Emit(out, u);
                 }
             }
             else if (m.type == ChMsg::HANDOVER && a.isSeed)
@@ -901,7 +901,7 @@ ChAgents::Dissolve(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<Ch
                     u.to = a.mySeed;
                     u.a = m.a;
                     u.b = m.b;
-                    out.push_back(u);
+                    Emit(out, u);
                 }
             }
         }
@@ -1034,7 +1034,7 @@ ChAgents::Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChM
                 m.a = a.me;
                 m.n = a.size;
                 m.cells = picked;
-                out.push_back(m);
+                Emit(out, m);
                 break;
             }
         }
@@ -1066,7 +1066,7 @@ ChAgents::Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChM
             m.from = a.me;
             m.to = best.second;
             m.a = a.me;
-            out.push_back(m);
+            Emit(out, m);
         }
         return;
     }
@@ -1102,7 +1102,7 @@ ChAgents::Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChM
             m.from = a.me;
             m.to = h;
             m.a = a.propTo;
-            out.push_back(m);
+            Emit(out, m);
         }
         for (const Hex& h : a.propCells)
         {
@@ -1124,7 +1124,7 @@ ChAgents::Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChM
         m.to = a.propTo;
         m.a = a.me;
         m.entries = es;
-        out.push_back(m);
+        Emit(out, m);
         return;
     }
     if (k == 3)
@@ -1143,7 +1143,7 @@ ChAgents::Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChM
                     u.to = g;
                     u.a = a.me;
                     u.b = m.a;
-                    out.push_back(u);
+                    Emit(out, u);
                 }
             }
             else if (m.type == ChMsg::HANDOVER && a.isSeed)
@@ -1183,7 +1183,7 @@ ChAgents::Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChM
                     u.to = a.mySeed;
                     u.a = m.a;
                     u.b = m.b;
-                    out.push_back(u);
+                    Emit(out, u);
                 }
             }
         }
@@ -1260,7 +1260,7 @@ ChAgents::Centre(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChMs
             m.from = a.me;
             m.to = a.centre;
             m.a = a.me;
-            out.push_back(m);
+            Emit(out, m);
         }
     }
 }
@@ -1331,6 +1331,13 @@ ChAgents::Result() const
     }
     res.chCsv = ch.str();
     return res;
+}
+
+void
+ChAgents::Emit(std::vector<ChMsg>& out, ChMsg m) const
+{
+    m.path = Route(m);
+    out.push_back(std::move(m));
 }
 
 std::vector<Hex>

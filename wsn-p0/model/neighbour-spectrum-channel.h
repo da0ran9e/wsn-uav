@@ -1,6 +1,7 @@
 #ifndef WSN_P0_NEIGHBOUR_SPECTRUM_CHANNEL_H
 #define WSN_P0_NEIGHBOUR_SPECTRUM_CHANNEL_H
 
+#include "ns3/propagation-loss-model.h"
 #include "ns3/spectrum-channel.h"
 
 #include <functional>
@@ -43,6 +44,13 @@ class NeighbourSpectrumChannel : public SpectrumChannel
     void BuildNeighbours(const std::vector<std::pair<double, double>>& pos,
                          const std::function<double(uint32_t, uint32_t)>& staticLossDb,
                          double maxRangeM);
+    /** Replace the propagation loss model (the neighbour lists stay): the ideal channel of cell building gives way to the
+     * forest channel for the later stages. */
+    void SetLossModel(Ptr<PropagationLossModel> m)
+    {
+        m_propagationLoss = m;
+    }
+
     /** Mean neighbours per PHY. */
     double GetMeanNeighbours() const;
     /** Signal copies handed to receivers so far. */

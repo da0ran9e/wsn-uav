@@ -10,7 +10,7 @@
 //   p0-ai-check CELLS_DIR MAP OUT_DIR aicost   [--rho 1,5] [--fcam 0.3]
 //       reads OUT_DIR/<map>-aicells.csv and <map>-aiassign.csv -> <map>-aicost.csv and .json (p0_aicost.py)
 
-#include "p0-ai-logic.h"
+#include "../model/p0-ai-logic.h"
 
 #include <algorithm>
 #include <chrono>

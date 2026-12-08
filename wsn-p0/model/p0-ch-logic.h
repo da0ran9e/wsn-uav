@@ -85,6 +85,7 @@ struct ChMsg
     int n{0};    ///< OFFER: hops; SIZE/PROPOSE: size
     std::vector<CellEntry> entries;
     std::vector<Hex> cells;
+    std::vector<Hex> path;  ///< cells the sender routes it along, set when emitted, with what the sender knew then (not sent)
 
     std::vector<uint8_t> Encode() const;
     static ChMsg Decode(const std::vector<uint8_t>& b);
@@ -152,6 +153,8 @@ class ChAgents
     void Balance(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChMsg>& out);
     void Centre(Agent& a, int r, const std::vector<ChMsg>& in, std::vector<ChMsg>& out);
 
+    /** Route the message on what its sender knows now, then hand it out. */
+    void Emit(std::vector<ChMsg>& out, ChMsg m) const;
     void Refresh(Agent& s);
     void TellSizes(Agent& s, std::vector<ChMsg>& out);
     void Integrate(Agent& a, const std::vector<ChMsg>& in, std::vector<ChMsg>& out);

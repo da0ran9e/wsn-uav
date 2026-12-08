@@ -6,7 +6,8 @@
 //
 // WORK: a forest_map.py folder; OUT: where <map>-{nodes,cells,cgw,routes,clusters,ch}.csv and <map>-run.json go.
 // --replay: the beacon counts of p0_cells.py --dump-counts instead of the hello phase (checks the protocol's logic);
-// --ideal: every frame within reach arrives at -60 dBm (no path loss, shadowing or fading; frames still collide).
+// --ideal: during cell building every frame within reach arrives at -60 dBm (no path loss, shadowing or fading; frames still
+// collide); the later stages run on the forest channel.
 
 #include "ns3/constant-position-mobility-model.h"
 #include "ns3/core-module.h"
@@ -216,6 +217,10 @@ main(int argc, char* argv[])
         {
             return;
         }
+        if (ideal)
+        {
+            chan->SetLossModel(forest);  // the ideal channel served the replayed cell building only
+        }
         chIn.R = m.R;
         for (const auto& [h, c] : r.cl)
         {
@@ -304,6 +309,7 @@ main(int argc, char* argv[])
         js << ", \"ch\": {\"clusters\": " << chr.centreOf.size() << ", \"msgs_sent\": " << chs.msgsSent
            << ", \"msgs_delivered\": " << chs.msgsDelivered << ", \"msgs_late\": " << chs.msgsLate
            << ", \"frags_sent\": " << chs.fragsSent << ", \"frags_dropped\": " << chs.fragsDropped
+           << ", \"dropped_no_route\": " << chs.droppedNoRoute << ", \"rerouted\": " << chs.rerouted << ", \"mac_failures\": " << chs.macFailures
            << ", \"max_delay_s\": " << p0::Round(chs.maxDelayS, 2) << ", \"failed\": \"" << chs.failed << "\", \"frames\": {";
         bool f1 = true;
         for (const auto& [k, v] : chs.frames)

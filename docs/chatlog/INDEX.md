@@ -514,3 +514,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 506 | 2026-12-09 | câu hỏi · nói về bài toán phân cụm (thuật toán 1) | [2026-12](2026-12.md) |
 | 507 | 2026-12-09 | câu hỏi · bài phân cụm viết thành MILP | [2026-12](2026-12.md) |
 | 508 | 2026-12-09 | yêu cầu · hình vẽ mô tả bài chọn và gán AI cell cho slide mô hình toán | [2026-12](2026-12.md) |
+| 509 | 2026-12-09 | yêu cầu · bộ slide thử về bài chọn và gán AI cell | [2026-12](2026-12.md) |

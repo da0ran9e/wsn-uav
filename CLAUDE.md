@@ -406,6 +406,7 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   Mục 505: bài tiêu biểu của các thuật toán mới là chọn và gán AI cell dưới ngân sách năng lượng (thuật toán 2, 3 và khảo sát năng
   lượng); mô hình toán (phủ, trong tầm, giữ chính nó, liền vùng, ngân sách năng lượng) và cách tách ba tầng ở SLIDES-OUTLINE slide 30–33;
   slide bước có dòng "Trong mô hình"; sửa outline trước, deck sau.
+  Mục 509: bộ slide thử 12 slide "Chọn và gán AI cell" (artifact riêng, giao diện deck cũ), chờ người dùng xem để ghép vào bộ chính.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 - Mục 473: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI

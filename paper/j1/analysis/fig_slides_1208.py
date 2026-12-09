@@ -1921,7 +1921,68 @@ def fig_model_aicell_505():
     save(fig, "sl-model-aicell.png")
 
 
-NEW503 = [fig_model_aicell_505, fig_problem_tree_504, fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
+def fig_model_decomp_509():
+    """Ba tầng lồng nhau của bài chọn và gán AI cell (mục 505, 509): ngoài thuật toán 2, giữa thuật toán 3, trong khảo sát
+    năng lượng; mũi tên trả năng lượng node tốn nhất từ trong ra ngoài."""
+    fig, ax = new(16, 6.6)
+    box(ax, 0.25, 0.25, 15.5, 6.1, fc="#FBF1EA", ec=ACCENT, lw=2.6, r=0.25)
+    box(ax, 5.9, 1.05, 9.55, 4.3, fc="#EEEAF6", ec=STRUCT, lw=2.4, r=0.22)
+    box(ax, 10.85, 1.35, 4.3, 2.9, fc="#DCEEF4", ec=RECOG, lw=2.4, r=0.2)
+    ax.text(0.6, 5.85, "Outer: how many AI cells, and where  (Alg. 2)", fontsize=19, weight="bold", color=ACCENT,
+            va="top")
+    for k, t in enumerate(["start from a minimum cover", "(set cover, NP-hard)", "", "same number: swap the",
+                           "hot AI cell", "", "budget not met: add one", "AI cell on the hot branch"]):
+        ax.text(0.6, 4.75 - 0.42 * k, t, fontsize=15.5, color=BODY, va="top")
+    ax.text(6.2, 4.95, "Middle: assign cells to the chosen AI cells  (Alg. 3)", fontsize=17, weight="bold",
+            color=STRUCT, va="top")
+    for k, t in enumerate(["MILP on (1)-(4):", "min max devices per AI cell,", "then fewest hops", "",
+                           "energy-weighted rounds", "bring max energy back"]):
+        ax.text(6.2, 4.15 - 0.42 * k, t, fontsize=15.5, color=BODY, va="top")
+    ax.text(11.1, 3.95, "Inner: energy of every node", fontsize=16, weight="bold", color=RECOG, va="top")
+    ax.text(11.1, 3.5, "(energy survey)", fontsize=15, color=RECOG, va="top")
+    for k, t in enumerate(["cell tree in each region", "node paths, ETX", "joules per year"]):
+        ax.text(11.1, 2.85 - 0.42 * k, t, fontsize=15.5, color=BODY, va="top")
+    arrow(ax, (4.4, 3.2), (5.85, 3.2), color=INK, lw=2.4, ms=20)
+    ax.text(5.1, 3.38, "AI cells", fontsize=14, ha="center", color=INK)
+    arrow(ax, (9.6, 2.2), (10.8, 2.2), color=INK, lw=2.4, ms=20)
+    ax.text(10.2, 2.38, "assignment", fontsize=14, ha="center", color=INK)
+    red = "#C0392B"
+    ax.plot([13.0, 13.0, 2.4], [1.3, 0.62, 0.62], color=red, lw=2.4)
+    arrow(ax, (2.4, 0.62), (2.4, 1.3), color=red, lw=2.4, ms=20)
+    ax.text(7.7, 0.74, "max node energy, hot node, hot branch", fontsize=14.5, ha="center", color=red)
+    save(fig, "sl-model-decomp.png")
+
+
+def fig_model_formula_509():
+    """Khối công thức của bài chọn và gán AI cell (mục 505, 509): dữ kiện, biến, mục tiêu, ràng buộc (1)-(5), năng lượng
+    một node; cột phải là tên ngắn của từng ràng buộc."""
+    with plt.rc_context({"mathtext.fontset": "cm"}):
+        fig, ax = new(10.6, 6.6)
+        box(ax, 0.1, 0.1, 10.4, 6.4, fc=PAPER, ec=LINE, lw=1.6, r=0.2)
+        fs = 21
+        rows = [
+            (6.0, "Given", r"$G=(\mathcal{C},\mathcal{E}),\ d(c,a),\ n_c,\ H=5,\ E_{\max}$", ""),
+            (5.35, "Variables", r"$y_a\in\{0,1\},\ \ x_{ca}\in\{0,1\}$", ""),
+            (4.7, "Objective", r"$\min\ \sum_a y_a\ ,\ \ \mathrm{then}\ \ \min\ \max_v\ E_v(x)$", ""),
+            (3.95, "(1)", r"$\sum_a x_{ca}=1\quad \forall c$", "one AI cell per cell"),
+            (3.35, "(2)", r"$x_{ca}\leq y_a,\ \ x_{ca}=0\ \ \mathrm{if}\ \ d(c,a)>H$", "open, within H hops"),
+            (2.75, "(3)", r"$x_{aa}=y_a$", "keeps itself"),
+            (2.15, "(4)", r"$x_{ca}\leq \sum_{c'\in P_a(c)} x_{c'a},\ \ c\neq a$", "contiguous region"),
+            (1.55, "(5)", r"$\max_v\ E_v(x)\leq E_{\max}$", "energy budget"),
+        ]
+        for y, lab, f, note in rows:
+            ax.text(0.45, y, lab, fontsize=17, color=ACCENT, weight="bold", va="center")
+            ax.text(2.0, y, f, fontsize=fs, color=INK, va="center")
+            if note:
+                ax.text(10.1, y, note, fontsize=15.5, color=BODY, va="center", ha="right")
+        ax.plot([0.45, 10.1], [4.3, 4.3], color=LINE, lw=1.4)
+        ax.plot([0.45, 10.1], [1.15, 1.15], color=LINE, lw=1.4)
+        ax.text(0.45, 0.6, r"$E_v(x)=Y\,\left(e^{\mathrm{tx}}N^{\mathrm{tx}}_v+e^{\mathrm{rx}}N^{\mathrm{rx}}_v"
+                r"+e^{\times}N^{\times}_v\right)$", fontsize=fs, color=INK, va="center")
+        save(fig, "sl-model-formula.png")
+
+
+NEW503 = [fig_model_formula_509, fig_model_decomp_509,fig_model_aicell_505, fig_problem_tree_504, fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
 
 
 ALL = [fig_system, fig_phases, fig_root_pillars, fig_handoff, fig_trees, fig_layer_types, fig_p0_l1, fig_p0_l2,

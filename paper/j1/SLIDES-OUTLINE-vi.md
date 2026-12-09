@@ -31,8 +31,8 @@ J1 (cho gì, tìm gì, sao cho) và chỗ khác các hướng trên; câu tổng
 
 Mục 505: phần thuật toán mới có thêm bốn slide mô hình toán (slide 30–33) cho bài tiêu biểu, chọn và gán AI cell dưới ngân sách năng
 lượng. Từ slide 34 tới 51, mỗi slide bước của thuật toán 2, thuật toán 3 và khảo sát năng lượng có thêm dòng "Trong mô hình" nói bước đó xử
-lý phần nào của mô hình (ràng buộc nào, biến nào). Hình mô tả bài toán `sl-model-aicell.png` đã vẽ (mục 508); ba hình còn chưa vẽ: `sl-model-choice.png`, `sl-model-formula.png`,
-`sl-model-decomp.png`.
+lý phần nào của mô hình (ràng buộc nào, biến nào). Hình mô tả bài toán `sl-model-aicell.png` đã vẽ (mục 508); `sl-model-formula.png` và `sl-model-decomp.png` vẽ ở mục 509, dùng trong bộ
+slide thử "Chọn và gán AI cell" (12 slide, artifact riêng); `sl-model-choice.png` chưa vẽ.
 
 Hình và chú thích:
 
@@ -484,7 +484,7 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 
 <img src="figures/sl-model-aicell.png" width="420">
 
-- Hình: hai phần. Bên trái là khối công thức dưới đây (`sl-model-formula.png`, chưa vẽ, hay dựng bằng HTML), nhãn (1)–(5) ở lề phải để các
+- Hình: hai phần. Bên trái là khối công thức dưới đây (`sl-model-formula.png`, mục 509), nhãn (1)–(5) ở lề phải để các
   slide sau trỏ tới. Bên phải là `sl-model-aicell.png` (mục 508), hình mô tả bài toán trên một lưới cell nhỏ có hồ, vẽ với 5 chặng thu về 3
   cho dễ nhìn. Ô trái của hình ở cấp cell: ba vùng màu là ba vùng AI cell, sao trắng là AI cell (biến chọn AI cell bằng 1, nhãn (3)), mũi tên
   từ mỗi cell tới cell kề gần AI cell hơn một chặng trong cùng vùng (nhãn (4)), nét càng dày càng mang nhiều bản ghi, ô viền đen là một cell
@@ -513,7 +513,7 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 
 ### 32. Độ khó và cách tách bài
 
-- Hình: `sl-model-decomp.png` (vẽ mới): ba khung lồng nhau. Ngoài cùng "outer: number and placement of AI cells (Alg. 2)", giữa "inner:
+- Hình: `sl-model-decomp.png` (mục 509): ba khung lồng nhau. Ngoài cùng "outer: number and placement of AI cells (Alg. 2)", giữa "inner:
   assignment with contiguity, MILP (Alg. 3)", trong cùng "oracle: energy of every node (energy survey)"; mũi tên trả "max node energy" từ
   trong ra ngoài.
 - Nội dung chính:

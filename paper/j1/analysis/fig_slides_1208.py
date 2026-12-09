@@ -1,4 +1,4 @@
-"""Sơ đồ và hình cắt cho bộ slide J1 (chatlog mục 492, 494).
+"""Sơ đồ và hình cắt cho bộ slide J1 (chatlog mục 492, 494, 498, 499).
 
 Sơ đồ nội bộ có chữ tiếng Anh (quy tắc mục 470: có script sinh lại được). Hình cắt lấy ô con của hình cũ, không thêm chữ.
 
@@ -71,9 +71,12 @@ def box(ax, x, y, w, h, text="", fc="white", ec=INK, lw=2.0, fs=16, color=INK, w
                 linespacing=1.25)
 
 
-def arrow(ax, p, q, color=INK, lw=2.2, style="-|>", ms=18, ls="-", rad=0.0):
-    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=ms, color=color, lw=lw, ls=ls,
-                                 connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0))
+def arrow(ax, p, q, color=INK, lw=2.2, style="-|>", ms=18, ls="-", rad=0.0, zorder=None):
+    a = FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=ms, color=color, lw=lw, ls=ls,
+                        connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0)
+    if zorder is not None:
+        a.set_zorder(zorder)
+    ax.add_patch(a)
 
 
 # ---------- lưới lục giác (đỉnh nhọn ở trên) ----------
@@ -640,9 +643,977 @@ def fig_crops():
     crop("ai1-s2-covers-kego200.png", "sl-crop-ai1-s2-solver.png", (0.5, 0, 1, 1))
 
 
+# =====================================================================
+# Hình minh hoạ cho slide 4, 5 (mục 498)
+# =====================================================================
+def links_within(pts, rng):
+    return [(i, j) for i in range(len(pts)) for j in range(i + 1, len(pts))
+            if math.dist(pts[i], pts[j]) <= rng]
+
+
+def cell_panel(ax, cx, cy, R, pts, rng, title, parts=None):
+    ax.add_patch(RegularPolygon((cx, cy), 6, radius=R, orientation=0, fc="#F4F7F3", ec=BODY, lw=2))
+    for i, j in links_within(pts, rng):
+        ax.plot([pts[i][0], pts[j][0]], [pts[i][1], pts[j][1]], color=BODY, lw=1.8, zorder=2)
+    for k, (x, y) in enumerate(pts):
+        fc = BODY if parts is None else parts[k]
+        ax.add_patch(Circle((x, y), 0.11, fc=fc, ec="white", lw=1, zorder=3))
+    ax.text(cx, cy - R - 0.55, title, ha="center", va="top", fontsize=17)
+
+
+def fig_spacing():
+    fig, ax = new(16, 7.4)
+    R, rng = 2.7, 1.45
+    # trái: giãn cách vừa đủ, mọi node nối được với nhau trong cell
+    c1 = (4.0, 4.3)
+    g = [(-1.6, -0.7), (-0.4, -1.5), (0.9, -1.4), (1.8, -0.4), (-1.9, 0.6), (-0.6, -0.2), (0.7, -0.1),
+         (1.6, 0.9), (-1.0, 1.2), (0.3, 1.3), (-0.1, 2.2), (1.2, 2.0), (-1.4, -1.9)]
+    p1 = [(c1[0] + x, c1[1] + y) for x, y in g]
+    cell_panel(ax, *c1, R, p1, rng, "spacing close to the radio range:\nevery device reaches the others")
+    ax.add_patch(Circle(p1[6], rng, fc="none", ec=ACCENT, lw=1.8, ls=(0, (4, 3)), zorder=1))
+    ax.text(p1[6][0] + 1.1, p1[6][1] - 1.75, "radio range", fontsize=15, color=ACCENT)
+    # phải: thưa hơn, cell vỡ thành hai mảnh
+    c2 = (12.0, 4.3)
+    g2 = [(-1.7, -0.6), (-0.6, -1.3), (-1.4, 0.7), (-0.3, 0.1), (1.4, 0.4), (1.9, 1.5), (1.0, 1.7), (1.2, -1.4)]
+    p2 = [(c2[0] + x, c2[1] + y) for x, y in g2]
+    parts = [ACCENT] * 4 + [STRUCT] * 3 + ["#8A8F8C"]
+    cell_panel(ax, *c2, R, p2, rng, "too sparse: the cell splits,\nno path between the parts", parts)
+    ax.add_patch(Circle(p2[3], rng, fc="none", ec=ACCENT, lw=1.8, ls=(0, (4, 3)), zorder=1))
+    ax.text(c2[0] + 0.15, c2[1] - 2.1, "isolated", fontsize=15, color="#6A706D")
+    arrow(ax, (c2[0] + 0.9, c2[1] - 1.95), (p2[7][0] - 0.12, p2[7][1] - 0.05), color="#6A706D", lw=1.4, ms=12)
+    ax.plot([c2[0] + 0.45, c2[0] + 0.45], [c2[1] - 0.9, c2[1] + 1.2], color=INK, lw=2.2, ls=(0, (2, 3)))
+    ax.text(c2[0] + 0.45, c2[1] + 1.45, "gap", ha="center", fontsize=15)
+    save(fig, "sl-spacing.png")
+
+
+def tree_crown(ax, x, base, w, h, rnd):
+    for k in range(5):
+        ax.add_patch(Circle((x + rnd.uniform(-w / 3, w / 3), base + rnd.uniform(0.25, h - 0.25)),
+                            rnd.uniform(0.32, 0.5), fc="#9DBF9A", ec="none", alpha=0.85, zorder=1))
+
+
+def fig_canopy():
+    import random
+    rnd = random.Random(5)
+    fig, ax = new(16, 8.0)
+    ground, c0, c1 = 0.9, 1.9, 3.3
+    ax.add_patch(Polygon([(0, 0), (16, 0), (16, ground), (0, ground)], fc="#E3EDE2", ec="none"))
+    for i in range(23):
+        x = 0.4 + i * 0.7
+        ax.plot([x, x], [ground, c0 + 0.2], color="#7A6A55", lw=3, zorder=1)
+        tree_crown(ax, x, c0, 0.8, c1 - c0, rnd)
+    u = (3.2, 7.2)
+    ax.add_patch(Polygon([(u[0] - 0.9, u[1]), (u[0] + 0.9, u[1]), (u[0] + 0.2, u[1] + 0.12), (u[0] - 0.2, u[1] + 0.12)],
+                         fc=INK, zorder=4))
+    ax.add_patch(Polygon([(u[0] - 0.12, u[1] - 0.1), (u[0] + 0.12, u[1] - 0.1), (u[0] + 0.12, u[1] + 0.45),
+                          (u[0] - 0.12, u[1] + 0.45)], fc=INK, zorder=4))
+    ax.text(u[0] + 1.1, u[1] + 0.1, "UAV, about 100 m above ground", fontsize=16, va="center")
+    devs = [(3.6, "near"), (8.4, "mid"), (14.6, "far")]
+    for x, tag in devs:
+        y = ground + 0.12
+        ax.add_patch(Polygon([(x - 0.16, y - 0.1), (x + 0.16, y - 0.1), (x + 0.16, y + 0.16), (x - 0.16, y + 0.16)],
+                             fc=ACCENT, ec=INK, lw=1.2, zorder=5))
+        # đoạn trong tán tô đậm
+        ux, uy = u[0], u[1] - 0.1
+        t0 = (uy - c1) / (uy - y)
+        t1 = (uy - c0) / (uy - y)
+        pa = (ux + (x - ux) * t0, c1)
+        pb = (ux + (x - ux) * t1, c0)
+        ax.plot([ux, pa[0]], [uy, pa[1]], color=RECOG, lw=2.2, zorder=3)
+        ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color="#C0392B", lw=5, zorder=3, solid_capstyle="butt")
+        ax.plot([pb[0], x], [pb[1], y + 0.16], color=RECOG, lw=2.2, ls=(0, (3, 2)), zorder=3)
+    ax.text(4.6, 0.35, "short path through foliage: small loss", fontsize=15, color=INK)
+    ax.text(10.2, 4.2, "long, slanted path through foliage:\nlarge loss, the link may fail", fontsize=15, color="#C0392B")
+    arrow(ax, (12.2, 4.05), (12.3, 2.75), color="#C0392B", lw=1.6, ms=13)
+    ax.text(0.2, 3.55, "canopy", fontsize=16, color="#4E7A4B")
+    ax.text(0.2, 0.3, "device", fontsize=15, color=ACCENT)
+    save(fig, "sl-canopy.png")
+
+
+# =====================================================================
+# Hình cho slide bài con của từng layer (mục 498); tên sl-sp-<pha><bài>
+# =====================================================================
+def hex_patch(ax, cells, s, ox, oy, fc_of, ec=LINE, lw=1.2, hatch_of=None):
+    for c in cells:
+        hexagon(ax, *c, s, fc=fc_of(c), ec=ec, lw=lw, ox=ox, oy=oy, hatch=hatch_of(c) if hatch_of else None)
+
+
+def at(c, s, ox, oy):
+    x, y = hxy(*c, s)
+    return x + ox, y + oy
+
+
+def star(ax, p, ms=22, fc="white"):
+    ax.plot(*p, marker="*", ms=ms, color=fc, mec=INK, mew=1.5, zorder=6)
+
+
+def fig_sp_p0_cells():
+    fig, ax = new(16, 6.6)
+    cx, cy, R = 4.0, 3.3, 3.0
+    ax.add_patch(RegularPolygon((cx, cy), 6, radius=R, orientation=0, fc="#F4F7F3", ec=BODY, lw=2))
+    g = [(-1.9, -0.8), (-0.7, -1.7), (0.8, -1.6), (2.0, -0.5), (-2.1, 0.7), (-0.6, -0.3), (0.8, -0.2),
+         (1.8, 1.0), (-1.1, 1.4), (0.4, 1.3), (0.0, 2.4), (1.3, 2.2)]
+    p = [(cx + x, cy + y) for x, y in g]
+    E = links_within(p, 1.65)
+    for i, j in E:
+        ax.plot([p[i][0], p[j][0]], [p[i][1], p[j][1]], color=LINE, lw=1.6, zorder=2)
+    # cây đường ngắn nhất về CL (node 6)
+    import heapq
+    adj = {k: [] for k in range(len(p))}
+    for i, j in E:
+        d = math.dist(p[i], p[j])
+        adj[i].append((j, d))
+        adj[j].append((i, d))
+    cl = 5
+    dist, par, pq = {cl: 0}, {}, [(0, cl)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue
+        for v, w in adj[u]:
+            if d + w < dist.get(v, 1e9):
+                dist[v], par[v] = d + w, u
+                heapq.heappush(pq, (d + w, v))
+    for v, u in par.items():
+        arrow(ax, p[v], p[u], color=INK, lw=2.2, ms=14, zorder=4)
+    for k, q in enumerate(p):
+        if k != cl:
+            ax.add_patch(Circle(q, 0.12, fc=BODY, ec="white", zorder=5))
+    star(ax, p[cl], ms=26)
+    ax.text(8.0, 5.4, "every device floods its links in the cell", fontsize=17)
+    ax.text(8.0, 4.3, "all devices hold the same link map,\nso they compute the same CL\nand the same routes", fontsize=17)
+    ax.text(8.0, 2.0, "black arrows: next hop towards the CL", fontsize=15, color=BODY)
+    ax.text(8.0, 1.3, "star: CL, grey lines: usable links", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p0-cells.png")
+
+
+def hex_voronoi(cells, seeds):
+    return {c: min(range(len(seeds)), key=lambda k: (hex_dist(c, seeds[k]), k)) for c in cells}
+
+
+def fig_sp_p0_partition():
+    fig, ax = new(16, 6.8)
+    s, ox, oy = 0.42, 4.2, 3.4
+    cells = hex_disk(6)
+    seeds = [(-3, 0), (3, -3), (1, 3), (4, 0), (-2, 4), (-1, -3)]
+    lab = hex_voronoi(cells, seeds)
+    hex_patch(ax, cells, s, ox, oy, lambda c: REGION[lab[c]])
+    for k in seeds:
+        star(ax, at(k, s, ox, oy), ms=20)
+    ax.text(9.6, 5.4, "split the cells into clusters", fontsize=17)
+    ax.text(9.6, 4.3, "each cluster connected,\nsizes close to each other", fontsize=17)
+    ax.text(9.6, 2.9, "one CH per cluster,\nin a cell with a LoRa device", fontsize=17)
+    ax.text(9.6, 1.4, "colour: cluster, star: CH", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p0-partition.png")
+
+
+def fig_sp_p0_coloring():
+    fig, ax = new(16, 6.6)
+    s, ox, oy = 0.5, 4.2, 3.3
+    pal = ["#F6DCC8", "#D5E8DC", "#E3DDF0", "#F7EDC2", "#D6E4F2", "#F2D6DD", "#E2E2DA"]
+    cells = hex_disk(5)
+    hex_patch(ax, cells, s, ox, oy, lambda c: pal[(c[0] + 3 * c[1]) % 7], ec="white", lw=1.5)
+    c0 = (0, 0)
+    hexagon(ax, *c0, s, fc="none", ec=INK, lw=2.6, ox=ox, oy=oy)
+    for d in NB:
+        hexagon(ax, *d, s, fc="none", ec=INK, lw=1.2, ox=ox, oy=oy)
+    ax.text(9.6, 5.2, "7 radio channels, one per cell", fontsize=17)
+    ax.text(9.6, 4.0, "a cell and its 6 neighbours\nall use different channels", fontsize=17)
+    ax.text(9.6, 2.5, "same colour = same channel,\nat least two cells apart", fontsize=17)
+    save(fig, "sl-sp-p0-coloring.png")
+
+
+def fig_sp_p0_cover():
+    fig, ax = new(16, 6.8)
+    s, ox, oy = 0.40, 4.3, 3.4
+    cells = hex_disk(7)
+    ais = [(-3, 1), (2, -4), (3, 1), (-2, 5), (-4, -2)]
+    H = 3
+    def fc(c):
+        n = sum(hex_dist(c, a) <= H for a in ais)
+        return ["#F7D4D0", "#D5E8DC", "#B6D8C1", "#94C7A6"][min(n, 3)]
+    hex_patch(ax, cells, s, ox, oy, fc)
+    for a in ais:
+        star(ax, at(a, s, ox, oy), ms=20)
+    ax.text(9.8, 5.5, "choose the fewest AI cells", fontsize=17)
+    ax.text(9.8, 4.4, "so that every cell is within\nH cell hops of one of them", fontsize=17)
+    ax.text(9.8, 2.6, "green: covered (darker = by more)", fontsize=15, color=BODY)
+    ax.text(9.8, 1.9, "red: not covered yet", fontsize=15, color="#B0453A")
+    ax.text(9.8, 1.2, "star: AI cell, here H = 3", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p0-cover.png")
+
+
+def fig_sp_p0_gap():
+    fig, ax = new(16, 6.8)
+    cells = [(1.4, 6.0 - i * 0.82, n) for i, n in enumerate([6, 4, 9, 5, 7, 3, 8])]
+    ais = [(7.6, 5.0, 22), (7.6, 2.4, 20)]
+    opts = {0: [0], 1: [0], 2: [0, 1], 3: [0, 1], 4: [1, 0], 5: [1], 6: [1]}
+    pick = {0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 1, 6: 1}
+    for i, (x, y, n) in enumerate(cells):
+        for a in opts[i]:
+            ax2, ay2, _ = ais[a]
+            on = pick[i] == a
+            ax.plot([x + 0.35, ax2 - 0.5], [y, ay2], color=INK if on else LINE, lw=2.4 if on else 1.4,
+                    ls="-" if on else (0, (4, 3)), zorder=1)
+        ax.add_patch(RegularPolygon((x, y), 6, radius=0.34, orientation=0, fc=BG2, ec=BODY, lw=1.5, zorder=2))
+        ax.text(x - 0.55, y, f"{n}", ha="right", va="center", fontsize=15, color=BODY)
+    for a, (x, y, cap) in enumerate(ais):
+        load = sum(cells[i][2] for i in pick if pick[i] == a)
+        star(ax, (x, y), ms=30)
+        ax.add_patch(Polygon([(x + 0.6, y - 0.3), (x + 0.6 + 2.6, y - 0.3), (x + 3.2, y + 0.3), (x + 0.6, y + 0.3)],
+                             fc="white", ec=BODY, lw=1.4))
+        w = 2.6 * load / 30
+        ax.add_patch(Polygon([(x + 0.6, y - 0.3), (x + 0.6 + w, y - 0.3), (x + 0.6 + w, y + 0.3), (x + 0.6, y + 0.3)],
+                             fc=SOFT, ec="none"))
+        cx = x + 0.6 + 2.6 * cap / 30
+        ax.plot([cx, cx], [y - 0.45, y + 0.45], color=ACCENT, lw=2.4)
+    ax.text(0.2, 6.55, "cells (devices)", fontsize=15, color=BODY)
+    ax.text(7.0, 6.2, "AI cells: load vs. limit", fontsize=15, color=BODY)
+    ax.text(11.9, 4.6, "each cell to exactly one\nAI cell in range", fontsize=17)
+    ax.text(11.9, 3.0, "load of an AI cell\nstays under its limit", fontsize=17)
+    ax.text(11.9, 1.5, "dashed: allowed, solid: chosen\norange tick: limit", fontsize=14, color=BODY)
+    save(fig, "sl-sp-p0-gap.png")
+
+
+def fig_sp_p0_estimate():
+    fig, ax = new(16, 5.2)
+    box(ax, 0.2, 2.9, 3.4, 1.4, "AI cells and\nassignment", fc=TYPE_FILL["recognition"], ec=RECOG, fs=16)
+    box(ax, 0.2, 0.9, 3.4, 1.4, "routes and ETX\nfrom layer 1", fc=TYPE_FILL["structure"], ec=STRUCT, fs=16)
+    box(ax, 5.0, 1.6, 3.6, 2.0, "flow of camera\nrecords per link", fc="white", ec=INK, fs=17)
+    arrow(ax, (3.65, 3.6), (4.95, 2.9))
+    arrow(ax, (3.65, 1.6), (4.95, 2.3))
+    arrow(ax, (8.65, 2.6), (9.85, 2.6))
+    # biểu đồ năng lượng từng node, minh hoạ
+    import random
+    rnd = random.Random(2)
+    vals = sorted([rnd.uniform(0.15, 0.6) for _ in range(13)] + [1.0, 0.82])
+    for k, v in enumerate(vals):
+        x = 10.0 + k * 0.38
+        ax.add_patch(Polygon([(x, 0.9), (x + 0.28, 0.9), (x + 0.28, 0.9 + 2.8 * v), (x, 0.9 + 2.8 * v)],
+                             fc="#C0392B" if v > 0.9 else SOFT, ec="none"))
+    ax.plot([9.9, 15.8], [0.9 + 2.8 * 0.9, 0.9 + 2.8 * 0.9], color=INK, lw=1.6, ls=(0, (4, 3)))
+    ax.text(10.0, 4.3, "energy per device per year", fontsize=15)
+    ax.text(10.0, 0.9 + 2.8 * 0.9 + 0.12, "budget", fontsize=14)
+    ax.text(10.0, 0.35, "illustration, not data", fontsize=12, color=BODY)
+    save(fig, "sl-sp-p0-estimate.png")
+
+
+def fig_sp_p0_mcf():
+    fig, ax = new(16, 6.6)
+    pts = {(i, j): (1.0 + i * 1.5, 1.0 + j * 1.4) for i in range(6) for j in range(4)}
+    for (i, j), p in pts.items():
+        for d in [(1, 0), (0, 1)]:
+            q = pts.get((i + d[0], j + d[1]))
+            if q:
+                ax.plot([p[0], q[0]], [p[1], q[1]], color=LINE, lw=1.6, zorder=1)
+    routes = [([(0, 3), (1, 3), (2, 3), (3, 3), (3, 2), (4, 2), (5, 2)], RECOG),
+              ([(0, 0), (1, 0), (2, 0), (2, 1), (3, 1), (3, 2), (4, 2), (5, 2)], TRANS),
+              ([(0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2)], STRUCT)]
+    for k, (r, col) in enumerate(routes):
+        off = (k - 1) * 0.08
+        xs = [pts[c][0] + off for c in r]
+        ys = [pts[c][1] + off for c in r]
+        ax.plot(xs, ys, color=col, lw=3, zorder=2)
+        ax.add_patch(Circle(pts[r[0]], 0.2, fc=col, ec=INK, zorder=4))
+    a, b = pts[(3, 2)], pts[(4, 2)]
+    ax.plot([a[0], b[0]], [a[1], b[1]], color="#C0392B", lw=9, alpha=0.35, zorder=1)
+    star(ax, pts[(5, 2)], ms=26)
+    for p in pts.values():
+        ax.add_patch(Circle(p, 0.07, fc=BODY, zorder=3))
+    ax.text(a[0] + 0.1, a[1] + 0.55, "busiest link", fontsize=15, color="#C0392B")
+    ax.text(10.2, 5.2, "several flows share the links", fontsize=17)
+    ax.text(10.2, 4.1, "route them so that the\nbusiest link carries least", fontsize=17)
+    ax.text(10.2, 2.4, "circles: sources\nstar: sink", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p0-mcf.png")
+
+
+def fig_sp_p0_schedule():
+    fig, ax = new(16, 6.0)
+    # chuỗi node và liên kết
+    xs = [0.6 + k * 1.3 for k in range(6)]
+    y = 4.6
+    names = "ABCDEF"
+    cols = [STRUCT, RECOG, TRANS, STRUCT, RECOG]
+    for k in range(5):
+        arrow(ax, (xs[k] + 0.2, y), (xs[k + 1] - 0.2, y), color=cols[k], lw=3, ms=16)
+        ax.text((xs[k] + xs[k + 1]) / 2, y + 0.3, names[k] + names[k + 1], ha="center", fontsize=14, color=cols[k])
+    for x in xs:
+        ax.add_patch(Circle((x, y), 0.16, fc=BODY, zorder=3))
+    ax.text(0.4, 3.4, "neighbouring links interfere:\nthey must not share a slot", fontsize=15, color=BODY)
+    # lưới khe
+    x0, y0, cw, chh = 8.8, 1.0, 1.1, 1.0
+    table = {(0, 0): 0, (1, 0): 1, (2, 0): 2, (0, 1): 3, (1, 1): 4}
+    for i in range(6):
+        for j in range(3):
+            box(ax, x0 + i * cw, y0 + j * chh, cw - 0.08, chh - 0.08, fc="white", ec=LINE, lw=1.2, r=0.06)
+    for (i, j), k in table.items():
+        box(ax, x0 + i * cw, y0 + j * chh, cw - 0.08, chh - 0.08, names[k] + names[k + 1], fc="white", ec=cols[k],
+            lw=2.4, fs=14, color=cols[k], r=0.06)
+    ax.text(x0 + 3 * cw, y0 + 3 * chh + 0.25, "slot × channel", ha="center", fontsize=15)
+    ax.text(x0 - 0.2, 0.35, "AB and DE share a slot: far apart", fontsize=14, color=BODY)
+    save(fig, "sl-sp-p0-schedule.png")
+
+
+def fig_sp_p0_lifetime():
+    fig, ax = new(16, 6.0)
+    x0, y0, W, Hh = 1.2, 0.9, 9.5, 4.3
+    ax.plot([x0, x0 + W], [y0, y0], color=INK, lw=1.8)
+    ax.plot([x0, x0], [y0, y0 + Hh], color=INK, lw=1.8)
+    slopes = [0.35, 0.5, 0.62, 1.0]
+    cols = [LINE, LINE, SOFT, "#C0392B"]
+    for sl, c in zip(slopes, cols):
+        ax.plot([x0, x0 + W], [y0 + Hh, y0 + Hh - sl * Hh], color=c, lw=3)
+    ax.plot([x0 + W, x0 + W], [y0, y0 + Hh], color="#C0392B", lw=1.4, ls=(0, (3, 3)))
+    ax.text(x0 + W, y0 - 0.45, "first device empty", ha="center", fontsize=15, color="#C0392B")
+    ax.text(x0 - 0.15, y0 + Hh, "full", ha="right", va="center", fontsize=14)
+    ax.text(x0 - 0.15, y0, "empty", ha="right", va="center", fontsize=14)
+    ax.text(x0 + W / 2, y0 + Hh + 0.3, "battery of each device over time", ha="center", fontsize=15)
+    ax.text(11.4, 4.2, "network lifetime =\ntime until the busiest\ndevice runs out", fontsize=17)
+    ax.text(11.4, 1.8, "red: busiest device\n(relay next to the sink)", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p0-lifetime.png")
+
+
+def fig_sp_p0_setup():
+    fig, ax = new(16, 4.8)
+    steps = [("8 beacons", "measure links"), ("2 neighbour\nreports", "list neighbours"),
+             ("link-state\nflood", "+ up to 3\nrepair rounds"), ("CH wave", "invitations,\nreplies, balancing")]
+    w, gap = 3.0, 0.9
+    for i, (t, s) in enumerate(steps):
+        x = 0.4 + i * (w + gap)
+        box(ax, x, 2.2, w, 1.5, t, fc=TYPE_FILL["transport"], ec=TRANS, fs=17, weight="bold")
+        ax.text(x + w / 2, 1.9, s, ha="center", va="top", fontsize=14, color=BODY)
+        if i:
+            arrow(ax, (x - gap + 0.06, 2.95), (x - 0.06, 2.95))
+    ax.text(8.0, 4.25, "cost of setting up phase 0 = frames sent and heard by each device", ha="center", fontsize=16)
+    save(fig, "sl-sp-p0-setup.png")
+
+
+def fig_sp_p1_query():
+    fig, ax = new(16, 5.4)
+    for k in range(3):
+        box(ax, 0.3 + k * 0.25, 2.0 + k * 0.25, 1.6, 1.9, fc="#DCEEF4", ec=RECOG, lw=1.6)
+    ax.text(1.35, 1.5, "query images", ha="center", fontsize=15)
+    arrow(ax, (2.6, 3.1), (3.6, 3.1))
+    for k in range(4):
+        box(ax, 3.8 + k * 0.7, 2.6, 0.55, 1.0, fc="white", ec=INK, lw=1.6, r=0.05)
+    ax.text(5.2, 1.9, "k source blocks", ha="center", fontsize=15)
+    arrow(ax, (6.7, 3.1), (7.7, 3.1))
+    import random
+    rnd = random.Random(1)
+    for k in range(9):
+        lost = k in (2, 5, 7)
+        box(ax, 7.9 + k * 0.62, 2.6, 0.48, 1.0, "×" if lost else "", fc="#EEEEEE" if lost else "#F5EBD5",
+            ec=LINE if lost else TRANS, lw=1.6, fs=16, color="#B0453A", r=0.05)
+    ax.text(10.6, 1.9, "coded packets, any order, some lost", ha="center", fontsize=15)
+    arrow(ax, (13.6, 3.1), (14.4, 3.1))
+    box(ax, 14.5, 2.5, 1.3, 1.2, "decode", fc="white", ec=RECOG, fs=14)
+    ax.text(8.0, 4.7, "any slightly more than k packets rebuild the query", ha="center", fontsize=16)
+    save(fig, "sl-sp-p1-query.png")
+
+
+def fig_sp_p1_match():
+    fig, ax = new(16, 6.0)
+    import numpy as np
+    x = np.linspace(-4, 6, 400)
+    f0 = np.exp(-x ** 2 / 2)
+    f1 = 0.8 * np.exp(-(x - 2.6) ** 2 / (2 * 1.3 ** 2))
+    X = lambda v: 1.0 + (v + 4) * 1.0
+    Y = lambda v: 1.0 + v * 3.6
+    ax.plot(X(x), Y(f0), color=BODY, lw=3)
+    ax.plot(X(x), Y(f1), color=RECOG, lw=3)
+    th = 1.3
+    m = x >= th
+    ax.fill_between(X(x[m]), Y(0), Y(f0[m]), color="#C0392B", alpha=0.3)
+    m2 = x <= th
+    ax.fill_between(X(x[m2]), Y(0), Y(f1[m2]), color=RECOG, alpha=0.25)
+    ax.plot([X(th), X(th)], [Y(0), Y(1.08)], color=INK, lw=2, ls=(0, (4, 3)))
+    ax.plot([X(-4), X(6)], [Y(0), Y(0)], color=INK, lw=1.6)
+    ax.text(X(th), Y(1.12), "threshold", ha="center", fontsize=15)
+    ax.text(X(-1.2), Y(1.02), "other people", ha="center", fontsize=15, color=BODY)
+    ax.text(X(3.6), Y(0.86), "missing person", ha="center", fontsize=15, color=RECOG)
+    ax.text(X(6) - 0.5, Y(0) - 0.45, "match score", ha="right", fontsize=14)
+    ax.text(11.9, 4.8, "blue area: missed match", fontsize=16, color=RECOG)
+    ax.text(11.9, 3.9, "red area: false alarm", fontsize=16, color="#C0392B")
+    ax.text(11.9, 2.6, "threshold set so that\nmisses stay rare", fontsize=16)
+    save(fig, "sl-sp-p1-match.png")
+
+
+def fig_sp_p1_report():
+    fig, ax = new(16, 5.4)
+    x0, x1 = 2.0, 15.6
+    rows = [("node 1", [2.4, 8.6]), ("node 2", [3.0, 11.2]), ("node 3", [8.8, 14.0])]
+    for k, (name, ts) in enumerate(rows):
+        y = 3.9 - k * 1.1
+        ax.plot([x0, x1], [y, y], color=LINE, lw=1.4)
+        ax.text(x0 - 0.2, y, name, ha="right", va="center", fontsize=15)
+        for t in ts:
+            ax.add_patch(Polygon([(t, y - 0.3), (t + 0.5, y - 0.3), (t + 0.5, y + 0.3), (t, y + 0.3)], fc=ACCENT,
+                                 ec=INK, lw=1.0))
+            te = min(t + 5.6, x1)
+            ax.add_patch(Polygon([(t + 0.5, y - 0.12), (te, y - 0.12), (te, y + 0.12), (t + 0.5, y + 0.12)],
+                                 fc="#EDEDED", ec="none"))
+    ax.text(5.6, 4.55, "must stay silent (duty-cycle limit)", fontsize=14, color=BODY)
+    ax.add_patch(Polygon([(8.6, 1.2), (9.3, 1.2), (9.3, 4.4), (8.6, 4.4)], fc="#C0392B", ec="none", alpha=0.15))
+    ax.text(9.6, 0.55, "node 1 and node 3 overlap at the receiver: both lost", fontsize=15, color="#C0392B")
+    arrow(ax, (9.4, 0.85), (9.0, 1.25), color="#C0392B", lw=1.5, ms=12)
+    ax.text(x1, 0.55, "time", ha="right", fontsize=14)
+    save(fig, "sl-sp-p1-report.png")
+
+
+def fig_sp_p1_recvmap():
+    fig, ax = new(16, 6.6)
+    s, ox, oy = 0.42, 5.0, 3.3
+    cells = [(q, r) for q in range(-12, 13) for r in range(-6, 7) if abs(q + r / 2) <= 7]
+    import matplotlib.colors as mc
+    cmap = mc.LinearSegmentedColormap.from_list("b", ["#FFFFFF", "#9FCBE0", "#2E7D9A"])
+    def path_y(x):
+        return 0.9 * math.sin(x / 2.2)
+    def fc(c):
+        x, y = hxy(*c, s)
+        d = abs(y - path_y(x))
+        return cmap(math.exp(-(d / 1.0) ** 2) * 0.95)
+    hex_patch(ax, cells, s, ox, oy, fc)
+    import numpy as np
+    xs = np.linspace(-5.2, 5.2, 100)
+    ax.plot(xs + ox, [path_y(x) + oy for x in xs], color=INK, lw=3)
+    arrow(ax, (4.9 + ox, path_y(4.9) + oy), (5.3 + ox, path_y(5.3) + oy), lw=3, ms=22)
+    ax.text(11.4, 5.0, "for a given flight path:", fontsize=17)
+    ax.text(11.4, 3.9, "chance that each cell\nreceives a packet", fontsize=17)
+    ax.text(11.4, 2.2, "darker blue = higher,\nfalls with distance\nand canopy", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p1-recvmap.png")
+
+
+def chaikin(pts, it=4):
+    for _ in range(it):
+        out = []
+        for i in range(len(pts)):
+            p, q = pts[i], pts[(i + 1) % len(pts)]
+            out += [(0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]),
+                    (0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1])]
+        pts = out
+    return pts
+
+
+def fig_sp_p1_dtspn():
+    fig, ax = new(16, 6.8)
+    disks = [(2.4, 4.8, 0.9), (5.2, 5.6, 0.8), (8.2, 4.6, 1.0), (7.6, 2.0, 0.9), (4.4, 1.6, 0.8)]
+    for x, y, r in disks:
+        ax.add_patch(Circle((x, y), r, fc="#E7E3F3", ec=STRUCT, lw=1.8))
+    bs = (1.0, 1.0)
+    way = [bs, (2.7, 4.3), (5.0, 5.2), (7.6, 4.4), (7.2, 2.4), (4.6, 2.0)]
+    path = chaikin(way)
+    ax.plot([p[0] for p in path] + [path[0][0]], [p[1] for p in path] + [path[0][1]], color=INK, lw=3)
+    ax.add_patch(Polygon([(bs[0] - 0.25, bs[1] - 0.25), (bs[0] + 0.25, bs[1] - 0.25), (bs[0] + 0.25, bs[1] + 0.25),
+                          (bs[0] - 0.25, bs[1] + 0.25)], fc=INK))
+    ax.text(bs[0] + 0.4, bs[1] - 0.45, "BS", fontsize=15)
+    ax.text(10.4, 5.3, "visit a neighbourhood of\neach cluster", fontsize=17)
+    ax.text(10.4, 3.7, "smooth path: the UAV\ncannot turn sharply", fontsize=17)
+    ax.text(10.4, 2.1, "order and shape chosen\ntogether", fontsize=17)
+    save(fig, "sl-sp-p1-dtspn.png")
+
+
+def fig_sp_p1_transport():
+    fig, ax = new(16, 6.9)
+    src = [(1.6, 5.2, 0.9), (1.6, 3.6, 0.6), (1.6, 2.0, 0.8)]
+    dst = [(8.4, 4.8, 0.7), (8.4, 2.4, 0.9)]
+    flows = [(0, 0, 0.5), (0, 1, 0.4), (1, 0, 0.2), (1, 1, 0.3), (2, 1, 0.5)]
+    for i, j, f in flows:
+        ax.plot([src[i][0] + 0.5, dst[j][0] - 0.6], [src[i][1], dst[j][1]], color=ACCENT, lw=2 + 10 * f, alpha=0.75,
+                solid_capstyle="round")
+    for x, y, v in src:
+        ax.add_patch(RegularPolygon((x, y), 6, radius=0.45, orientation=0, fc="#BFDCEB", ec=RECOG, lw=1.8, zorder=3))
+    for x, y, v in dst:
+        star(ax, (x, y), ms=30)
+    ax.text(0.4, 5.9, "cells that received\nfrom the UAV", fontsize=15, color=RECOG)
+    ax.text(7.6, 5.6, "AI cells still\nmissing data", fontsize=15)
+    ax.text(10.4, 4.4, "who sends how much\nto which AI cell", fontsize=17)
+    ax.text(10.4, 2.8, "the busiest sender\nfinishes as early as possible", fontsize=17)
+    ax.text(10.4, 1.2, "width: amount sent", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p1-transport.png")
+
+
+def fig_sp_p1_mlbs():
+    fig, ax = new(16, 6.4)
+    nodes = {"s": (1.0, 3.2), "a": (3.0, 4.6), "b": (3.0, 1.8), "c": (5.0, 5.6), "d": (5.0, 3.6), "e": (5.0, 1.0),
+             "f": (7.0, 4.6), "g": (7.0, 2.2)}
+    tree = [("s", "a", 1), ("s", "b", 1), ("a", "c", 2), ("a", "d", 2), ("b", "e", 3), ("d", "f", 3), ("d", "g", 3)]
+    for u, v, t in tree:
+        p, q = nodes[u], nodes[v]
+        arrow(ax, (p[0] + 0.3, p[1] + (q[1] - p[1]) * 0.12), (q[0] - 0.3, q[1] - (q[1] - p[1]) * 0.12), color=TRANS,
+              lw=2.4, ms=14)
+        ax.text((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 0.25, str(t), ha="center", fontsize=15, color=TRANS,
+                weight="bold")
+    for k, p in nodes.items():
+        ax.add_patch(Circle(p, 0.26, fc="#BFDCEB" if k == "s" else "white", ec=INK, lw=1.6, zorder=3))
+    ax.text(0.5, 0.3, "number on an arrow: slot of that transmission", fontsize=14, color=BODY)
+    ax.text(9.4, 4.6, "every target gets the data", fontsize=17)
+    ax.text(9.4, 3.9, "in the fewest slots,", fontsize=17)
+    ax.text(9.4, 2.8, "without two nearby senders\nin the same slot", fontsize=17)
+    save(fig, "sl-sp-p1-mlbs.png")
+
+
+def fig_sp_p1_takeover():
+    fig, ax = new(16, 6.6)
+    s, ox, oy = 0.45, 4.6, 3.3
+    cells = [(q, r) for q in range(-10, 11) for r in range(-4, 5) if abs(q + r / 2) <= 6]
+    miss = (3, 1)
+    help_ = (3, 0)
+    hex_patch(ax, cells, s, ox, oy, lambda c: "#F7D4D0" if c == miss else ("#D5E8DC" if c == help_ else "white"))
+    import numpy as np
+    xs = np.linspace(-4.4, 4.4, 80)
+    ax.plot(xs + ox, [oy + 0.9 for _ in xs], color=INK, lw=2.2, ls=(0, (5, 4)))
+    ax.plot(xs + ox, [oy + 0.9 - 0.9 * max(0, math.sin((x + 1.2) / 2.0)) * (x > -1.2) for x in xs], color=INK, lw=3)
+    mx, my = at(miss, s, ox, oy)
+    hx, hy = at(help_, s, ox, oy)
+    arrow(ax, (hx + 0.1, hy - 0.1), (mx - 0.05, my + 0.1), color=ACCENT, lw=2.4, ms=14)
+    ax.text(10.0, 5.4, "dashed: planned path", fontsize=16)
+    ax.text(10.0, 4.6, "solid: path actually flown", fontsize=16)
+    ax.text(10.0, 3.5, "red: cell that now misses\nits planned packets", fontsize=16, color="#B0453A")
+    ax.text(10.0, 2.0, "green: neighbour that\ntakes over (orange arrow)", fontsize=16, color="#3C7A52")
+    save(fig, "sl-sp-p1-takeover.png")
+
+
+def fig_sp_p2_moving():
+    fig, ax = new(16, 5.6)
+    import matplotlib.colors as mc
+    cmap = mc.LinearSegmentedColormap.from_list("p", ["#FFFFFF", "#F0A46E", "#A84A17"])
+    s = 0.34
+    src = (0, 0)
+    for k, (spread, lab) in enumerate([(0.8, "at the record"), (2.0, "20 min later"), (4.0, "40 min later")]):
+        ox, oy = 2.6 + k * 5.2, 3.0
+        cells = hex_disk(4)
+        hex_patch(ax, cells, s, ox, oy, lambda c: cmap(math.exp(-hex_dist(c, src) ** 2 / spread) * 0.95 / (0.6 + 0.4 * k)))
+        ax.text(ox, 0.5, lab, ha="center", fontsize=16)
+        if k:
+            arrow(ax, (ox - 2.95, oy), (ox - 2.35, oy), lw=2)
+    ax.text(8.0, 5.25, "probability of where the person is spreads out with time", ha="center", fontsize=16)
+    save(fig, "sl-sp-p2-moving.png")
+
+
+def fig_sp_p2_miss():
+    fig, ax = new(16, 6.0)
+    before = [0.10, 0.18, 0.34, 0.20, 0.12, 0.06]
+    chk = 2
+    pd = 0.8
+    after = [b * (1 - pd) if i == chk else b for i, b in enumerate(before)]
+    tot = sum(after)
+    after = [a / tot for a in after]
+    for side, vals, x0, title in [(0, before, 0.8, "before the check"), (1, after, 8.6, "checked cell 3, not found")]:
+        for i, v in enumerate(vals):
+            x = x0 + i * 1.0
+            h = v * 11
+            c = "#C0392B" if (i == chk) else SOFT
+            ax.add_patch(Polygon([(x, 1.0), (x + 0.7, 1.0), (x + 0.7, 1.0 + h), (x, 1.0 + h)], fc=c, ec="none",
+                                 hatch="///" if (side and i == chk) else None))
+            ax.text(x + 0.35, 0.55, str(i + 1), ha="center", fontsize=14, color=BODY)
+        ax.plot([x0 - 0.2, x0 + 6.0], [1.0, 1.0], color=INK, lw=1.5)
+        ax.text(x0 + 2.9, 5.4, title, ha="center", fontsize=16)
+    arrow(ax, (6.9, 3.0), (8.3, 3.0), lw=2.4)
+    ax.text(8.0, 0.0 + 0.05, "", fontsize=1)
+    save(fig, "sl-sp-p2-miss.png")
+
+
+def fig_sp_p2_stopping():
+    fig, ax = new(16, 6.2)
+    import numpy as np
+    t = np.linspace(0, 1, 200)
+    x0, y0, W, Hh = 1.2, 1.0, 9.0, 4.2
+    gain = 1 - np.exp(-4 * t)
+    drift = 0.9 * t
+    cost = 1.0 - 0.75 * gain + 0.8 * drift
+    cost = (cost - cost.min()) / (cost.max() - cost.min())
+    X = x0 + W * t
+    ax.plot(X, y0 + Hh * gain * 0.95, color=RECOG, lw=3)
+    ax.plot(X, y0 + Hh * drift, color=BODY, lw=3, ls=(0, (5, 3)))
+    ax.plot(X, y0 + Hh * (0.25 + 0.6 * cost), color=ACCENT, lw=3.5)
+    k = int(np.argmin(cost))
+    ax.plot(X[k], y0 + Hh * (0.25 + 0.6 * cost[k]), marker="o", ms=12, color=ACCENT, mec=INK)
+    ax.plot([X[k], X[k]], [y0, y0 + Hh * (0.25 + 0.6 * cost[k])], color=ACCENT, lw=1.4, ls=(0, (3, 3)))
+    ax.plot([x0, x0 + W], [y0, y0], color=INK, lw=1.6)
+    ax.plot([x0, x0], [y0, y0 + Hh], color=INK, lw=1.6)
+    ax.text(X[k], y0 - 0.45, "launch", ha="center", fontsize=15, color=ACCENT)
+    ax.text(x0 + W, y0 - 0.45, "waiting time", ha="right", fontsize=14)
+    ax.text(11.0, 4.9, "blue: what new reports add", fontsize=15, color=RECOG)
+    ax.text(11.0, 4.1, "grey dashed: how far the\nperson may have moved", fontsize=15, color=BODY)
+    ax.text(11.0, 2.8, "orange: expected time to\nconfirm; launch at its low", fontsize=15, color=ACCENT)
+    ax.text(11.0, 1.4, "schematic, not data", fontsize=12, color=BODY)
+    save(fig, "sl-sp-p2-stopping.png")
+
+
+def fig_sp_p2_latency():
+    fig, ax = new(16, 6.4)
+    bs = (1.0, 1.0)
+    pts = [(3.0, 4.8, 0.9), (5.4, 3.0, 0.5), (7.6, 5.2, 0.35), (8.4, 1.8, 0.7), (2.6, 2.6, 0.25)]
+    order = [4, 0, 1, 3, 2]
+    prev = bs
+    for n, i in enumerate(order):
+        x, y, w = pts[i]
+        arrow(ax, prev, (x, y), color=RECOG, lw=2.2, ms=14)
+        prev = (x, y)
+    for n, i in enumerate(order):
+        x, y, w = pts[i]
+        ax.add_patch(Circle((x, y), 0.2 + 0.5 * w, fc="#F7D4D0", ec="#B0453A", lw=1.6, zorder=3))
+        ax.text(x, y, str(n + 1), ha="center", va="center", fontsize=15, zorder=4)
+    ax.add_patch(Polygon([(bs[0] - 0.25, bs[1] - 0.25), (bs[0] + 0.25, bs[1] - 0.25), (bs[0] + 0.25, bs[1] + 0.25),
+                          (bs[0] - 0.25, bs[1] + 0.25)], fc=INK, zorder=4))
+    ax.text(bs[0] + 0.4, bs[1] - 0.45, "BS", fontsize=15)
+    ax.text(10.2, 4.8, "circle size: probability\nthe person is there", fontsize=16)
+    ax.text(10.2, 3.2, "visit order chosen so that\nlikely cells are reached early", fontsize=16)
+    ax.text(10.2, 1.6, "number: visit order", fontsize=15, color=BODY)
+    save(fig, "sl-sp-p2-latency.png")
+
+
+SP = [fig_sp_p0_cells, fig_sp_p0_partition, fig_sp_p0_coloring, fig_sp_p0_cover, fig_sp_p0_gap, fig_sp_p0_estimate,
+      fig_sp_p0_mcf, fig_sp_p0_schedule, fig_sp_p0_lifetime, fig_sp_p0_setup, fig_sp_p1_query, fig_sp_p1_match,
+      fig_sp_p1_report, fig_sp_p1_recvmap, fig_sp_p1_dtspn, fig_sp_p1_transport, fig_sp_p1_mlbs, fig_sp_p1_takeover,
+      fig_sp_p2_moving, fig_sp_p2_miss, fig_sp_p2_stopping, fig_sp_p2_latency]
+
+
+# =====================================================================
+# Hình bài toán cổ điển cho slide bài con, kiểu related works (mục 499): ý tưởng tổng quát, không dùng lưới lục giác
+# =====================================================================
+def scatter(n, w, h, seed, dmin=0.45, x0=0.0, y0=0.0):
+    import random
+    rnd = random.Random(seed)
+    pts = []
+    while len(pts) < n:
+        p = (x0 + rnd.uniform(0.3, w - 0.3), y0 + rnd.uniform(0.3, h - 0.3))
+        if all(math.dist(p, q) >= dmin for q in pts):
+            pts.append(p)
+    return pts
+
+
+def dot(ax, p, r=0.09, fc=BODY, ec="white", z=4):
+    ax.add_patch(Circle(p, r, fc=fc, ec=ec, lw=1, zorder=z))
+
+
+def sink(ax, p, label="sink", fs=15):
+    ax.add_patch(Polygon([(p[0] - 0.25, p[1] - 0.25), (p[0] + 0.25, p[1] - 0.25), (p[0] + 0.25, p[1] + 0.25),
+                          (p[0] - 0.25, p[1] + 0.25)], fc=INK, zorder=5))
+    ax.text(p[0], p[1] - 0.5, label, ha="center", va="top", fontsize=fs)
+
+
+def caption(ax, x, y, text, fs=15, color=BODY):
+    ax.text(x, y, text, fontsize=fs, color=color, va="top", linespacing=1.3)
+
+
+def fig_rw_gaf():
+    fig, ax = new(16, 7.0)
+    W, H, g = 9.0, 6.0, 2.0
+    ox, oy = 0.5, 0.6
+    pts = scatter(40, W, H, 4, x0=ox, y0=oy)
+    for i in range(int(W / g) + 1):
+        ax.plot([ox + i * g, ox + i * g], [oy, oy + H], color=STRUCT, lw=1.4, ls=(0, (4, 3)))
+    for j in range(int(H / g) + 1):
+        ax.plot([ox, ox + min(W, int(W / g) * g)], [oy + j * g, oy + j * g], color=STRUCT, lw=1.4, ls=(0, (4, 3)))
+    cells = {}
+    for p in pts:
+        k = (int((p[0] - ox) // g), int((p[1] - oy) // g))
+        if k[0] < int(W / g):
+            cells.setdefault(k, []).append(p)
+    leaders = {}
+    for k, ps in cells.items():
+        c = (ox + (k[0] + 0.5) * g, oy + (k[1] + 0.5) * g)
+        leaders[k] = min(ps, key=lambda p: math.dist(p, c))
+    for k, l in leaders.items():
+        for d in [(1, 0), (0, 1)]:
+            m = leaders.get((k[0] + d[0], k[1] + d[1]))
+            if m:
+                ax.plot([l[0], m[0]], [l[1], m[1]], color=INK, lw=2.2, zorder=3)
+    for k, ps in cells.items():
+        for p in ps:
+            if p is leaders[k]:
+                dot(ax, p, r=0.16, fc=ACCENT, ec=INK)
+            else:
+                dot(ax, p, r=0.09, fc="white", ec=BODY)
+    caption(ax, 10.3, 6.4, "virtual grid over the field", fs=17, color=INK)
+    caption(ax, 10.3, 5.4, "devices in one square can\nreplace each other", fs=16)
+    caption(ax, 10.3, 3.9, "orange: one leader per square\nwhite: others", fs=16)
+    caption(ax, 10.3, 2.4, "black: leaders form the\nrouting backbone", fs=16)
+    caption(ax, 10.3, 0.9, "idea of GAF (Xu et al. 2001)", fs=13)
+    save(fig, "sl-rw-gaf-grid.png")
+
+
+def leach_panel(ax, pts, chs, bs, ox):
+    for p in pts:
+        if p in chs:
+            continue
+        c = min(chs, key=lambda q: math.dist(p, q))
+        ax.plot([p[0], c[0]], [p[1], c[1]], color=LINE, lw=1.4, zorder=2)
+    for c in chs:
+        arrow(ax, c, (bs[0] - 0.2, bs[1] + 0.15), color=ACCENT, lw=1.8, ms=12, ls=(0, (5, 3)), zorder=3)
+    for p in pts:
+        if p in chs:
+            dot(ax, p, r=0.2, fc=ACCENT, ec=INK)
+        else:
+            dot(ax, p, r=0.09)
+
+
+def fig_rw_leach():
+    fig, ax = new(16, 7.0)
+    for k, (seed_ch, title) in enumerate([(0, "round 1"), (1, "round 2: cluster heads rotate")]):
+        ox = 0.3 + k * 6.6
+        pts = scatter(34, 6.0, 5.4, 7, x0=ox, y0=0.9)
+        chs = [pts[3 + 5 * seed_ch]]
+        while len(chs) < 4:
+            chs.append(max(pts, key=lambda p: min(math.dist(p, c) for c in chs) + (0.6 if p[1] > 4.5 else 0)))
+        bs = (ox + 6.0, 6.6)
+        leach_panel(ax, pts, chs, bs, ox)
+        sink(ax, bs, "BS")
+        ax.text(ox + 3.0, 0.45, title, ha="center", fontsize=16)
+    caption(ax, 13.3, 5.4, "orange: cluster head\nchosen at random,\nsends to the BS", fs=15)
+    caption(ax, 13.3, 3.4, "grey: members join\nthe nearest head", fs=15)
+    caption(ax, 13.3, 1.9, "idea of LEACH\n(Heinzelman et al. 2000)", fs=13)
+    save(fig, "sl-rw-leach.png")
+
+
+def fig_rw_channels():
+    fig, ax = new(16, 6.8)
+    cols = [STRUCT, RECOG, TRANS]
+    pos = [(2.0, 4.6), (4.1, 5.1), (6.2, 4.5), (3.0, 2.6), (5.2, 2.9), (7.4, 2.4), (1.5, 1.5), (8.4, 4.9)]
+    nb = {i: [j for j in range(len(pos)) if j != i and math.dist(pos[i], pos[j]) < 2.7] for i in range(len(pos))}
+    col = {}
+    for i in sorted(range(len(pos)), key=lambda i: -len(nb[i])):
+        col[i] = min(c for c in range(4) if all(col.get(j) != c for j in nb[i]))
+    cols.append(ACCENT)
+    aps = [(x, y, col[i]) for i, (x, y) in enumerate(pos)]
+    for x, y, c in aps:
+        ax.add_patch(Circle((x, y), 1.35, fc=cols[c], ec=cols[c], alpha=0.12, lw=0))
+        ax.add_patch(Circle((x, y), 1.35, fc="none", ec=cols[c], lw=1.6, alpha=0.8))
+    for i in range(len(aps)):
+        for j in range(i + 1, len(aps)):
+            if math.dist(aps[i][:2], aps[j][:2]) < 2.7:
+                ax.plot([aps[i][0], aps[j][0]], [aps[i][1], aps[j][1]], color=INK, lw=1.2, ls=(0, (2, 2)), zorder=2)
+    for x, y, c in aps:
+        ax.add_patch(Circle((x, y), 0.22, fc=cols[c], ec=INK, lw=1.4, zorder=4))
+    caption(ax, 10.6, 6.0, "each radio picks a channel", fs=17, color=INK)
+    caption(ax, 10.6, 5.0, "dashed line: ranges overlap,\nso they interfere", fs=16)
+    caption(ax, 10.6, 3.5, "colour = channel: neighbours\nnever share a colour", fs=16)
+    caption(ax, 10.6, 2.0, "graph colouring\n(frequency assignment)", fs=14)
+    save(fig, "sl-rw-channels.png")
+
+
+def fig_rw_facility():
+    fig, ax = new(16, 7.0)
+    import random
+    rnd = random.Random(3)
+    clusters = [(2.2, 4.6), (5.4, 5.3), (3.6, 2.0), (7.6, 2.6), (8.2, 5.4)]
+    homes = []
+    for cx, cy in clusters:
+        for _ in range(7):
+            homes.append((cx + rnd.uniform(-1.0, 1.0), cy + rnd.uniform(-0.8, 0.8)))
+    fac = [(2.6, 4.4), (5.7, 4.9), (3.6, 2.2), (7.9, 3.8)]
+    R = 1.7
+    for f in fac:
+        ax.add_patch(Circle(f, R, fc=RECOG, alpha=0.10, ec=RECOG, lw=1.6))
+    for h in homes:
+        cov = any(math.dist(h, f) <= R for f in fac)
+        dot(ax, h, r=0.1, fc=BODY if cov else "#C0392B")
+    for f in fac:
+        star(ax, f, ms=26)
+    caption(ax, 10.4, 6.3, "open the fewest facilities", fs=17, color=INK)
+    caption(ax, 10.4, 5.3, "every client within the\nservice radius of one", fs=16)
+    caption(ax, 10.4, 3.8, "star: facility, circle: radius\ndots: clients, red: not served", fs=15)
+    caption(ax, 10.4, 2.2, "set cover / location set covering\n(e.g. fire stations, warehouses)", fs=14)
+    save(fig, "sl-rw-facility.png")
+
+
+def fig_rw_gap():
+    fig, ax = new(16, 6.8)
+    jobs = [(1.1, SOFT), (0.7, "#9FCBE0"), (1.4, "#C9B8E6"), (0.6, "#E8D28F"), (0.9, "#A9D3B5"), (1.2, "#F2B8C6")]
+    bins = [(6.0, [0, 3, 4]), (8.2, [2, 1]), (10.4, [5])]
+    cap = 3.0
+    # hàng đợi việc bên trái
+    y = 0.9
+    for k, (h, c) in enumerate(jobs):
+        box(ax, 0.6, y, 1.4, h - 0.06, f"job {k + 1}", fc=c, ec=BODY, lw=1.2, fs=13, r=0.05)
+        y += h
+    arrow(ax, (2.4, 3.6), (4.8, 3.6), lw=2.4)
+    ax.text(1.3, 0.45, "jobs", ha="center", va="top", fontsize=14)
+    for x, js in bins:
+        ax.add_patch(Polygon([(x, 0.9), (x + 1.6, 0.9), (x + 1.6, 0.9 + cap + 0.6), (x, 0.9 + cap + 0.6)], fc="white",
+                             ec=INK, lw=1.8))
+        yy = 0.9
+        for j in js:
+            h, c = jobs[j]
+            box(ax, x + 0.08, yy + 0.02, 1.44, h - 0.06, f"job {j + 1}", fc=c, ec=BODY, lw=1.0, fs=12, r=0.05)
+            yy += h
+        ax.plot([x - 0.15, x + 1.75], [0.9 + cap, 0.9 + cap], color=ACCENT, lw=2.4)
+    ax.text(7.0, 0.45, "machines (capacity line in orange)", fontsize=14, ha="left", va="top")
+    caption(ax, 12.6, 6.0, "each job to exactly\none allowed machine", fs=16, color=INK)
+    caption(ax, 12.6, 4.4, "load of a machine\nstays under capacity", fs=16)
+    caption(ax, 12.6, 2.8, "generalized assignment\nproblem (GAP)", fs=14)
+    save(fig, "sl-rw-gap.png")
+
+
+def fig_rw_surrogate():
+    fig, ax = new(16, 6.0)
+    box(ax, 0.3, 2.3, 2.6, 1.4, "candidate\nconfiguration", fc=BG2, ec=BODY, fs=16)
+    box(ax, 4.2, 3.9, 3.4, 1.4, "detailed simulation\n(hours)", fc="white", ec=INK, fs=16)
+    box(ax, 4.2, 0.7, 3.4, 1.4, "fast model\n(milliseconds)", fc=TYPE_FILL["recognition"], ec=RECOG, fs=16)
+    arrow(ax, (2.95, 3.3), (4.15, 4.5))
+    arrow(ax, (2.95, 2.7), (4.15, 1.5))
+    arrow(ax, (5.9, 3.85), (5.9, 2.15), color=BODY, lw=1.6, ls=(0, (4, 3)))
+    ax.text(6.05, 3.0, "fit on a few runs", fontsize=13, color=BODY, va="center")
+    # biểu đồ dự đoán so với đo
+    x0, y0, s = 9.4, 0.8, 4.0
+    ax.plot([x0, x0 + s], [y0, y0], color=INK, lw=1.4)
+    ax.plot([x0, x0], [y0, y0 + s], color=INK, lw=1.4)
+    ax.plot([x0, x0 + s], [y0, y0 + s], color=LINE, lw=1.6, ls=(0, (4, 3)))
+    import random
+    rnd = random.Random(8)
+    for _ in range(26):
+        t = rnd.uniform(0.1, 0.95)
+        dot(ax, (x0 + s * t, y0 + s * min(0.98, max(0.02, t + rnd.gauss(0, 0.05)))), r=0.08, fc=RECOG)
+    ax.text(x0 + s / 2, y0 - 0.35, "simulated cost", ha="center", va="top", fontsize=14)
+    ax.text(x0 - 0.3, y0 + s / 2, "predicted", ha="right", va="center", fontsize=14)
+    ax.text(x0 + s + 0.2, y0 + 0.3, "schematic", fontsize=12, color=BODY)
+    save(fig, "sl-rw-surrogate.png")
+
+
+def flood_panel(ax, pts, E, src, relays, ox, title):
+    for i, j in E:
+        ax.plot([pts[i][0], pts[j][0]], [pts[i][1], pts[j][1]], color=LINE, lw=1.2, zorder=1)
+    for k, p in enumerate(pts):
+        if k == src:
+            dot(ax, p, r=0.2, fc=INK, ec=INK)
+        elif k in relays:
+            ax.add_patch(Circle(p, 0.42, fc=RECOG, alpha=0.15, ec="none", zorder=2))
+            dot(ax, p, r=0.14, fc=RECOG, ec=INK)
+        else:
+            dot(ax, p, r=0.11, fc="white", ec=BODY)
+    ax.text(ox + 3.0, 0.4, title, ha="center", fontsize=16)
+
+
+def fig_rw_flooding():
+    fig, ax = new(16, 7.0)
+    base = scatter(26, 6.0, 5.4, 11, dmin=0.7)
+    rng = 1.6
+    E = [(i, j) for i in range(len(base)) for j in range(i + 1, len(base)) if math.dist(base[i], base[j]) <= rng]
+    adj = {k: set() for k in range(len(base))}
+    for i, j in E:
+        adj[i].add(j)
+        adj[j].add(i)
+    src = min(range(len(base)), key=lambda k: base[k][0])
+    # xương sống: chọn tham lam node phủ nhiều node chưa phủ nhất, giữ liền với phần đã có
+    covered, relays = {src} | adj[src], [src]
+    while len(covered) < len(base):
+        cand = [k for k in covered if k not in relays]
+        best = max(cand, key=lambda k: len(adj[k] - covered))
+        if not adj[best] - covered:
+            break
+        relays.append(best)
+        covered |= adj[best]
+    for k, (ox, rel, title) in enumerate([(0.3, set(range(len(base))) - {src}, "blind flooding: every device repeats"),
+                                         (6.9, set(relays) - {src}, "backbone: only a few repeat")]):
+        pts = [(p[0] + ox, p[1] + 0.9) for p in base]
+        flood_panel(ax, pts, E, src, rel, ox, title)
+    caption(ax, 13.4, 6.0, "black: source", fs=15, color=INK)
+    caption(ax, 13.4, 5.2, "blue: device that\nrebroadcasts", fs=15, color=RECOG)
+    caption(ax, 13.4, 3.7, "fewer repeats =\nfewer frames, same\ncoverage", fs=15)
+    caption(ax, 13.4, 1.7, "broadcast storm (Ni et al. 1999);\nconnected dominating set", fs=12)
+    save(fig, "sl-rw-flooding.png")
+
+
+def fig_rw_coverage():
+    fig, ax = new(16, 6.8)
+    pts = scatter(70, 10.0, 6.0, 5, dmin=0.5, x0=0.0, y0=0.4)
+    import matplotlib.colors as mc
+    cmap = mc.LinearSegmentedColormap.from_list("b", ["#FFFFFF", "#9FCBE0", "#1F5F78"])
+    def py(x):
+        return 3.4 + 1.1 * math.sin(x / 1.8)
+    import numpy as np
+    xs = np.linspace(0.2, 9.8, 120)
+    ax.fill_between(xs, [py(x) - 1.3 for x in xs], [py(x) + 1.3 for x in xs], color=RECOG, alpha=0.07, lw=0)
+    for p in pts:
+        d = abs(p[1] - py(p[0]))
+        v = math.exp(-(d / 1.1) ** 2)
+        dot(ax, p, r=0.13, fc=cmap(0.15 + 0.85 * v), ec=BODY)
+    ax.plot(xs, [py(x) for x in xs], color=INK, lw=3)
+    arrow(ax, (9.5, py(9.5)), (9.9, py(9.9)), lw=3, ms=22)
+    caption(ax, 10.8, 6.0, "UAV flies over the field", fs=17, color=INK)
+    caption(ax, 10.8, 5.0, "each device: chance of\nhearing the UAV", fs=16)
+    caption(ax, 10.8, 3.5, "darker = more likely;\nfalls with distance and\nobstacles (foliage)", fs=15)
+    caption(ax, 10.8, 1.6, "air-to-ground coverage\n(Al-Hourani et al. 2014)", fs=13)
+    save(fig, "sl-rw-coverage.png")
+
+
+def fig_rw_transport():
+    fig, ax = new(16, 6.9)
+    src = [(1.6, 5.3, "40"), (1.6, 3.5, "25"), (1.6, 1.7, "35")]
+    dst = [(8.2, 4.8, "50"), (8.2, 2.4, "50")]
+    flows = [(0, 0, 0.5), (0, 1, 0.4), (1, 0, 0.2), (1, 1, 0.3), (2, 1, 0.5)]
+    for i, j, f in flows:
+        ax.plot([src[i][0] + 0.45, dst[j][0] - 0.5], [src[i][1], dst[j][1]], color=ACCENT, lw=2 + 10 * f, alpha=0.7,
+                solid_capstyle="round")
+    for x, y, v in src:
+        box(ax, x - 0.45, y - 0.4, 0.9, 0.8, v, fc="#BFDCEB", ec=RECOG, lw=1.8, fs=14, r=0.06)
+    for x, y, v in dst:
+        ax.add_patch(Circle((x, y), 0.45, fc="#F5EBD5", ec=TRANS, lw=1.8, zorder=3))
+        ax.text(x, y, v, ha="center", va="center", fontsize=14, zorder=4)
+    ax.text(1.6, 6.2, "supply", ha="center", fontsize=15, color=RECOG)
+    ax.text(8.2, 6.2, "demand", ha="center", fontsize=15, color=TRANS)
+    caption(ax, 10.2, 5.3, "who ships how much\nto whom", fs=17, color=INK)
+    caption(ax, 10.2, 3.8, "meet every demand;\nhere: the busiest sender\nfinishes earliest", fs=16)
+    caption(ax, 10.2, 1.7, "transportation problem\n(Hitchcock 1941)", fs=14)
+    save(fig, "sl-rw-transport.png")
+
+
+def fig_rw_replan():
+    fig, ax = new(16, 6.6)
+    pts = scatter(60, 9.4, 5.6, 9, dmin=0.55, x0=0.2, y0=0.5)
+    import numpy as np
+    xs = np.linspace(0.2, 9.6, 100)
+    plan = [3.6 for _ in xs]
+    real = [3.6 - (1.3 * math.sin((x - 4.0) / 1.7) if 4.0 < x < 9.4 else 0) for x in xs]
+    miss = min(pts, key=lambda p: math.dist(p, (7.0, 4.3)))
+    helper = min(pts, key=lambda p: math.dist(p, (6.6, 3.0)))
+    for p in pts:
+        if p is miss:
+            dot(ax, p, r=0.2, fc="#E57368", ec=INK)
+        elif p is helper:
+            dot(ax, p, r=0.2, fc="#6FB386", ec=INK)
+        else:
+            dot(ax, p, r=0.09)
+    ax.plot(xs, plan, color=INK, lw=2.2, ls=(0, (5, 4)))
+    ax.plot(xs, real, color=INK, lw=3)
+    arrow(ax, (helper[0] + 0.1, helper[1] + 0.15), (miss[0] - 0.05, miss[1] - 0.2), color=ACCENT, lw=2.6, ms=16)
+    caption(ax, 10.4, 6.0, "dashed: planned path", fs=16)
+    caption(ax, 10.4, 5.2, "solid: path actually flown", fs=16)
+    caption(ax, 10.4, 4.3, "red: device that misses\nits planned data", fs=16, color="#B0453A")
+    caption(ax, 10.4, 2.8, "green: neighbour that\nrelays it (orange)", fs=16, color="#3C7A52")
+    caption(ax, 10.4, 1.3, "online re-planning", fs=14)
+    save(fig, "sl-rw-replan.png")
+
+
+def fig_rw_moving():
+    fig, ax = new(16, 5.8)
+    import numpy as np
+    import matplotlib.colors as mc
+    cmap = mc.LinearSegmentedColormap.from_list("p", ["#FFFFFF", "#F0A46E", "#A84A17"])
+    for k, (sig, lab) in enumerate([(0.35, "last sighting"), (0.8, "20 min later"), (1.3, "40 min later")]):
+        ox = 0.4 + k * 5.2
+        gx, gy = np.meshgrid(np.linspace(-2, 2, 120), np.linspace(-2, 2, 120))
+        z = np.exp(-(gx ** 2 + gy ** 2) / (2 * sig ** 2))
+        ax.imshow(z, extent=(ox, ox + 4.2, 1.0, 5.2), cmap=cmap, origin="lower", zorder=1, vmin=0, vmax=1)
+        ax.add_patch(Polygon([(ox, 1.0), (ox + 4.2, 1.0), (ox + 4.2, 5.2), (ox, 5.2)], fc="none", ec=LINE, lw=1.2))
+        ax.plot(ox + 2.1, 3.1, marker="x", ms=12, mew=2.5, color=INK, zorder=3)
+        ax.text(ox + 2.1, 0.5, lab, ha="center", fontsize=16)
+        if k:
+            arrow(ax, (ox - 0.85, 3.1), (ox - 0.15, 3.1), lw=2)
+    ax.text(8.0, 5.45, "where the person may be: probability spreads as time passes (x: last sighting)",
+            ha="center", fontsize=15)
+    ax.set_ylim(0, 5.8)
+    save(fig, "sl-rw-moving.png")
+
+
+RW = [fig_rw_gaf, fig_rw_leach, fig_rw_channels, fig_rw_facility, fig_rw_gap, fig_rw_surrogate, fig_rw_flooding,
+      fig_rw_coverage, fig_rw_transport, fig_rw_replan, fig_rw_moving]
+
+
 ALL = [fig_system, fig_phases, fig_root_pillars, fig_handoff, fig_trees, fig_layer_types, fig_p0_l1, fig_p0_l2,
        fig_p0_l3, fig_p1_l1, fig_p1_l3, fig_p2_l1, fig_l1_overview, fig_l2_overview, fig_alg1_flow, fig_contiguity,
-       fig_p0_pipeline, fig_crops]
+       fig_p0_pipeline, fig_crops, fig_spacing, fig_canopy] + SP + RW
 
 if __name__ == "__main__":
     only = sys.argv[2:] if len(sys.argv) > 2 else None

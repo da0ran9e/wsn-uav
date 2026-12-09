@@ -503,5 +503,7 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 495 | 2026-12-08 | yêu cầu · cài đặt thuật toán điều khiển đường bay xác minh ở pha 2, tìm theo mục tiêu có trọng số đến dần | [2026-12](2026-12.md) |
 | 496 | 2026-12-08 | yêu cầu · các thuật toán đã chạy vẫn là Python; chạy đúng từng bước logic và từng gói tin trong ns-3 | [2026-12](2026-12.md) |
 | 497 | 2026-12-08 | quyết định · làm hết N0–N6 rồi báo cáo; LoRa theo module lorawan; thuật toán tập trung viết lại bằng C++; MAC CSMA/CA của lr-wpan | [2026-12](2026-12.md) |
+| 498 | 2026-12-08 | yêu cầu · thêm hình cho slide mật độ và tán lá; thêm slide bài con của từng layer (câu hỏi nghiên cứu, phát biểu, bài toán cổ điển) | [2026-12](2026-12.md) |
+| 499 | 2026-12-08 | yêu cầu · slide bài con viết như một lượt related works, hình theo ý tưởng bài cổ điển (LEACH...), không dùng cell lục giác | [2026-12](2026-12.md) |
 | 500 | 2026-12-08 | quy tắc làm việc · hết hạn mức giữa lúc làm N3–N4, đã reset; tiếp tục từ chỗ dừng | [2026-12](2026-12.md) |
 | 501 | 2026-12-09 | quy tắc làm việc · lượt trước dừng giữa chừng khi chờ các lần chạy N4–N6; chạy lại từ chỗ dừng | [2026-12](2026-12.md) |

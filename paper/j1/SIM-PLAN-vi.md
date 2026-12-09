@@ -356,14 +356,14 @@ radio cao hơn 4,1 %. AI node không camera tốn trung vị 3600 J mỗi năm (
 #### Chỗ còn hở
 
 - ACK nhầm làm mất tới 2 khung mỗi lần chọn CH (0 tới 2 khung ở ba lần chạy) mà node gửi không biết. Giao thức chọn CH cần xác nhận đầu cuối giữa hai CL, hoặc cần
-  khung ACK có địa chỉ (Enh-ACK của 802.15.4e; lr-wpan trong ns-3 chưa có).
+  khung ACK có địa chỉ (Enh-ACK của 802.15.4e; lr-wpan trong ns-3 chưa có). Đã thêm xác nhận đầu cuối ở mục 10.7.
 - Trên kênh thật 5164 báo cáo hàng xóm vẫn thiếu sau hai vòng vá, làm 15 cặp CGW khác bản đủ báo cáo. Có thể thêm vòng vá, hoặc cho
   báo cáo thiếu đi qua node khác.
 - Mô hình kênh của Python (ngưỡng cứng −100 dBm) bi quan hơn PHY lr-wpan. Muốn Python và ns-3 khớp nhau về thống kê thì tỉ lệ nhận
   trong Python phải theo đường cong lỗi của lr-wpan cho từng độ dài khung. Cần bạn quyết có đổi hay không.
 - LoRa 1 % làm việc gom bảng mất 5–6 giờ; nút cổ chai là CH chuyển tiếp cho nhiều CH (188–198 s trên sóng), và ACK bị bỏ khi hết ngân
   sách gây gửi lại thừa. Hướng xử lý: dải con 10 % (869,4–869,65 MHz) cho ACK hay cho CH chuyển tiếp, nén bảng, hoặc chỉ gửi phần bảng
-  đã đổi.
+  đã đổi. Mục 10.7 so ba cách dùng dải: dải 10 % gom xong trong 30 phút.
 - Thời gian BS giải MILP (2,7–6,5 phút máy) không tính vào giờ mô phỏng.
 - Bản heuristic của chọn AI cell chưa viết lại bằng C++ (BS chạy bản bộ giải); lịch TSCH cho N6 vẫn dựng bằng Python (`p0_tsch2.py`),
   chỉ phần chạy lịch nằm trong ns-3; diện tích bao lồi trong chia cụm theo trục tính bằng công thức shoelace thay cho Qhull của scipy,

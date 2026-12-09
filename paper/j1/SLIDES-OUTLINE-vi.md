@@ -2,7 +2,7 @@
 status: current
 updated: 2026-12-09
 ---
-# Bản nội dung từng slide, J1 (mục 491–503)
+# Bản nội dung từng slide, J1 (mục 491–505)
 
 Bộ slide đi theo dàn ý của người dùng ở mục 503: bài toán; phương án ba pha; mỗi pha một slide ba layer kèm các bài toán điển hình, mỗi
 bài một slide; rồi các thuật toán mới (ba thuật toán và khảo sát năng lượng), từng bước. Phần phụ để ở Appendix. Chỉ mô tả những gì đã làm;
@@ -29,6 +29,10 @@ nghiên cứu viết ở mức chung; bài toán cổ điển kèm độ khó; c
 J1 (cho gì, tìm gì, sao cho) và chỗ khác các hướng trên; câu tổng kết. Hình vẽ ý tưởng của bài cổ điển trên một ruộng node hay sơ đồ chung
 (LEACH, lưới ảo, đặt trạm, bài vận tải...), không dùng lưới cell lục giác, để người chưa biết bài vẫn hiểu.
 
+Mục 505: phần thuật toán mới có thêm bốn slide mô hình toán (slide 30–33) cho bài tiêu biểu, chọn và gán AI cell dưới ngân sách năng
+lượng. Từ slide 34 tới 51, mỗi slide bước của thuật toán 2, thuật toán 3 và khảo sát năng lượng có thêm dòng "Trong mô hình" nói bước đó xử
+lý phần nào của mô hình (ràng buộc nào, biến nào). Ba hình mới chưa vẽ: `sl-model-choice.png`, `sl-model-formula.png`, `sl-model-decomp.png`.
+
 Hình và chú thích:
 
 - Mỗi slide một hình chính. Hình nhiều ô thì cắt thành từng ô hoặc dùng hình từng bước.
@@ -38,7 +42,7 @@ Hình và chú thích:
   mục 470); sửa chữ hay màu trong hàm `fig_<tên>()` rồi chạy lại. Hình cắt cũng do script này sinh.
 - Hình từng bước của dựng cell, chọn CH phân tán, gán cell và chi phí lấy từ báo cáo của phiên cài đặt ([P0-DEV](P0-DEV-vi.md) mục 10).
 
-Phần chính 48 slide, năm phần, nói khoảng 40 phút; Appendix 30 slide. Nguồn có ghi chú trong repo thì gắn link tới ghi chú và chữ "repo";
+Phần chính 52 slide, năm phần, nói khoảng 45 phút; Appendix 30 slide. Nguồn có ghi chú trong repo thì gắn link tới ghi chú và chữ "repo";
 các nguồn còn lại (LEACH, HEED, GAF, Orchestra, CTP, Toregas, Hakimi, Hess, Ross và Soland, Ni, Bor, Scheirer, Stone, Brown, Trummel và
 Weisinger, Sitters, Blum...) lấy từ kiến thức chung, chưa có ghi chú, cần kiểm lại trước khi đưa vào bài báo.
 
@@ -280,7 +284,7 @@ Weisinger, Sitters, Blum...) lấy từ kiến thức chung, chưa có ghi chú,
   trọng số các vùng sắp báo cáo, không thì chờ trên không và bay dần về phía các vùng đó.
 - Tổng kết: Xuất phát hay chờ là bài dừng tối ưu.
 
-## Phần 5. Các thuật toán mới (32 slide)
+## Phần 5. Các thuật toán mới (36 slide)
 
 Bản đồ và mạng thiết bị là kịch bản chung; các hình từng bước vẽ trên Kẻ Gỗ 200 node/km².
 
@@ -461,7 +465,82 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   tiếp, số chặng LoRa. Cụm còn hẹp hay ôm hồ thì đổi cell biên với cụm kề, chỉ nhận lần đổi giảm vi phạm mà không phá yêu cầu cứng.
 - Tổng kết: Đầu ra gồm cụm, CH, chuỗi LoRa, tour ước lượng và thứ tự cụm dọc tour.
 
-### 30. Luồng bản ghi và điểm nóng
+### 30. Bài toán tiêu biểu: chọn và gán AI cell
+<img src="figures/sl-new-algs.png" width="320">
+
+- Hình: `sl-model-choice.png` (vẽ mới): bốn hộp như `sl-new-algs.png`; ba hộp thuật toán 2, thuật toán 3 và khảo sát năng lượng nằm trong
+  một khung cam "one problem: place and assign AI cells under an energy budget", thuật toán 1 đứng ngoài khung.
+- Nội dung chính:
+  - Ba trong bốn phần mới cùng giải một bài: chọn AI cell và gán cell dưới ngân sách năng lượng
+  - Đây là bài gán node cho điểm xử lý (slide 8), bản của J1
+- Chữ nhỏ: Thuật toán 1 giải một bài riêng, chia đồ thị cell thành cụm liền dọc một tour. Thuật toán 2, thuật toán 3 và khảo sát năng lượng
+  là ba mảnh của cùng một bài: thuật toán 2 quyết định cell nào là AI cell, thuật toán 3 quyết định mỗi cell gửi bản ghi về AI cell nào, khảo
+  sát năng lượng tính năng lượng mà hai quyết định đó gây ra cho từng node. Bài này đã cài trọn bằng Python và viết lại bằng C++ trong module
+  `wsn-p0`, hai bản cho cùng kết quả, nên được chọn làm bài tiêu biểu: viết dạng toán học trước, rồi giải thích thuật toán từ mô hình.
+- Tổng kết: Bài tiêu biểu của pha 0 là chọn và gán AI cell dưới ngân sách năng lượng.
+
+### 31. Mô hình toán của bài chọn và gán AI cell
+
+- Hình: `sl-model-formula.png` (vẽ mới), khối công thức dưới đây vẽ bằng mathtext trong `fig_slides_1208.py`; nhãn (1)–(5) ở lề phải để các
+  slide sau trỏ tới.
+- Nội dung chính (khối công thức):
+  - Cho: đồ thị cell $G=(\mathcal C,\mathcal E)$, cạnh là cặp CGW; số chặng $d(c,a)$ trên $G$; số thiết bị $n_c$; số chặng tối đa $H=5$;
+    ngân sách năng lượng $E_{\max}$.
+  - Biến: $y_a\in\{0,1\}$, cell $a$ là AI cell; $x_{ca}\in\{0,1\}$, cell $c$ gửi bản ghi về AI cell $a$.
+  - Bài toán:
+    $$\min_{x,y}\ \sum_{a\in\mathcal C} y_a \quad\text{rồi}\quad \min_{x,y}\ \max_{v\in\mathcal N} E_v(x)$$
+    $$\text{(1)}\ \ \textstyle\sum_{a} x_{ca}=1 \quad \forall c$$
+    $$\text{(2)}\ \ x_{ca}\le y_a,\quad x_{ca}=0 \text{ nếu } d(c,a)>H$$
+    $$\text{(3)}\ \ x_{aa}=y_a$$
+    $$\text{(4)}\ \ x_{ca}\le \textstyle\sum_{c'\in P_a(c)} x_{c'a},\quad c\ne a,\quad P_a(c)=\{c':(c,c')\in\mathcal E,\ d(c',a)=d(c,a)-1\}$$
+    $$\text{(5)}\ \ \max_{v\in\mathcal N} E_v(x)\le E_{\max}$$
+  - Năng lượng: $E_v(x)=Y\,\big(e^{\mathrm{tx}}N^{\mathrm{tx}}_v+e^{\mathrm{rx}}N^{\mathrm{rx}}_v+e^{\times}N^{\times}_v\big)$, với
+    $N^{\mathrm{tx}}_v, N^{\mathrm{rx}}_v, N^{\times}_v$ là số lần phát, nhận và nghe hỏng mỗi giây của node $v$, $Y$ là số giây một năm.
+- Chữ nhỏ: Mục tiêu xếp theo thứ tự ưu tiên: trước hết ít AI cell nhất, cùng số AI cell thì node tốn nhất tốn ít nhất. (1) mỗi cell gửi về đúng
+  một AI cell; (2) chỉ gửi về AI cell đang mở và trong 5 chặng; (3) AI cell giữ chính nó; (4) liền vùng, cell chỉ gửi về $a$ khi một cell kề gần
+  $a$ hơn một chặng cũng gửi về $a$; (5) năng lượng một năm cho luồng bản ghi của node tốn nhất không vượt ngân sách. Các số lần phát, nhận
+  của node $v$ cộng từ luồng khung của mọi cell đi qua $v$, nhân ETX của từng chặng; luồng đi theo cây cell trong vùng rồi theo bảng định tuyến
+  trong cell. Năng lượng xử lý của AI node chưa có trong $E_v$.
+- Tổng kết: Bài gồm hai biến nhị phân, bốn ràng buộc tuyến tính và một ràng buộc năng lượng không tuyến tính.
+
+### 32. Độ khó và cách tách bài
+
+- Hình: `sl-model-decomp.png` (vẽ mới): ba khung lồng nhau. Ngoài cùng "outer: number and placement of AI cells (Alg. 2)", giữa "inner:
+  assignment with contiguity, MILP (Alg. 3)", trong cùng "oracle: energy of every node (energy survey)"; mũi tên trả "max node energy" từ
+  trong ra ngoài.
+- Nội dung chính:
+  - Bỏ (5): còn bài phủ tập trên quả cầu 5 chặng, NP-khó
+  - Cố định AI cell: còn bài gán có liền vùng, họ của bài gán tổng quát
+  - $E_v$ phụ thuộc cây luồng nên không tuyến tính theo $x$
+- Chữ nhỏ: Bỏ ràng buộc năng lượng thì bài là tìm tập trội trong 5 chặng của đồ thị cell, tức bài phủ tập, NP-khó. Cố định tập AI cell thì
+  còn bài gán mỗi cell cho một AI cell với ràng buộc liền vùng. Năng lượng của một node phụ thuộc luồng nào đi qua nó, tức cây luồng của cả vùng
+  và bảng định tuyến trong cell, nên không viết được thành hàm tuyến tính của $x$; viết đủ thì cần biến luồng cho từng node, hàng nghìn node
+  nhân số vùng. Vì vậy bài được tách ba tầng: tầng ngoài chọn số và vị trí AI cell, tầng giữa gán cell bằng MILP, tầng trong tính năng lượng
+  từng node bằng mô phỏng luồng. Mục tiêu theo thứ tự ưu tiên nên tầng ngoài đi từ số AI cell nhỏ nhất lên dần.
+- Tổng kết: Bài được tách thành ba tầng lồng nhau, mỗi tầng một phần mới.
+
+### 33. Từ mô hình tới thuật toán
+
+- Hình: bảng hai cột dựng bằng HTML (phần của mô hình, bước thuật toán), không cần ảnh.
+- Nội dung chính (bảng):
+
+  | Phần của mô hình | Bước thuật toán |
+  |---|---|
+  | Bỏ (5), tìm $\sum_a y_a$ nhỏ nhất thoả (1)–(2) | thuật toán 2, bước 1–2: bộ phủ tối thiểu, cận dưới, 8 bộ khác nhau |
+  | Cố định $y$, gán $x$ thoả (1)–(4), mục tiêu thay thế tuyến tính | thuật toán 3, bước 1–3: tải lớn nhất nhỏ nhất, rồi đường ngắn nhất |
+  | Đưa $\max_v E_v$ trở lại tầng giữa | thuật toán 3, bước 4: vòng theo năng lượng |
+  | Tính $E_v(x)$ | khảo sát năng lượng |
+  | Cùng số AI cell, tìm $y$ làm $\max_v E_v$ nhỏ nhất | thuật toán 2, bước 3–4: chấm thật, đổi chỗ AI cell nóng |
+  | (5) chưa thoả, tăng $\sum_a y_a$ thêm một | thuật toán 2, bước 5–7: thêm AI cell vào nhánh nóng |
+
+- Chữ nhỏ: Thuật toán là một lượt tìm theo số AI cell, từ cận dưới đi lên. Ở mỗi số AI cell, tầng ngoài tìm cục bộ trên $y$; mỗi lần thử một
+  $y$, tầng giữa giải $x$ bằng MILP và tầng trong chấm bằng khảo sát năng lượng. Tầng giữa không tối ưu thẳng $\max_v E_v$ vì không tuyến tính;
+  nó dùng tải lớn nhất và tổng chặng có trọng số thiết bị làm mục tiêu thay thế, rồi chỉnh trọng số theo năng lượng. Bảo đảm: mọi lời giải
+  thoả (1)–(4); bản bộ giải cho số AI cell bắt đầu đúng bằng tối ưu của bài phủ tập. Không bảo đảm số AI cell cuối là nhỏ nhất thoả (5), vì
+  tầng ngoài chỉ tìm cục bộ. Kẻ Gỗ 200 node/km²: bộ phủ tối thiểu 6 AI cell, đạt ngân sách 10 kJ ở 9 AI cell.
+- Tổng kết: Mỗi bước thuật toán xử lý một phần của mô hình; các slide sau đi từng bước.
+
+### 34. Luồng bản ghi và điểm nóng
 <img src="figures/ai1-s3-scored-kego200.png" width="200">
 
 - Hình: `ai1-s3-scored-kego200.png`. Chú thích có mũi tên: "AI cell" → sao trắng; "region of one AI cell" → một vùng màu; "15 most loaded
@@ -472,9 +551,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 - Chữ nhỏ: Bản ghi đi theo đường cell về AI cell rồi theo bảng định tuyến trong cell tới AI node, nên luồng của cả vùng dồn qua vài node ở cửa
   vào AI cell. Ba khái niệm dùng ở các slide sau: node tốn nhất là node tiêu nhiều năng lượng nhất cho luồng bản ghi; AI cell nóng là AI cell
   chứa node đó; nhánh nóng là các cell có luồng đi qua node đó. Ngân sách năng lượng là mức tối đa node tốn nhất được tiêu trong một năm.
+- Trong mô hình: node tốn nhất là node đạt $\max_v E_v$ ở ràng buộc (5); nhánh nóng là các cell có luồng đi qua node đó.
 - Tổng kết: Đỉnh năng lượng của mạng nằm ở cửa vào AI cell.
 
-### 31. Thuật toán 2: các bước
+### 35. Thuật toán 2: các bước
 <img src="figures/sl-alg1-flow.png" width="300">
 
 - Hình: `sl-alg1-flow.png`.
@@ -485,9 +565,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 - Chữ nhỏ: Thuật toán có hai phiên bản, chỉ khác ở bước 2: bản heuristic không gọi bộ giải nào, bản bộ giải dùng MILP với heuristic làm lời
   giải đầu và phương án dự phòng. Các bước còn lại dùng chung. Chấm thật một bộ AI cell là chạy thuật toán 3 rồi khảo sát năng lượng và lấy năng lượng
   một năm của node tốn nhất.
+- Trong mô hình: bước 1–2 giải bài bỏ (5); bước 3–4 tìm $y$ tốt nhất ở số AI cell nhỏ nhất; bước 5–7 tăng số AI cell tới khi (5) thoả.
 - Tổng kết: Số AI cell bắt đầu từ mức tối thiểu và chỉ tăng khi năng lượng đòi hỏi.
 
-### 32. Thuật toán 2: tầm 5 chặng
+### 36. Thuật toán 2: tầm 5 chặng
 <img src="figures/ai1-s1-ranges-kego200.png" width="200">
 
 - Hình: `ai1-s1-ranges-kego200.png`. Chú thích có mũi tên: "range of the cell reaching the fewest cells" → viền xanh dương; "range of the cell
@@ -497,9 +578,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Tách đồ thị thành các mảnh liền
 - Chữ nhỏ: Duyệt theo chiều rộng từ mỗi cell trên đồ thị cặp CGW, dừng ở 5 chặng, được tầm của cell đó. Một AI cell phục vụ được mọi cell có nó
   trong tầm. Đồ thị bị hồ hay cặp thiếu CGW cắt thành nhiều mảnh thì bước 2 làm riêng từng mảnh.
+- Trong mô hình: tầm cho biết cặp $(c,a)$ nào được phép ở (2).
 - Tổng kết: Tầm của các cell là đầu vào của bài phủ.
 
-### 33. Thuật toán 2: bộ phủ, bản heuristic
+### 37. Thuật toán 2: bộ phủ, bản heuristic
 <img src="figures/sl-crop-ai1-s2-heuristic.png" width="200">
 
 - Hình: `sl-crop-ai1-s2-heuristic.png` (ô trái của `ai1-s2-covers-kego200.png`). Chú thích có mũi tên: "darker = AI cell in more of the 8 covers" → ô tím đậm;
@@ -511,9 +593,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   phủ. Gộp hai thành một thay hai AI cell bằng một cell phủ được mọi cell chỉ hai AI cell đó phủ. Lặp lại 200 lần với lựa chọn ngẫu nhiên, giữ
   8 bộ ít AI cell nhất, từng đôi khác nhau ít nhất 2 AI cell. Cận dưới lấy từ tập cell rời: các cell từng đôi cách nhau hơn 10 chặng, mỗi cell
   cần một AI cell riêng.
+- Trong mô hình: tìm $\sum_a y_a$ nhỏ nhất thoả (1)–(2) khi bỏ (5), tức bài phủ tập; tập cell rời cho cận dưới.
 - Tổng kết: Bản heuristic cho 8 bộ phủ và một cận dưới, không cần bộ giải.
 
-### 34. Thuật toán 2: bộ phủ, bản bộ giải
+### 38. Thuật toán 2: bộ phủ, bản bộ giải
 <img src="figures/sl-crop-ai1-s2-solver.png" width="200">
 
 - Hình: `sl-crop-ai1-s2-solver.png` (ô phải của `ai1-s2-covers-kego200.png`), cùng chú thích như slide trước.
@@ -523,9 +606,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 - Chữ nhỏ: Bài LP nới làm tròn lên cho cận dưới; bằng số AI cell của heuristic thì dùng luôn bộ heuristic. Không bằng thì giải MILP phủ tập, nạp
   bộ heuristic làm lời giải đầu. MILP tối ưu thì dùng lời giải đó; chạm trần thời gian thì lấy bộ tốt hơn giữa MILP và heuristic; lỗi thì dùng
   heuristic. Bộ tiếp theo có thêm ràng buộc cấm chọn lại quá số AI cell trừ 2 trong bộ vừa có, giữ đúng số AI cell, giải lại tới khi đủ 8 bộ.
+- Trong mô hình: cùng bài phủ tập, giải đúng bằng MILP; ràng buộc cấm lặp tách các nghiệm $y$ có cùng số AI cell.
 - Tổng kết: Bản bộ giải cho số AI cell tối thiểu, heuristic làm phương án dự phòng.
 
-### 35. Thuật toán 2: chấm thật và đổi chỗ
+### 39. Thuật toán 2: chấm thật và đổi chỗ
 <img src="figures/ai1-s4-swap-kego200.png" width="300">
 
 - Hình: `ai1-s4-swap-kego200.png`, hai ô. Nhãn dưới hai ô: "before swap", "after swap". Chú thích có mũi tên: "hot AI cell" → vòng xanh ô trái;
@@ -536,9 +620,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 - Chữ nhỏ: Bước 3 chấm thật 8 bộ của bước 2 và giữ bộ tốt nhất. Bước 4 lấy AI cell nóng của bộ đang giữ; ứng viên là các cell trong 2 chặng
   quanh nó mà phép đổi vẫn giữ phủ, thường dưới 20 cell. Chấm thật từng ứng viên, nhận ứng viên tốt nhất nếu nó hạ node tốn nhất. Đổi xong thì
   AI cell nóng có thể sang chỗ khác; lặp tối đa 3 vòng.
+- Trong mô hình: tìm cục bộ trên $y$ ở số AI cell cố định, mục tiêu $\max_v E_v$; chỉ thử đổi các $y_a$ gần node đạt max.
 - Tổng kết: Số AI cell giữ nguyên, chỉ dời chỗ để hạ điểm nóng.
 
-### 36. Thuật toán 2: thêm AI cell vào nhánh nóng
+### 40. Thuật toán 2: thêm AI cell vào nhánh nóng
 <img src="figures/ai1-s6-add-kego200.png" width="300">
 
 - Hình: `ai1-s6-add-kego200.png`, hai ô. Nhãn dưới hai ô: "hot branch", "after adding one AI cell". Chú thích có mũi tên: "redder = more flow
@@ -548,9 +633,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Ứng viên lấy trên nhánh nóng
 - Chữ nhỏ: Bước 5 kiểm ngân sách: node tốn nhất không quá ngân sách thì dừng. Chưa đạt thì bước 6 lấy 8 cell của nhánh nóng có nhiều luồng đi qua
   node tốn nhất nhất, thêm thử từng cell làm AI cell mới và chấm thật, giữ cell làm node tốn nhất thấp nhất. Sau đó quay lại bước 4 với bộ mới.
+- Trong mô hình: (5) chưa thoả nên tăng $\sum_a y_a$ thêm một; AI cell mới đặt ở nhánh nóng để cắt luồng của node đạt max.
 - Tổng kết: AI cell mới cắt bớt luồng đang dồn vào node tốn nhất.
 
-### 37. Thuật toán 2: vòng lặp tới ngân sách
+### 41. Thuật toán 2: vòng lặp tới ngân sách
 <img src="figures/ai1-s5-budget-kego200-labelled.png" width="240">
 
 - Hình: `ai1-s5-budget-kego200-labelled.png`. Chú thích có mũi tên: "budget" → nét đứt đỏ; "solver version" → đường đen; "heuristic version" →
@@ -560,9 +646,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Dừng khi đạt ngân sách hay hết số AI cell được thêm
 - Chữ nhỏ: Hình theo dõi năng lượng một năm của node tốn nhất qua từng vòng ở Kẻ Gỗ 200 node/km². Ngân sách tạm đặt 10 kJ một năm, thêm tối đa 4
   AI cell. Bản bộ giải bắt đầu từ 6 AI cell và đạt ngân sách ở 9; bản heuristic bắt đầu từ 7 và đạt ở 10.
+- Trong mô hình: dừng ở số AI cell nhỏ nhất mà tầng ngoài tìm được thoả (5), theo thứ tự ưu tiên của mục tiêu.
 - Tổng kết: Vòng lặp tăng dần số AI cell cho tới khi năng lượng nằm trong ngân sách.
 
-### 38. Thuật toán 2: bộ AI cell trả về
+### 42. Thuật toán 2: bộ AI cell trả về
 <img src="figures/ai1-s7-final-kego200.png" width="300">
 
 - Hình: `ai1-s7-final-kego200.png`, hai ô. Chú thích ô trái: "AI cell from the minimum cover" → sao trắng; "added or moved AI cell" → sao đen.
@@ -573,9 +660,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 - Chữ nhỏ: Bước 7: đã thêm tới giới hạn mà chưa đạt ngân sách thì trả bộ tốt nhất đã gặp, ghi lý do. Bước 8: với bộ trả về, đếm cho từng AI cell
   số cell chỉ có đúng AI cell đó trong tầm, tức số cell mất phục vụ khi AI node đó hỏng. Đầu ra kèm cờ AI cell nào trùng cell tâm cụm, vì AI node
   ở đó kiêm CH.
+- Trong mô hình: độ dư không có trong (1)–(5), là đại lượng báo cáo thêm.
 - Tổng kết: Đầu ra là tập AI cell, lý do dừng và mức dự phòng của từng AI cell.
 
-### 39. Thuật toán 3: ràng buộc liền vùng
+### 43. Thuật toán 3: ràng buộc liền vùng
 <img src="figures/sl-contiguity.png" width="300">
 
 - Hình: `sl-contiguity.png`.
@@ -584,9 +672,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Vùng của mỗi AI cell liền một mảnh
 - Chữ nhỏ: Cell chỉ được gán cho một AI cell khi ít nhất một cell kề gần AI cell đó hơn một chặng cũng gán cho nó. Nhờ vậy mỗi vùng liền một
   mảnh, và từ mỗi cell có một đường ngắn nhất tới AI cell nằm trọn trong vùng, bản ghi không phải đi qua vùng khác.
+- Trong mô hình: ràng buộc (4).
 - Tổng kết: Ràng buộc liền vùng giữ đường đi của bản ghi trong vùng của nó.
 
-### 40. Thuật toán 3: lựa chọn của mỗi cell
+### 44. Thuật toán 3: lựa chọn của mỗi cell
 <img src="figures/as-s1-options-kego200.png" width="200">
 
 - Hình: `as-s1-options-kego200.png`. Chú thích có mũi tên: "only one AI cell within 5 hops" → ô đỏ nhạt; "two or more" → ô xanh lá đậm; "AI cell"
@@ -596,9 +685,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - AI cell luôn giữ chính nó
 - Chữ nhỏ: Duyệt theo chiều rộng từ mỗi cell trên đồ thị cặp CGW cho các AI cell trong tầm. Cell chỉ có một lựa chọn thì gán luôn; cell có nhiều
   lựa chọn là chỗ hai bước sau được quyết định.
+- Trong mô hình: các AI cell trong 5 chặng của mỗi cell, tức các biến $x_{ca}$ được phép ở (2).
 - Tổng kết: Phần quyết định của bài gán nằm ở vùng giáp ranh giữa các AI cell.
 
-### 41. Thuật toán 3: cân tải
+### 45. Thuật toán 3: cân tải
 <img src="figures/as-s2-balance-kego200.png" width="200">
 
 - Hình: `as-s2-balance-kego200.png`. Chú thích có mũi tên: "region of one AI cell" → một vùng màu; "larger star = more devices sent to it" → sao
@@ -608,9 +698,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Giữ ràng buộc liền vùng
 - Chữ nhỏ: Mỗi cặp cell và AI cell lựa chọn có một biến 0 hay 1, thêm một biến là tải lớn nhất. Mỗi cell gán đúng một AI cell; tổng thiết bị gán
   cho mỗi AI cell không quá tải lớn nhất; ràng buộc liền vùng như ở slide ràng buộc liền vùng. Mục tiêu là tải lớn nhất nhỏ nhất, sai số chấp nhận 1 %.
+- Trong mô hình: với $y$ cố định, giải (1)–(4) với mục tiêu $\max_a\sum_c n_c x_{ca}$, mục tiêu thay thế tuyến tính cho $\max_v E_v$.
 - Tổng kết: Vùng cân về số thiết bị.
 
-### 42. Thuật toán 3: rút ngắn đường
+### 46. Thuật toán 3: rút ngắn đường
 <img src="figures/as-s3-shortest-kego200.png" width="200">
 
 - Hình: `as-s3-shortest-kego200.png`. Chú thích có mũi tên: "cell changed region vs. the previous step" → ô gạch đỏ.
@@ -619,9 +710,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Tổng số chặng nhân số thiết bị nhỏ nhất
 - Chữ nhỏ: Cùng biến và ràng buộc, thêm điều kiện tải lớn nhất không vượt kết quả của MILP thứ nhất. Trong các cách gán cân như nhau, chọn cách có
   đường về AI cell ngắn nhất tính theo số thiết bị. Bộ giải không ra lời giải thì giữ lời giải của MILP thứ nhất.
+- Trong mô hình: giữ tải lớn nhất, tìm $\sum_{c,a} n_c\,d(c,a)\,x_{ca}$ nhỏ nhất, vì đường ngắn thì ít lần truyền.
 - Tổng kết: Trong các cách gán cân như nhau, giữ cách có đường ngắn nhất.
 
-### 43. Thuật toán 3: vòng theo năng lượng
+### 47. Thuật toán 3: vòng theo năng lượng
 <img src="figures/as-s4-rounds-kego200-labelled.png" width="300">
 
 - Hình: `as-s4-rounds-kego200.png`, bản không chữ cho ô phải; ô trái (đường năng lượng qua các vòng) dùng bản có nhãn hoặc thêm nhãn trục bằng
@@ -632,9 +724,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 - Chữ nhỏ: Mỗi vòng, khảo sát năng lượng tính năng lượng một năm của mọi node, mỗi vùng lấy node tốn nhất. Trọng số của mỗi AI cell bằng năng lượng đó
   chia số thiết bị của vùng, lấy trung bình nhân với trọng số vòng trước để đỡ dao động. Chạy lại hai MILP với số thiết bị nhân trọng số. Sau 4
   vòng giữ cách gán có node tốn nhất thấp nhất trong 5 cách, gồm cách ban đầu.
+- Trong mô hình: đưa $\max_v E_v$ trở lại tầng giữa bằng trọng số; mỗi vòng gọi khảo sát năng lượng một lần.
 - Tổng kết: Cách gán chuyển dần từ cân thiết bị sang cân năng lượng.
 
-### 44. Khảo sát năng lượng: tốc độ sinh bản ghi
+### 48. Khảo sát năng lượng: tốc độ sinh bản ghi
 <img src="figures/co-s1-rates-kego200.png" width="200">
 
 - Hình: `co-s1-rates-kego200.png`. Chú thích: "darker orange = more frames per second"; mũi tên "AI cell" → sao.
@@ -643,9 +736,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Mỗi bản ghi 528 B, chia thành nhiều khung
 - Chữ nhỏ: Mỗi thiết bị có camera sinh bản ghi theo tốc độ người đi qua trước nó; một phần thiết bị có camera. Bản ghi 528 B được chia thành các
   khung 99 B của 802.15.4. Cộng theo thiết bị ra số khung mỗi giây của từng cell.
+- Trong mô hình: số khung mỗi giây của từng cell, đầu vào của $E_v$.
 - Tổng kết: Cell càng nhiều thiết bị thì sinh càng nhiều khung.
 
-### 45. Khảo sát năng lượng: đường đi cấp cell
+### 49. Khảo sát năng lượng: đường đi cấp cell
 <img src="figures/co-s2-cell-paths-kego200.png" width="200">
 
 - Hình: `co-s2-cell-paths-kego200.png`. Chú thích có mũi tên: "next cell towards the AI cell, width = flow carried" → nét đen dày; "AI cell" → sao.
@@ -654,9 +748,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Mỗi cell chọn cell kế tiếp đang mang ít luồng nhất
 - Chữ nhỏ: Bản ghi của một cell đi theo đường cell ngắn nhất tới AI cell, qua các cell cùng vùng. Cây luồng dựng từ vòng xa nhất vào; trong mỗi
   vòng, cell mang nhiều luồng chọn trước, và chọn cell kế tiếp đang mang ít luồng nhất, nên luồng vào AI cell chia đều trên các cặp CGW của nó.
+- Trong mô hình: từ $x$ dựng cây luồng cấp cell trong mỗi vùng; cây này làm $E_v$ không tuyến tính theo $x$.
 - Tổng kết: Luồng vào AI cell được chia qua nhiều cửa.
 
-### 46. Khảo sát năng lượng: đường đi cấp node
+### 50. Khảo sát năng lượng: đường đi cấp node
 <img src="figures/co-s3-node-paths-kego200.png" width="180">
 
 - Hình: `co-s3-node-paths-kego200.png`. Chú thích có mũi tên: "hop used, width = transmissions" → nét đen dày; "CGW" → ô vuông đen; "AI node" →
@@ -666,9 +761,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Giữa hai cell, bản ghi qua cặp CGW
 - Chữ nhỏ: Trong một cell, luồng đi từ mỗi node tới CGW hướng về cell kế tiếp, từ CGW vào tới CGW ra; trong AI cell, luồng tới CL, tức AI node.
   Liên kết có ETX e tốn e lần truyền mỗi khung, nên đường đi tính cả phát lại.
+- Trong mô hình: các số $N^{\mathrm{tx}}_v$, $N^{\mathrm{rx}}_v$, $N^{\times}_v$ của từng node.
 - Tổng kết: Mỗi node biết mình phát và nhận bao nhiêu khung.
 
-### 47. Khảo sát năng lượng: năng lượng và thời gian bận
+### 51. Khảo sát năng lượng: năng lượng và thời gian bận
 <img src="figures/co-s4-energy-kego200.png" width="300">
 
 - Hình: `co-s4-energy-kego200.png`, hai ô. Chú thích ô trái: "redder and larger = more energy" → chấm đỏ to; "most loaded device" → vòng đen. Ô
@@ -678,9 +774,10 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
   - Đổi ra jun một năm và phần thời gian kênh bận
 - Chữ nhỏ: Mỗi node cộng số lần truyền, số khung nhận và số lần nghe hỏng, đổi ra năng lượng một năm theo năng lượng mỗi khe TSCH của radio
   CC2652P. Mỗi môi trường, tức một cell hay một cặp CGW, bận một khoảng cố định cho mỗi lần truyền; cộng lại ra phần thời gian kênh bận.
+- Trong mô hình: $E_v(x)$ ở ràng buộc (5), kèm độ bận từng môi trường.
 - Tổng kết: Khảo sát năng lượng trả năng lượng từng node và độ bận từng môi trường.
 
-### 48. Luồng các thuật toán pha 0
+### 52. Luồng các thuật toán pha 0
 <img src="figures/sl-p0-pipeline-503.png" width="320">
 
 - Hình: `sl-p0-pipeline-503.png` (vẽ mới, thay `sl-p0-pipeline.png`): các bước theo ba layer, ô cam là phần mới của bài.

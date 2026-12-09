@@ -737,17 +737,18 @@ Các slide phụ, đánh số A1, A2...; dùng khi có câu hỏi. Bản trướ
   liệu đo được của mạng; pha 1 giải với kết quả pha 0 cố định. Phần vùng giao cho mỗi AI cell là trọng số nối pha 1 với pha 2.
 - Tổng kết: Ba bài nối nhau qua những gì pha trước giao cho pha sau.
 
-#### A4. Ba loại layer dùng chung
-<img src="figures/sl-layer-types.png" width="300">
+#### A4. Cây vấn đề theo pha và layer
+<img src="figures/problem-tree-504.png" width="320">
 
-- Hình: `sl-layer-types.png`.
+- Hình: `problem-tree-504.png` (vẽ mới, mục 504): bài toán chung ở trên, ba pha, mỗi pha ba layer xếp dọc, vấn đề con dưới mỗi layer; ô tô
+  đặc là đã có phương pháp, viền đứt là còn mở, viền cam là bài NP-khó.
 - Nội dung chính:
-  - Mỗi pha chia thành layer
-  - Mỗi layer thuộc một trong ba loại: cấu trúc, nhận dạng, truyền tải
-- Chữ nhỏ: Layer cấu trúc quyết định hình dạng của hệ (tổ chức mạng, đường bay). Layer nhận dạng quyết định việc đối sánh diễn ra ở đâu và
-  suy ra được gì. Layer truyền tải đưa dữ liệu tới nơi cần. Nhìn ngang các pha thấy ba bài toán chung lặp lại: dự báo kết quả của một quyết
-  định, định tuyến tác tử di động theo độ trễ, lập lịch truyền trên kênh dùng chung.
-- Tổng kết: Ba pha, tám layer, ba loại layer; phần sau đi qua từng layer.
+  - Ba pha, chín layer, 25 vấn đề con
+  - Thuật toán mới nằm ở layer phân cụm và layer định tuyến của pha 0
+- Chữ nhỏ: Cây theo dàn ý mục 503, sửa ở [PROBLEM-TREE](PROBLEM-TREE-vi.md) mục "bản mục 504". So với bản trước, hai layer bố trí nhận dạng
+  và vận hành nền của pha 0 gộp thành layer định tuyến, chọn CH tách thành layer phân cụm, pha 2 thêm layer xác minh. Phần còn mở nhiều
+  nhất là pha 2 và định tuyến luồng nền của pha 0.
+- Tổng kết: Cây vấn đề cho biết mỗi phần của bài đứng ở đâu và đã có phương pháp chưa.
 
 ### B. Bài con khác của các pha
 

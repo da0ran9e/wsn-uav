@@ -1736,7 +1736,63 @@ def fig_root_pillars_503():
     save(fig, "sl-root-pillars-503.png")
 
 
-NEW503 = [fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
+def fig_problem_tree_504():
+    """Cây vấn đề theo layer mới (mục 503, 504): mỗi pha một cột, layer xếp dọc, vấn đề con dưới mỗi layer.
+    Ô tô đặc là đã có phương pháp (kể cả bản thử), viền đứt là còn mở, viền cam là NP-khó."""
+    phases = [
+        ("Phase 0: deploy and operate", [
+            ("Deployment", [("mission area, node placement", 1, 0), ("cell structure", 1, 0), ("radio channels", 1, 0)]),
+            ("Clustering", [("axis clustering, CH (Alg. 1)", 1, 1), ("distributed CH choice", 1, 0)]),
+            ("Routing", [("background routing", 0, 0), ("transmission schedule", 1, 0),
+                         ("AI cells as landmarks (Alg. 2)", 1, 1), ("assign cells to AI cells (Alg. 3)", 1, 1),
+                         ("energy survey", 1, 0), ("setup cost", 0, 0)]),
+        ]),
+        ("Phase 1: screen", [
+            ("Recognition", [("query content, size", 0, 0), ("matching at AI node", 1, 0), ("LoRa report", 1, 0)]),
+            ("Query delivery", [("reception map", 1, 0), ("path choice, motion limits", 1, 1)]),
+            ("Ground cooperation", [("source-to-target assignment", 1, 0), ("relay schedule, energy", 1, 1),
+                                    ("online repair", 1, 0)]),
+        ]),
+        ("Phase 2: verify", [
+            ("Verification", [("time to verify a point", 0, 0), ("update after a miss", 0, 0)]),
+            ("Visit priority", [("current location", 0, 0), ("visit order", 1, 1)]),
+            ("Verification flight", [("take off or wait", 1, 0), ("fly to changing weights", 1, 0)]),
+        ]),
+    ]
+    W, H = 16, 12.2
+    fig, ax = new(W, H)
+    box(ax, 4.0, H - 1.0, 8.0, 0.8, "Find and confirm a missing person, fastest", fc=INK, ec=INK, color="white", fs=18,
+        weight="bold")
+    cw = 5.1
+    for i, (ph, layers) in enumerate(phases):
+        x = 0.25 + i * (cw + 0.12)
+        box(ax, x, H - 2.25, cw, 0.75, ph, fc=BG2, ec=INK, lw=2.2, fs=17, weight="bold")
+        arrow(ax, (W / 2, H - 1.0), (x + cw / 2, H - 1.5), color=BODY, lw=1.6, ms=14)
+        y = H - 2.55
+        for lay, subs in layers:
+            y -= 0.7
+            box(ax, x, y, cw, 0.62, lay, fc=TYPE_FILL["structure"], ec=STRUCT, lw=2.2, fs=16, weight="bold")
+            for t, has, hard in subs:
+                y -= 0.58
+                ec = ACCENT if hard else STRUCT
+                if has:
+                    box(ax, x + 0.4, y, cw - 0.4, 0.48, t, fc=STRUCT, ec=ec, lw=2.4 if hard else 1.2, color="white",
+                        fs=13.5, r=0.2)
+                else:
+                    box(ax, x + 0.4, y, cw - 0.4, 0.48, t, fc="white", ec=ec, lw=1.4, color=INK, fs=13.5, r=0.2,
+                        ls=(0, (4, 3)))
+            y -= 0.12
+    # chú giải
+    box(ax, 0.4, 0.15, 0.6, 0.38, "", fc=STRUCT, ec=STRUCT, r=0.15)
+    ax.text(1.15, 0.34, "has a method (incl. trial)", va="center", fontsize=13, color=BODY)
+    box(ax, 5.0, 0.15, 0.6, 0.38, "", fc="white", ec=STRUCT, r=0.15, ls=(0, (4, 3)))
+    ax.text(5.75, 0.34, "open", va="center", fontsize=13, color=BODY)
+    box(ax, 7.6, 0.15, 0.6, 0.38, "", fc="white", ec=ACCENT, lw=2.4, r=0.15)
+    ax.text(8.35, 0.34, "NP-hard", va="center", fontsize=13, color=BODY)
+    save(fig, "problem-tree-504.png")
+
+
+NEW503 = [fig_problem_tree_504, fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
 
 
 ALL = [fig_system, fig_phases, fig_root_pillars, fig_handoff, fig_trees, fig_layer_types, fig_p0_l1, fig_p0_l2,

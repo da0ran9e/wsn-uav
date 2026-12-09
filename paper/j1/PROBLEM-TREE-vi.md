@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-06
+updated: 2026-12-09
 ---
 # J1 · Cây vấn đề và lý thuyết bám cho từng vấn đề
 
@@ -12,7 +12,60 @@ Nhãn nguồn:
 - [chung] kết quả quen biết trong lý thuyết, chưa đối chiếu nguồn, cần tra trước khi trích;
 - [cần viết] chưa có, phải tự chứng minh.
 
-## Cây theo pha và layer (mục 454, 468)
+## Cây theo pha và layer, bản mục 504
+
+Mỗi pha chia ba layer theo dàn ý của người dùng (mục 503, sửa cây ở mục 504). Pha 0, triển khai và vận hành mạng: triển khai (dựng lưới
+cell), phân cụm (chọn CH, chia cụm theo địa hình thuận cho pha 1), định tuyến (định tuyến, lập lịch truyền tránh nhiễu, gán các cây legacy
+node cho AI node). Pha 1, sàng lọc điểm nghi vấn: nhận dạng (khối truy vấn), phát truy vấn (đường bay UAV), hợp tác mặt đất. Pha 2, xác
+minh: xác minh (một điểm nghi vấn tốn bao lâu, kết quả kiểm cập nhật xác suất ra sao), thứ tự thăm ưu tiên (pha 2 xuất phát khi pha 1 còn
+chạy, thăm điểm nào trước), đường bay xác minh (bay dưới ràng buộc động học tới các điểm có trọng số đổi dần). Legacy node là node thường
+chỉ có camera, không có chip AI; bản ghi của nó đi theo một cây có gốc là AI node.
+
+So với bản trước: hai layer bố trí nhận dạng và vận hành nền của pha 0 gộp thành layer định tuyến, chọn và gán AI cell nằm ở đây; chọn CH
+tách khỏi tổ chức mạng thành layer phân cụm; pha 2 có thêm layer xác minh, vị trí hiện tại chuyển sang thứ tự thăm ưu tiên. Ba loại layer
+cấu trúc, nhận dạng, truyền tải của bản trước không dùng trong cây này. Số thuật toán mới: thuật toán 1 chia cụm theo trục, thuật toán 2
+chọn AI cell làm landmark (AI cell mà đường bay pha 1 phục vụ), thuật toán 3 gán cell thường cho AI cell; bước ước lượng chi phí gọi là
+khảo sát năng lượng.
+
+![Cây vấn đề theo layer mới](figures/problem-tree-504.png)
+
+Hình sinh bằng hàm `fig_problem_tree_504` trong [`analysis/fig_slides_1208.py`](analysis/fig_slides_1208.py). Ô tô đặc là vấn đề đã có
+phương pháp (kể cả bản thử), viền đứt là còn mở, viền cam là bài NP-khó mà thuật toán của bài phải giải.
+
+| Pha | Layer | Vấn đề con | Bám vào | Trạng thái | Nút ở bản trước |
+|---|---|---|---|---|---|
+| 0 | Triển khai | 0.1a miền nhiệm vụ, rải node | lưu vực con khoảng 25 km², hai lớp năng lực (mục 457–460) | có | 0.1a |
+| 0 | | 0.1b dựng cấu trúc cell | thuật toán phân tán: CL, cặp CGW, bảng định tuyến; phân vùng kiểu GAF | có, Python và ns-3 | 0.1b |
+| 0 | | 0.1c kênh radio | tô màu đồ thị nhiễu, 7 kênh, giãn cách cặp CGW | có | 0.1d |
+| 0 | Phân cụm | 0.2a chia cụm theo trục, chọn CH (thuật toán 1) | trục giữa theo độ sâu, quy hoạch động cắt tour, chuỗi LoRa; chia đồ thị liền cân bằng NP-khó (Dyer và Frieze 1985) | có, Python và ns-3 | 0.1c |
+| 0 | | 0.2b chọn CH phân tán | sóng lan qua cặp CGW, kiểu LEACH và HEED với CH có LoRa (mục 467) | có, hướng song song | 0.1c |
+| 0 | Định tuyến | 0.3a định tuyến luồng nền | luồng nhiều hàng, nghẽn nhỏ nhất (Raghavan và Thompson 1987) | chưa có | 0.3a |
+| 0 | | 0.3b lịch truyền tránh nhiễu | lập lịch trên đồ thị xung đột; MAC theo lịch kiểu TSCH (ENERGY-MODEL) | có bản đầu | 0.3b |
+| 0 | | 0.3c chọn AI cell làm landmark (thuật toán 2) | phủ tập, đặt trạm phủ: NP-khó; MILP và heuristic (P0-DEV mục 9.10) | có, Python và ns-3 | 0.2a |
+| 0 | | 0.3d gán cell cho AI cell (thuật toán 3) | GAP, NP-khó; ràng buộc liền vùng; giới hạn bộ nhớ hay năng lượng của AI node | có, Python và ns-3 | 0.2b |
+| 0 | | 0.3e khảo sát năng lượng, tuổi thọ pin | cộng năng lượng từng khe TSCH; module `wsn-energy` | có bản đầu | 0.2c, 0.3c |
+| 0 | | 0.3f chi phí dựng pha 0 | độ phức tạp tin nhắn, tập trội liên thông | chưa có | 0.3d |
+| 1 | Nhận dạng | 1.1a truy vấn: 12 ảnh, khoảng 400 KB, mã fountain | ảnh hay vector còn mở (CONTEXT mục 8) | còn mở | 1.1a |
+| 1 | | 1.1b đối sánh tại AI node | re-ID mở, mô hình điểm binormal | có | 1.1b |
+| 1 | | 1.1c báo cáo về BS | LoRa, giới hạn chu kỳ phát | có | 1.1c |
+| 1 | Phát truy vấn | 1.2a dự báo vùng nhận theo đường bay | Rician, $P_c$ khớp ns-3; bài dựng mô hình | có | 1.2a |
+| 1 | | 1.2b chọn đường bay có ràng buộc động học | Định lý 1 (NP-khó, quy từ Exact Cover theo Le Ny 2012); Dubins TSP-N; CHORD, LM-Tour | có | 1.2b |
+| 1 | Hợp tác mặt đất | 1.3a gán nguồn cho đích | bài vận tải, LP tải lớn nhất | có | 1.3a |
+| 1 | | 1.3b lịch chuyển tiếp, năng lượng | MLBS NP-khó, Mệnh đề 2; River | có | 1.3b |
+| 1 | | 1.3c sửa lỗi trực tiếp khi đường bay lệch | takeover, Mệnh đề 3; vá còn thiếu | có | 1.3c |
+| 2 | Xác minh | 2.1a thời gian xác minh một điểm | bay tới, hạ độ cao, quan sát; xác suất phát hiện | chưa có | — |
+| 2 | | 2.1b cập nhật khi kiểm không thấy | cập nhật Bayes khi phát hiện sót (Stone 1975) | chưa có | 2.1b |
+| 2 | Thứ tự thăm ưu tiên | 2.2a vị trí hiện tại | lọc Bayes, tìm mục tiêu di động (Brown 1980) | bản tạm trong P2-DEV | 2.1a |
+| 2 | | 2.2b thứ tự thăm | độ trễ nhỏ nhất có trọng số, NP-khó (Sitters 2002); đường đi tìm kiếm tối ưu NP-khó (Trummel và Weisinger 1986) | có bộ điều khiển thử | 2.2b |
+| 2 | Đường bay xác minh | 2.3a xuất phát hay dừng chờ | dừng tối ưu, giá trị của thông tin | có quy tắc thử | 2.2a |
+| 2 | | 2.3b bay tới các điểm có trọng số đổi dần | chân trời lùi; UAV cánh quay | có bộ điều khiển thử (P2-DEV) | — |
+
+Pha trước giao cho pha sau: pha 0 giao AI cell, CL, CH, cặp CGW, hình dạng cụm và trọng số $w_a$; pha 1 giao điểm số và thời điểm báo
+cáo. Bộ slide theo cây này: [SLIDES-OUTLINE](SLIDES-OUTLINE-vi.md).
+
+## Cây theo pha và layer, bản trước (mục 454, 468)
+
+Thay bởi bản mục 504 ở trên; giữ để đối chiếu.
 
 Mỗi pha chia thành layer; mỗi layer thuộc một trong ba loại dùng chung cho cả ba pha: cấu trúc (tổ chức mạng, đường bay), nhận dạng (bố
 trí nhận dạng, nhận dạng, suy luận vị trí) và truyền tải (vận hành nền, hợp tác mặt đất). Pha 2 không có layer truyền tải; báo cáo qua

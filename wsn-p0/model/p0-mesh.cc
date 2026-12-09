@@ -1,5 +1,7 @@
 #include "p0-mesh.h"
 
+#include "p0-trace.h"
+
 #include "ns3/lr-wpan-mac.h"
 #include "ns3/mac16-address.h"
 #include "ns3/packet.h"
@@ -16,6 +18,13 @@ namespace
 {
 const uint16_t PAN = 0x0a0a;
 const uint8_t T_MESH = 0x20;
+
+std::string
+KindName(int k)
+{
+    static const char* names[] = {"", "up1", "up2", "dn1", "dn2"};
+    return k >= 1 && k <= 4 ? names[k] : "kind" + std::to_string(k);
+}
 
 struct Head
 {
@@ -95,6 +104,16 @@ MeshNet::Send(int from, const std::vector<p0::Hex>& path, int target, uint8_t ki
     ++m_st.msgsSent;
     int seq = m_seq[from]++ & 0xffff;
     m_sentAt[{from, seq}] = Simulator::Now().GetSeconds();
+    if (Trace::On())
+    {
+        std::string cells;
+        for (const auto& h : path)
+        {
+            cells += (cells.empty() ? "" : ">") + std::to_string(h.q) + ";" + std::to_string(h.r);
+        }
+        Trace::Row("mesh", "send", from, target == 0xffff ? Trace::NA : target, KindName(kind), seq, bytes.size(),
+                   "path=" + cells);
+    }
     size_t head = 10 + 2 * path.size();
     size_t room = m_payload - head;
     int nfrag = std::max<int>(1, static_cast<int>((bytes.size() + room - 1) / room));
@@ -148,18 +167,30 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
                 all.insert(all.end(), part.begin(), part.end());
             }
             ++m_st.msgsDelivered;
+            double delay = 0;
             auto it = m_sentAt.find({h.from, h.seq});
             if (it != m_sentAt.end())
             {
-                m_st.maxDelayS = std::max(m_st.maxDelayS, Simulator::Now().GetSeconds() - it->second);
+                delay = Simulator::Now().GetSeconds() - it->second;
+                m_st.maxDelayS = std::max(m_st.maxDelayS, delay);
             }
+            bool atTarget = h.target == 0xffff || v == h.target;
+            if (!atTarget)
+            {
+                ++m_st.atClNotTarget;
+            }
+            Trace::Row("mesh", "deliver", v, h.from, KindName(h.kind), h.seq, all.size(),
+                       "delay=" + p0::Fmt("%.3f", delay) + " at_target=" + std::to_string(atTarget));
             if (m_deliver)
             {
                 m_deliver(h.kind, h.path.front(), v, all);
             }
         }
     };
-    auto drop = [&]() { ++m_st.droppedNoRoute; };
+    auto drop = [&]() {
+        ++m_st.droppedNoRoute;
+        Trace::Row("mesh", "drop", v, h.from, KindName(h.kind), h.seq, fr.size(), "why=no_route");
+    };
     if (v == h.target)
     {
         return deliverHere();
@@ -219,6 +250,12 @@ MeshNet::Unicast(int v, int dst, const std::vector<uint8_t>& fr, int tries)
 void
 MeshNet::Hand(int v, int dst, const std::vector<uint8_t>& fr, int tries)
 {
+    if (Trace::On())
+    {
+        Head h = Parse(fr);
+        Trace::Row("mesh", "hop_tx", v, dst, KindName(h.kind), h.seq, fr.size(),
+                   "from=" + std::to_string(h.from) + " frag=" + std::to_string(h.frag) + " try=" + std::to_string(tries));
+    }
     ++m_inflight[v];
     uint8_t hd = m_handle[v]++;
     m_pending[{v, hd}] = Pending{dst, fr, tries};
@@ -240,6 +277,8 @@ MeshNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     auto it = m_pending.find({me, prm.m_msduHandle});
     if (it == m_pending.end())
     {
+        ++m_st.unmatchedConfirms;
+        Trace::Row("mesh", "unmatched_confirm", me, Trace::NA, "", prm.m_msduHandle, Trace::NA);
         return;
     }
     Pending pd = it->second;
@@ -251,15 +290,22 @@ MeshNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
         m_waiting[me].pop_front();
         Hand(me, nx.dst, nx.bytes, nx.tries);
     }
+    Head h = Parse(pd.bytes);
     if (prm.m_status == lrwpan::MacStatus::SUCCESS)
     {
-        Head h = Parse(pd.bytes);
         if (!m_got.count({pd.dst, h.from, h.seq, h.frag}))
         {
             ++m_st.falseAcks;
+            Trace::Row("mesh", "false_ack", me, pd.dst, KindName(h.kind), h.seq, pd.bytes.size());
+        }
+        else
+        {
+            Trace::Row("mesh", "mac_ok", me, pd.dst, KindName(h.kind), h.seq, pd.bytes.size(), "try=" + std::to_string(pd.tries));
         }
         return;
     }
+    Trace::Row("mesh", "mac_fail", me, pd.dst, KindName(h.kind), h.seq, pd.bytes.size(),
+               "status=" + std::to_string(static_cast<int>(prm.m_status)) + " try=" + std::to_string(pd.tries));
     if (pd.tries < m_retries)
     {
         double hi = 0.05 * (1 << std::min(pd.tries, 6));
@@ -268,6 +314,7 @@ MeshNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     else
     {
         ++m_st.droppedRetries;
+        Trace::Row("mesh", "drop", me, pd.dst, KindName(h.kind), h.seq, pd.bytes.size(), "why=retries");
     }
 }
 
@@ -282,6 +329,8 @@ MeshNet::OnReceive(int me, lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk)
     }
     Head h = Parse(b);
     m_got.insert({me, h.from, h.seq, h.frag});
+    Trace::Row("mesh", "rx", me, Mac16Address::ConvertFrom(prm.m_srcAddr).ConvertToInt() - 1, KindName(h.kind), h.seq,
+               b.size(), "from=" + std::to_string(h.from) + " frag=" + std::to_string(h.frag));
     Forward(me, b);
 }
 

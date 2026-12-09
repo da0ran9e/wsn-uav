@@ -1,5 +1,6 @@
 #include "p0-lora.h"
 
+#include "p0-trace.h"
 #include "p0-util.h"
 
 #include "ns3/constant-position-mobility-model.h"
@@ -18,6 +19,24 @@ namespace wsnp0
 namespace
 {
 const uint8_t T_BEACON = 1, T_DATA = 2, T_ACK = 3, T_DOWN = 4;
+
+const char*
+TypeName(int t)
+{
+    switch (t)
+    {
+    case T_BEACON:
+        return "beacon";
+    case T_DATA:
+        return "data";
+    case T_ACK:
+        return "ack";
+    case T_DOWN:
+        return "down";
+    default:
+        return "other";
+    }
+}
 const int ID_BS = 0xffff, ID_ALL = 0xfffe;
 
 int
@@ -139,7 +158,16 @@ LoraNet::LoraNet(const std::vector<Node>& chs, double bsX, double bsY, const Lor
         m.phy->SwitchToStandby();
         int id = n.id;
         m.phy->SetReceiveOkCallback(LoraPhy::RxOkCallback([this, id](Ptr<const Packet> p) { OnRx(id, p); }));
-        m.phy->SetReceiveFailedCallback(LoraPhy::RxFailedCallback([this](Ptr<const Packet>) { ++m_st.rxLost; }));
+        m.phy->SetReceiveFailedCallback(LoraPhy::RxFailedCallback([this, id](Ptr<const Packet> p) {
+            ++m_st.rxLost;
+            if (Trace::On())
+            {
+                std::vector<uint8_t> b(p->GetSize());
+                p->CopyData(b.data(), b.size());
+                int src = b.size() >= 3 ? Unwire(b[1] | (b[2] << 8)) : Trace::NA;
+                Trace::Row("lora", "rx_lost", id, src, b.empty() ? "" : TypeName(b[0]), Trace::NA, b.size(), "why=interference");
+            }
+        }));
         if (id == BS)
         {
             m.parent = BS;
@@ -170,7 +198,7 @@ LoraNet::AirTime(size_t bytes) const
 }
 
 double
-LoraNet::Used(Mac& m, double now)
+LoraNet::Used(Band& m, double now)
 {
     while (!m.log.empty() && m.log.front().first <= now - 3600)
     {
@@ -185,9 +213,9 @@ LoraNet::Used(Mac& m, double now)
 }
 
 double
-LoraNet::BudgetAt(Mac& m, double air, double reserve, double now)
+LoraNet::BudgetAt(Band& m, double duty, double air, double reserve, double now)
 {
-    double budget = m_c.duty * 3600;
+    double budget = duty * 3600;
     double s = Used(m, now);
     if (s + air + reserve <= budget)
     {
@@ -235,10 +263,24 @@ LoraNet::Transmit(Mac& m, const std::vector<uint8_t>& bytes, const std::string& 
     Ptr<Packet> p = Create<Packet>(bytes.data(), bytes.size());
     double air = LoraPhy::GetOnAirTime(p, tx).GetSeconds();
     double now = Simulator::Now().GetSeconds();
-    m.phy->Send(p, tx, m_c.freqHz, m_c.txPowerDbm);
-    Used(m, now);
-    m.log.emplace_back(now, air);
-    m.used += air;
+    bool own = type == "ack" && AckOwnBand();
+    uint32_t freq = own ? m_c.ackFreqHz : m_c.freqHz;
+    m.phy->Send(p, tx, freq, m_c.txPowerDbm);
+    Band& band = own ? m.ack : m.data;
+    Used(band, now);
+    band.log.emplace_back(now, air);
+    band.used += air;
+    if (Trace::On())
+    {
+        R r{bytes};
+        int t = r.U8();
+        r.U16();
+        int dst = t == T_BEACON ? -2 : Unwire(r.U16());
+        int64_t id = t == T_BEACON ? r.U8() : r.U16();  // a beacon: its hop count; else the sequence number
+        Trace::Row("lora", "tx", m.id, dst == -2 ? Trace::NA : dst, type, id, bytes.size(),
+                   "air=" + p0::Fmt("%.4f", air) + " freq=" + std::to_string(freq) +
+                       " used_h=" + p0::Fmt("%.2f", band.used));
+    }
     m.freeAt = now + air + m_c.minGapS;
     ++m_st.frames[type];
     m_st.bytes[type] += bytes.size();
@@ -266,11 +308,18 @@ LoraNet::TrySend(int id)
     }
     double now = Simulator::Now().GetSeconds();
     double air = AirTime(m.queue.front().bytes.size()).GetSeconds();
-    double at = std::max(m.freeAt, BudgetAt(m, air, m_c.ackReserve * m_c.duty * 3600, now));
+    double reserve = AckOwnBand() ? 0.0 : m_c.ackReserve * m_c.duty * 3600;
+    double budgetAt = BudgetAt(m.data, m_c.duty, air, reserve, now);
+    double at = std::max(m.freeAt, budgetAt);
     if (now < at)
     {
         if (!m.wake.IsPending())
         {
+            if (budgetAt > m.freeAt)
+            {
+                Trace::Row("lora", "budget_wait", id, Trace::NA, m.queue.front().type, Trace::NA, Trace::NA,
+                           "until=" + p0::Fmt("%.3f", at) + " queue=" + std::to_string(m.queue.size()));
+            }
             m.wake = Simulator::Schedule(Seconds(at - now + Uniform(0.001, 0.05)), &LoraNet::TrySend, this, id);
         }
         return;
@@ -291,6 +340,10 @@ LoraNet::TrySend(int id)
     Transmit(m, o.bytes, o.tries ? o.type + "_retry" : o.type);
     if (o.ack)
     {
+        if (AckOwnBand())
+        {
+            m.phy->SetFrequency(m_c.ackFreqHz);  // the ACK comes on its own band
+        }
         m.waiting = true;
         m.timeout = Simulator::Schedule(AirTime(o.bytes.size()) + Seconds(m_c.ackWaitS), &LoraNet::OnTimeout, this, id);
     }
@@ -309,12 +362,17 @@ LoraNet::OnTimeout(int id)
 {
     Mac& m = M(id);
     m.waiting = false;
+    if (AckOwnBand())
+    {
+        m.phy->SetFrequency(m_c.freqHz);
+    }
     if (m.queue.empty())
     {
         return;
     }
     Out& o = m.queue.front();
     ++o.tries;
+    Trace::Row("lora", "timeout", id, o.dst, o.type, o.seq, o.bytes.size(), "try=" + std::to_string(o.tries));
     // a frame is never dropped: after a series of resends without an ACK a longer wait, then the next series
     int k = o.tries % (m_c.retries + 1);
     double wait;
@@ -322,6 +380,7 @@ LoraNet::OnTimeout(int id)
     {
         ++m_st.series;
         wait = Uniform(m_c.seriesWaitS, 2 * m_c.seriesWaitS);
+        Trace::Row("lora", "series_wait", id, o.dst, o.type, o.seq, Trace::NA, "wait=" + p0::Fmt("%.1f", wait));
     }
     else
     {
@@ -388,6 +447,7 @@ LoraNet::SendUp(int from, uint32_t rec, const std::vector<uint8_t>& bytes)
     {
         ++m_st.held;  // no way to the BS yet: kept until a beacon gives one
         m.held.emplace_back(rec, bytes);
+        Trace::Row("lora", "held", from, Trace::NA, "data", rec, bytes.size());
         return;
     }
     Fragments(m, m.parent, T_DATA, from, rec, bytes);
@@ -417,6 +477,12 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
     R r{b};
     int type = r.U8();
     int src = Unwire(r.U16());
+    if (Trace::On())
+    {
+        int dst = type == T_BEACON || b.size() < 5 ? -2 : Unwire(b[3] | (b[4] << 8));
+        int64_t sq = type == T_BEACON ? b.at(3) : (b.size() >= 7 ? b[5] | (b[6] << 8) : Trace::NA);
+        Trace::Row("lora", "rx", id, src, TypeName(type), sq, b.size(), "for_me=" + std::to_string(dst == id || dst == -2));
+    }
     if (type == T_BEACON)
     {
         int hop = r.U8();
@@ -429,6 +495,7 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
         {
             m.parent = src;
             m.hops = hop + 1;
+            Trace::Row("lora", "parent", id, src, "", m.hops, Trace::NA);
             if (better)
             {
                 Simulator::Schedule(Seconds(Uniform(1.0, 20.0)), &LoraNet::Beacon, this, id);
@@ -453,6 +520,10 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
         {
             m.timeout.Cancel();
             m.waiting = false;
+            if (AckOwnBand())
+            {
+                m.phy->SetFrequency(m_c.freqHz);
+            }
             m.queue.pop_front();
             if (!m.wake.IsPending())
             {
@@ -464,7 +535,9 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
     // a data or down frame for me: acknowledge it if the hourly budget allows
     double now = Simulator::Now().GetSeconds();
     double ackAir = AirTime(7).GetSeconds();
-    if (BudgetAt(m, ackAir, 0.0, now) <= now && m.phy->GetState() == EndDeviceLoraPhy::State::STANDBY)
+    bool ackOk = AckOwnBand() ? BudgetAt(m.ack, m_c.ackDuty, ackAir, 0.0, now) <= now
+                              : BudgetAt(m.data, m_c.duty, ackAir, 0.0, now) <= now;
+    if (ackOk && m.phy->GetState() == EndDeviceLoraPhy::State::STANDBY)
     {
         W a;
         a.U8(T_ACK);
@@ -476,6 +549,7 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
     else
     {
         ++m_st.ackSkipped;
+        Trace::Row("lora", "ack_skip", id, src, TypeName(type), seq, Trace::NA, ackOk ? "why=not_standby" : "why=budget");
     }
     if (!m.seen.insert({src, seq}).second)
     {
@@ -506,6 +580,7 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
                     {
                         whole.insert(whole.end(), v.begin(), v.end());
                     }
+                    Trace::Row("lora", "deliver", id, origin, "data", rec, whole.size());
                     m_bsDeliver(origin, rec, whole);
                 }
             }
@@ -543,6 +618,7 @@ LoraNet::OnRx(int id, Ptr<const Packet> p)
             {
                 whole.insert(whole.end(), v.begin(), v.end());
             }
+            Trace::Row("lora", "deliver", id, BS, "down", rec, whole.size());
             m_chDeliver(id, rec, whole);
         }
     }

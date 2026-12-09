@@ -390,6 +390,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   theo trục, chọn AI cell, gán cell phụ thuộc, chi phí) viết lại bằng C++; MAC lúc dựng mạng là CSMA/CA của lr-wpan (SIM-PLAN mục 10.5).
   Kết quả N0–N6 ở SIM-PLAN mục 10.6 (module `wsn-p0`): giống Python từng byte khi cùng đầu vào; còn hở ACK nhầm của 802.15.4 ở bước chọn
   CH, mô hình kênh Python bi quan hơn PHY lr-wpan, gom bảng qua LoRa 1 % mất 5–6 giờ.
+  Mục 502: thêm xác nhận đầu cuối cho bước chọn CH, xét dải LoRa được phát 10 % thời gian, kiểm tra kỹ mã `wsn-p0`, xuất trace từng
+  sự kiện để vẽ hình hay gỡ lỗi; mô hình kênh Python chưa đổi (chưa có quyết định).
 - Mục 490–494: bộ slide J1 cho cả bài toán ba pha; bản nội dung từng slide trước (`paper/j1/SLIDES-OUTLINE-vi.md`), tiêu đề tổng quát, câu tổng kết
   cuối slide, chữ nhỏ mô tả đầy đủ, chú thích hình bằng tiếng Anh; mỗi pha và layer một slide có câu hỏi nghiên cứu và bài toán tổng quát;
   phiên thiết kế được dùng code để vẽ hình trình bày, giữ mã trong repo (`paper/j1/analysis/fig_slides_1208.py`) (mục 494).

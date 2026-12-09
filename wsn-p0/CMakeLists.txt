@@ -19,6 +19,7 @@ build_lib(
     model/p0-mesh.cc
     model/p0-lora.cc
     model/p0-up.cc
+    model/p0-trace.cc
 
   HEADER_FILES
     model/p0-util.h
@@ -34,6 +35,7 @@ build_lib(
     model/p0-mesh.h
     model/p0-lora.h
     model/p0-up.h
+    model/p0-trace.h
 
   LIBRARIES_TO_LINK
     ${liblorawan}

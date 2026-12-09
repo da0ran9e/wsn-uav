@@ -10,6 +10,9 @@
 // --replay: the beacon counts of p0_cells.py --dump-counts instead of the hello phase (checks the protocol's logic);
 // --ideal: during cell building every frame within reach arrives at -60 dBm (no path loss, shadowing or fading; frames still
 // collide); the later stages run on the forest channel.
+// --trace=FILE: one CSV row per event (p0-trace.h); --traceRx also every broadcast reception of cell building.
+// --chE2e: end-to-end ACK of the CH step (default on); --loraBand: g1 (868.1 MHz, 1 %), g3 (869.525 MHz, 10 %), or g1ackg3
+// (data on g1, ACKs on g3).
 
 #include "ns3/constant-position-mobility-model.h"
 #include "ns3/core-module.h"
@@ -22,6 +25,7 @@
 #include "ns3/node-container.h"
 #include "ns3/p0-cells-app.h"
 #include "ns3/p0-ch-app.h"
+#include "ns3/p0-trace.h"
 #include "ns3/p0-up.h"
 #include "ns3/propagation-delay-model.h"
 #include "ns3/propagation-loss-model.h"
@@ -48,7 +52,15 @@ main(int argc, char* argv[])
     std::string stages = "cells,ch";
     wsnp0::UpConfig upc;
     std::string cellsFrom;
+    std::string tracePath, loraBand = "g1";
+    bool traceRx = false;
     CommandLine cmd(__FILE__);
+    cmd.AddValue("trace", "write one CSV row per event to this file (.gz: compressed)", tracePath);
+    cmd.AddValue("traceRx", "also every broadcast reception of cell building (millions of rows)", traceRx);
+    cmd.AddValue("chE2e", "end-to-end ACK and resend of whole messages in the CH step", chc.e2e);
+    cmd.AddValue("chE2eTimeout", "s a CL waits for the end-to-end ACK before resending", chc.e2eTimeoutS);
+    cmd.AddValue("chE2eRetries", "whole-message resends at most", chc.e2eRetries);
+    cmd.AddValue("loraBand", "g1 (868.1 MHz, 1 %), g3 (869.525 MHz, 10 %), g1ackg3 (data on g1, ACKs on g3)", loraBand);
     cmd.AddValue("stages", "cells or cells,ch", stages);
     cmd.AddValue("cellsFrom",
                  "skip cell building: take cells, CGW pairs and every node's routes from p0_cells.py files in this folder",
@@ -81,6 +93,24 @@ main(int argc, char* argv[])
     cmd.AddValue("payload", "bytes per frame", cfg.payload);
     cmd.Parse(argc, argv);
     cfg.p.seed = seed;
+    if (loraBand == "g3")
+    {
+        upc.lora.freqHz = 869525000;
+        upc.lora.duty = 0.1;
+    }
+    else if (loraBand == "g1ackg3")
+    {
+        upc.lora.ackFreqHz = 869525000;
+        upc.lora.ackDuty = 0.1;
+    }
+    else
+    {
+        NS_ABORT_MSG_IF(loraBand != "g1", "--loraBand is g1, g3 or g1ackg3");
+    }
+    if (!tracePath.empty())
+    {
+        wsnp0::Trace::Open(tracePath, traceRx);
+    }
 
     auto wall0 = std::chrono::steady_clock::now();
     p0::ForestMap m = p0::LoadForestMap(work);
@@ -255,6 +285,8 @@ main(int argc, char* argv[])
             std::sort(kv.second.begin(), kv.second.end());
         }
         chNet = std::make_unique<wsnp0::ChNet>(chIn, chp, routes, devs, chc, seed);
+        wsnp0::Trace::Row("run", "stage_start", wsnp0::Trace::NA, wsnp0::Trace::NA, "ch", wsnp0::Trace::NA, wsnp0::Trace::NA,
+                          "cells=" + std::to_string(chIn.cells.size()) + " e2e=" + std::to_string(chc.e2e));
         chEnd = chNet->Start();
         Simulator::Stop(Seconds(chEnd - Simulator::Now().GetSeconds() + 1));
     });
@@ -263,6 +295,15 @@ main(int argc, char* argv[])
     if (chNet)
     {
         Simulator::Run();  // the stop set by the CH stage
+        // no more resends, and every frame of the stage confirmed by its MAC before the next stage takes the MACs over
+        chNet->Finish();
+        for (int k = 0; k < 120 && chNet->PendingFrames() > 0; ++k)
+        {
+            Simulator::Stop(Seconds(1));
+            Simulator::Run();
+        }
+        wsnp0::Trace::Row("run", "stage_end", wsnp0::Trace::NA, wsnp0::Trace::NA, "ch", wsnp0::Trace::NA, wsnp0::Trace::NA,
+                          "pending=" + std::to_string(chNet->PendingFrames()));
     }
     // stage "up": tables to the BS over the mesh and LoRa, the centralized algorithms at the BS, results back down
     std::unique_ptr<wsnp0::UpNet> up;
@@ -297,6 +338,8 @@ main(int argc, char* argv[])
         upc.outDir = out;
         up = std::make_unique<wsnp0::UpNet>(dep, routes, devs, tableOf, chNet->Agents(), chrUp, chIn, high, upc, seed);
         double upStart = Simulator::Now().GetSeconds();
+        wsnp0::Trace::Row("run", "stage_start", wsnp0::Trace::NA, wsnp0::Trace::NA, "up", wsnp0::Trace::NA, wsnp0::Trace::NA,
+                          "lora_band=" + loraBand);
         up->Start();
         Simulator::Stop(Seconds(upc.deadlineS));
         Simulator::Run();
@@ -308,11 +351,13 @@ main(int argc, char* argv[])
               << ", \"frags\": " << x.fragsSent << ", \"frames\": " << x.framesData << ", \"resent\": " << x.framesResent
               << ", \"bytes\": " << x.bytesSent << ", \"dropped_no_route\": " << x.droppedNoRoute
               << ", \"dropped_retries\": " << x.droppedRetries << ", \"false_acks\": " << x.falseAcks
+              << ", \"unmatched_confirms\": " << x.unmatchedConfirms << ", \"at_cl_not_target\": " << x.atClNotTarget
               << ", \"max_delay_s\": " << p0::Round(x.maxDelayS, 2) << "}";
             return o.str();
         };
         std::ostringstream uj;
-        uj << "{\"map\": \"" << m.name << "\", \"start_s\": " << p0::Round(upStart, 1) << ", \"chs\": " << us.chs
+        uj << "{\"map\": \"" << m.name << "\", \"lora_band\": \"" << loraBand << "\", \"start_s\": " << p0::Round(upStart, 1)
+           << ", \"chs\": " << us.chs
            << ", \"ch_hops\": {";
         bool f1 = true;
         for (const auto& [ch, h] : us.chHops)
@@ -452,7 +497,10 @@ main(int argc, char* argv[])
            << ", \"msgs_delivered\": " << chs.msgsDelivered << ", \"msgs_late\": " << chs.msgsLate
            << ", \"frags_sent\": " << chs.fragsSent << ", \"frags_dropped\": " << chs.fragsDropped
            << ", \"dropped_no_route\": " << chs.droppedNoRoute << ", \"rerouted\": " << chs.rerouted << ", \"mac_failures\": " << chs.macFailures
-           << ", \"false_acks\": " << chs.falseAcks
+           << ", \"false_acks\": " << chs.falseAcks << ", \"unmatched_confirms\": " << chs.unmatchedConfirms
+           << ", \"e2e\": " << (chc.e2e ? "true" : "false") << ", \"e2e_acks_sent\": " << chs.e2eAcksSent
+           << ", \"e2e_acked\": " << chs.e2eAcked << ", \"e2e_retx\": " << chs.e2eRetx << ", \"e2e_gave_up\": " << chs.e2eGaveUp
+           << ", \"dup_frags\": " << chs.dupFrags
            << ", \"max_delay_s\": " << p0::Round(chs.maxDelayS, 2) << ", \"failed\": \"" << chs.failed << "\", \"undelivered\": [";
         for (size_t i = 0; i < chs.undelivered.size(); ++i)
         {
@@ -477,6 +525,7 @@ main(int argc, char* argv[])
     js << ", \"wall_s\": " << p0::Round(wall, 1) << "}\n";
     std::ofstream(out + "/" + m.name + "-run.json") << js.str();
     std::cout << js.str();
+    wsnp0::Trace::Close();
     Simulator::Destroy();
     return 0;
 }

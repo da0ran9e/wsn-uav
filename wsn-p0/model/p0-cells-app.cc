@@ -1,6 +1,7 @@
 #include "p0-cells-app.h"
 
 #include "p0-table.h"
+#include "p0-trace.h"
 
 #include "ns3/lr-wpan-mac.h"
 #include "ns3/mac16-address.h"
@@ -23,6 +24,32 @@ namespace
 
 const uint16_t PAN = 0x0a0a;
 const uint8_t T_BEACON = 1, T_REPORT = 2, T_ADVERT = 3, T_REQUEST = 4, T_REPREQ = 5;
+
+const char*
+TypeName(uint8_t t)
+{
+    switch (t)
+    {
+    case T_BEACON:
+        return "beacon";
+    case T_REPORT:
+        return "report";
+    case T_ADVERT:
+        return "advert";
+    case T_REQUEST:
+        return "request";
+    case T_REPREQ:
+        return "report_request";
+    default:
+        return "other";
+    }
+}
+
+std::string
+CellText(const p0::Hex& h)
+{
+    return std::to_string(h.q) + ";" + std::to_string(h.r);
+}
 const double INF = std::numeric_limits<double>::infinity();
 
 struct Writer
@@ -166,6 +193,8 @@ CellsNet::CellsNet(const p0::ForestMap& m,
       m_replay(replay),
       m_rngState(p0::Mix(rngSeed ^ 0x5ce11ULL))
 {
+    // a report carries each count in four bits, next to the listed node's cell direction
+    NS_ABORT_MSG_IF(c.p.hello > 15, "hello beacons must fit in four bits of a report entry");
     m_rl = p0::LinkRange(m.ch.pl0, m.ch.n);
     m_nodes.resize(m.x.size());
     for (size_t i = 0; i < m.x.size(); ++i)
@@ -233,6 +262,25 @@ CellsNet::Start()
     m_tFlood = m_tReportRepair + m_c.reportRepair * m_c.reportRepairWindowS + 1.0;
     m_tRepair = m_tFlood + m_c.floodWindowS;
     m_tDecide = m_tRepair + m_c.repair * m_c.repairWindowS + 1.0;
+    if (Trace::On())
+    {
+        for (const auto& [name, at] : std::vector<std::pair<const char*, double>>{{"hello", t0},
+                                                                                {"report", m_tReport},
+                                                                                {"report_repair", m_tReportRepair},
+                                                                                {"flood", m_tFlood},
+                                                                                {"repair", m_tRepair},
+                                                                                {"decide", m_tDecide}})
+        {
+            if (name == std::string("hello") && m_replay)
+            {
+                continue;
+            }
+            std::string what = name;
+            Simulator::Schedule(Seconds(at - t0), [what]() {
+                Trace::Row("cells", "phase", Trace::NA, Trace::NA, what, Trace::NA, Trace::NA);
+            });
+        }
+    }
     Simulator::Schedule(Seconds(m_tReportRepair - t0), [this]() {
         for (const auto& n : m_nodes)
         {
@@ -284,6 +332,7 @@ CellsNet::Send(Node& n, const std::vector<uint8_t>& payload, const std::string& 
     p.m_dstAddr = Mac16Address::GetBroadcast();
     p.m_txOptions = lrwpan::TX_OPTION_NONE;
     n.dev->GetMac()->McpsDataRequest(p, Create<Packet>(payload.data(), payload.size()));
+    Trace::Row("cells", "tx", n.id, Trace::NA, type, Trace::NA, payload.size());
     ++m_frames[type];
     if (m_nodeFrames.size() <= static_cast<size_t>(n.id))
     {
@@ -299,6 +348,7 @@ CellsNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams params)
     if (params.m_status == lrwpan::MacStatus::CHANNEL_ACCESS_FAILURE)
     {
         ++m_accessFailures;
+        Trace::Row("cells", "access_fail", me, Trace::NA, "", Trace::NA, Trace::NA);
     }
 }
 
@@ -328,6 +378,11 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
     Node& n = m_nodes[me];
     double now = Simulator::Now().GetSeconds();
     uint8_t type = b[0];
+    if (Trace::Rx())
+    {
+        Trace::Row("cells", "rx", me, Mac16Address::ConvertFrom(params.m_srcAddr).ConvertToInt() - 1, TypeName(type),
+                   Trace::NA, b.size());
+    }
     if (type == T_BEACON)
     {
         if (m_replay)
@@ -349,17 +404,21 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
         Reader r{b};
         r.U8();
         int o = r.U16();
+        p0::Hex oc{static_cast<int8_t>(r.U8()), static_cast<int8_t>(r.U8())};
         int f = r.U8();
         int nf = r.U8();
         // only the reports I use: of my cell (who hears whom, for the flood) and of the nodes I listed (do they list me?)
         bool listed = std::any_of(n.list.begin(), n.list.end(), [o](const auto& e) { return e.first == o; });
-        if (n.rep.count(o) || (m_map.cell[o] != n.cell && !listed))
+        if (n.rep.count(o) || (oc != n.cell && !listed) || f >= nf)
         {
             return;
         }
         auto& frs = n.repFrags[o];
-        frs.resize(nf);
-        if (!frs[f].empty() || f >= nf)
+        if (frs.size() < static_cast<size_t>(nf))
+        {
+            frs.resize(nf);
+        }
+        if (!frs[f].empty())
         {
             return;
         }
@@ -367,10 +426,16 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
         while (!r.End())
         {
             int id = r.U16();
-            int c = r.U8();
-            if (id == me || m_map.cell[id] == n.cell)
+            int cd = r.U8();
+            int dir = cd >> 4;  // 0: the sender's cell, 1-6: its neighbour NB[dir - 1]
+            if (dir > 6)
             {
-                e.emplace_back(id, c);
+                continue;
+            }
+            p0::Hex ic = dir == 0 ? oc : p0::Hex{oc.q + p0::NB[dir - 1][0], oc.r + p0::NB[dir - 1][1]};
+            if (id == me || ic == n.cell)
+            {
+                e.emplace_back(id, cd & 0x0f);
             }
         }
         frs[f] = e.empty() ? std::vector<std::pair<int, int>>{{-1, 0}} : e;
@@ -452,14 +517,17 @@ CellsNet::OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet>
         Reader r{b};
         r.U8();
         int v = r.U16();
+        p0::Hex vc{static_cast<int8_t>(r.U8()), static_cast<int8_t>(r.U8())};
+        double vx = FromMm(r.I32());
+        double vy = FromMm(r.I32());
         int k = r.U8();
-        if (m_map.cell[v] != n.cell)
+        if (vc != n.cell)
         {
             return;
         }
         // my ETX estimate to the requester, from the beacons I counted
         double model, w0;
-        double dx = n.x - m_map.x[v], dy = n.y - m_map.y[v];
+        double dx = n.x - vx, dy = n.y - vy;
         p0::Prior(m_map.ch, std::sqrt(dx * dx + dy * dy), m_c.p.hello, model, w0);
         double heard = n.cnt.count(v) ? n.cnt.at(v) : 0;
         double qv = (heard + w0 * model) / (m_c.p.hello + w0);
@@ -549,15 +617,27 @@ CellsNet::SendReport(int me)
     std::vector<std::vector<uint8_t>> entries;
     for (auto [s, c] : n.list)
     {
+        // the listed node's cell, as its beacons told me, as a direction from my cell
+        const p0::Hex& h = n.heard.at(s).cell;
+        int dir = 0;
+        for (int d = 0; d < 6 && h != n.cell; ++d)
+        {
+            if (h.q - n.cell.q == p0::NB[d][0] && h.r - n.cell.r == p0::NB[d][1])
+            {
+                dir = d + 1;
+            }
+        }
         Writer w;
         w.U16(s);
-        w.U8(std::min(c, 255));
+        w.U8(std::min(c, 15) | (dir << 4));
         entries.push_back(w.b);
     }
     auto head = [&](int f, int nf) {
         Writer w;
         w.U8(T_REPORT);
         w.U16(me);
+        w.U8(static_cast<uint8_t>(static_cast<int8_t>(n.cell.q)));
+        w.U8(static_cast<uint8_t>(static_cast<int8_t>(n.cell.r)));
         w.U8(f);
         w.U8(nf);
         return w.b;
@@ -592,6 +672,10 @@ CellsNet::ReportRepairRound(int me)
     Node& n = m_nodes[me];
     std::vector<int> want;
     ReportsMissing(n, &want);
+    if (!want.empty())
+    {
+        Trace::Row("cells", "reports_missing", me, Trace::NA, "", Trace::NA, Trace::NA, "missing=" + std::to_string(want.size()));
+    }
     size_t per = (m_c.payload - 4) / 2;
     for (size_t i = 0; i < want.size(); i += per)
     {
@@ -664,10 +748,7 @@ CellsNet::UsableNbrsKnown(const Node& n, int s) const
     }
     for (const auto& [w, c] : it->second)
     {
-        if (m_map.cell[w] != n.cell)
-        {
-            continue;
-        }
+        // the report kept only entries of my cell and of me (their cells came in the report)
         auto jt = n.rep.find(w);
         if (w == n.id)
         {
@@ -862,12 +943,14 @@ CellsNet::ForwardDecision(int me, int origin, int frag)
     bool need = false;
     for (auto [s, c] : n.list)
     {
-        if (m_map.cell[s] == n.cell && Usable(n, s, nullptr) && !covered.count(s))
+        if (n.heard.at(s).cell == n.cell && Usable(n, s, nullptr) && !covered.count(s))
         {
             need = true;
             break;
         }
     }
+    Trace::Row("cells", need ? "flood_forward" : "flood_covered", me, origin, "advert", frag, Trace::NA,
+               "heard_from=" + std::to_string(fs.from.size()));
     if (need)
     {
         Send(n, n.adv[origin].frags[frag].bytes, "advert");
@@ -880,7 +963,7 @@ CellsNet::Lacking(const Node& n, std::vector<std::pair<int, int>>* frags) const
     std::set<int> known{n.id};
     for (auto [s, c] : n.list)
     {
-        if (m_map.cell[s] == n.cell && Usable(n, s, nullptr))
+        if (n.heard.at(s).cell == n.cell && Usable(n, s, nullptr))
         {
             known.insert(s);
         }
@@ -933,6 +1016,7 @@ CellsNet::RepairRound(int me)
     {
         return;
     }
+    Trace::Row("cells", "adverts_missing", me, Trace::NA, "", Trace::NA, Trace::NA, "fragments=" + std::to_string(want.size()));
     std::vector<std::vector<uint8_t>> entries;
     for (auto [o, f] : want)
     {
@@ -942,12 +1026,16 @@ CellsNet::RepairRound(int me)
         entries.push_back(w.b);
     }
     // one request frame per payload's worth of entries
-    size_t per = (m_c.payload - 4) / 3;
+    size_t per = (m_c.payload - 14) / 3;
     for (size_t i = 0; i < entries.size(); i += per)
     {
         Writer w;
         w.U8(T_REQUEST);
         w.U16(me);
+        w.U8(static_cast<uint8_t>(static_cast<int8_t>(n.cell.q)));
+        w.U8(static_cast<uint8_t>(static_cast<int8_t>(n.cell.r)));
+        w.I32(Mm(n.x));
+        w.I32(Mm(n.y));
         size_t k = std::min(per, entries.size() - i);
         w.U8(k);
         for (size_t j = i; j < i + k; ++j)
@@ -1011,9 +1099,15 @@ CellsNet::Decide(int me)
     {
         lv.push_back(kv.second);
     }
-    n.view = p0::Elect(J, lv, m_map.cap, m_c.p.near, m_c.p.nearStrong);
+    // capabilities as the advertisements carried them (only those of J are read)
+    std::vector<double> cap(m_nodes.size(), 0.0);
+    for (int u : J)
+    {
+        cap[u] = n.adv.at(u).cap;
+    }
+    n.view = p0::Elect(J, lv, cap, m_c.p.near, m_c.p.nearStrong);
     n.links = lv;
-    n.chPick = p0::ChPick(n.view, m_map.cap, m_c.p.near, m_c.p.nearStrong);
+    n.chPick = p0::ChPick(n.view, cap, m_c.p.near, m_c.p.nearStrong);
     std::map<p0::Hex, p0::CgwCand> best;
     for (int u : J)
     {
@@ -1038,6 +1132,14 @@ CellsNet::Decide(int me)
     {
         bool lower = n.cell < g;
         n.cgwOf[g] = lower ? std::make_pair(cc.x, cc.y) : std::make_pair(cc.y, cc.x);
+    }
+    if (Trace::On())
+    {
+        int cl = n.view.J.empty() ? -1 : n.view.J[n.view.cl];
+        Trace::Row("cells", "decide", me, cl, "", Trace::NA, Trace::NA,
+                   "cell=" + CellText(n.cell) + " cl=" + std::to_string(cl) + " ch_pick=" + std::to_string(n.chPick) +
+                       " nodes_known=" + std::to_string(J.size()) + " links=" + std::to_string(lv.size()) +
+                       " cgw_cells=" + std::to_string(n.cgwOf.size()));
     }
 }
 

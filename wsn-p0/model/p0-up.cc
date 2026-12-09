@@ -1,5 +1,7 @@
 #include "p0-up.h"
 
+#include "p0-trace.h"
+
 #include "ns3/simulator.h"
 
 #include <chrono>
@@ -39,6 +41,39 @@ void
 Write(const std::string& path, const std::string& text)
 {
     std::ofstream(path) << text;
+}
+
+std::string
+HexText(const p0::Hex& h)
+{
+    return std::to_string(h.q) + ";" + std::to_string(h.r);
+}
+
+/** The result as it travels: the AI cells, the AI node of each, then (cell, its AI cell) for every assigned cell. */
+std::map<p0::Hex, std::pair<p0::Hex, int>>
+ParseResult(const std::vector<uint8_t>& b)
+{
+    size_t i = 0;
+    int nA = b.at(i++);
+    std::vector<p0::Hex> A;
+    for (int k = 0; k < nA; ++k, i += 2)
+    {
+        A.push_back(GetHex(b, i));
+    }
+    std::map<p0::Hex, int> node;
+    for (int k = 0; k < nA; ++k, i += 2)
+    {
+        node[A[k]] = b.at(i) | (b.at(i + 1) << 8);
+    }
+    int nx = b.at(i) | (b.at(i + 1) << 8);
+    i += 2;
+    std::map<p0::Hex, std::pair<p0::Hex, int>> out;
+    for (int k = 0; k < nx; ++k, i += 4)
+    {
+        p0::Hex cell = GetHex(b, i), a = GetHex(b, i + 2);
+        out[cell] = {a, node.at(a)};
+    }
+    return out;
 }
 } // namespace
 
@@ -127,11 +162,17 @@ UpNet::Start()
         if (cell == seed)
         {
             p0::Hex z = m_chr.centreOf.at(seed);
-            Simulator::Schedule(Seconds(at), [this, cl, seed, z, b]() { m_mesh->Send(cl, Path(seed, z), m_chOfSeed.at(seed), UP2, b); });
+            Simulator::Schedule(Seconds(at), [this, cl, cell, seed, z, b]() {
+                Trace::Row("up", "table_tx", cl, m_chOfSeed.at(seed), "up2", Trace::NA, b.size(), "cell=" + HexText(cell));
+                m_mesh->Send(cl, Path(seed, z), m_chOfSeed.at(seed), UP2, b);
+            });
         }
         else
         {
-            Simulator::Schedule(Seconds(at), [this, cl, cell, seed, b]() { m_mesh->Send(cl, Path(cell, seed), TO_CL, UP1, b); });
+            Simulator::Schedule(Seconds(at), [this, cl, cell, seed, b]() {
+                Trace::Row("up", "table_tx", cl, m_in.cl.at(seed), "up1", Trace::NA, b.size(), "cell=" + HexText(cell));
+                m_mesh->Send(cl, Path(cell, seed), TO_CL, UP1, b);
+            });
         }
     }
 }
@@ -154,6 +195,7 @@ UpNet::OnMesh(uint8_t kind, p0::Hex src, int at, const std::vector<uint8_t>& byt
         if (m_atCh.insert(cell).second)
         {
             m_st.atChS.push_back(Simulator::Now().GetSeconds() - m_st.t0);
+            Trace::Row("up", "table_at_ch", at, Trace::NA, "", Trace::NA, bytes.size(), "cell=" + HexText(cell));
         }
         m_st.tablesAtCh = m_atCh.size();
         if (m_atCh.size() == m_expected.size() && m_st.meshUpDoneS < 0)
@@ -174,15 +216,17 @@ UpNet::OnMesh(uint8_t kind, p0::Hex src, int at, const std::vector<uint8_t>& byt
     }
     if (kind == DN1)
     {
-        // at the seed's CL: every cell of the cluster its own line
+        // at the seed's CL: every cell of the cluster its own line, read from the result it got
+        Trace::Row("up", "result_at_seed", at, Trace::NA, "", Trace::NA, bytes.size(), "seed=" + HexText(here));
+        auto lines = ParseResult(bytes);
         for (const auto& [cell, seed] : m_chr.seedOf)
         {
             if (seed != here)
             {
                 continue;
             }
-            auto it = m_assign.find(cell);
-            if (it == m_assign.end())
+            auto it = lines.find(cell);
+            if (it == lines.end())
             {
                 continue;
             }
@@ -208,6 +252,9 @@ UpNet::OnMesh(uint8_t kind, p0::Hex src, int at, const std::vector<uint8_t>& byt
         if (m_reached.insert(cell).second)
         {
             m_st.reachedS.push_back(Simulator::Now().GetSeconds() - m_st.t0);
+            Trace::Row("up", "cell_reached", at, Trace::NA, "", Trace::NA, bytes.size(),
+                       "cell=" + HexText(cell) + " ai_cell=" + HexText(GetHex(bytes, 2)) +
+                           " ai_node=" + std::to_string(bytes.at(4) | (bytes.at(5) << 8)));
         }
         m_st.cellsReached = m_reached.size();
         if (m_reached.size() == m_assign.size() && m_st.meshDownDoneS < 0)
@@ -245,9 +292,14 @@ UpNet::OnBs(int origin, uint32_t rec, const std::vector<uint8_t>& bytes)
     if (!m_bsTables.count(cell))
     {
         m_st.atBsS.push_back(Simulator::Now().GetSeconds() - m_st.t0);
+        Trace::Row("bs", "table_at_bs", LoraNet::BS, origin, "", rec, bytes.size(), "cell=" + HexText(cell));
     }
     m_bsTables[cell] = p0::CellTable::Decode(bytes);
-    m_chCells.insert(m_cellOfCh.at(origin));
+    // the CH sits in the cell whose table names it as the cell's CH node
+    if (m_bsTables[cell].chPick == origin)
+    {
+        m_chCells.insert(cell);
+    }
     m_st.tablesAtBs = m_bsTables.size();
     if (m_bsTables.size() == m_expected.size() && m_st.loraUpDoneS < 0)
     {
@@ -267,6 +319,8 @@ UpNet::Compute()
     const std::string base = m_c.outDir + "/" + m_dep.map;
     p0::AxisInput ax = p0::AxisInputFromTables(m_bsTables, m_dep);
     auto t = std::chrono::steady_clock::now();
+    Trace::Row("bs", "compute_start", LoraNet::BS, Trace::NA, "", Trace::NA, Trace::NA,
+               "tables=" + std::to_string(m_bsTables.size()) + " ch_cells=" + std::to_string(m_chCells.size()));
     p0::AxisResult ar = p0::RunAxis(ax, m_c.axis);
     m_st.computeParts["axis"] = wall(t);
     Write(base + "-axis.json", ar.json);
@@ -296,12 +350,17 @@ UpNet::Compute()
     Write(base + "-aicost.csv", csv);
     Write(base + "-aicost.json", json);
     m_st.computeWallS = wall(t0);
-    // the result: the AI cells, then every cell's AI cell and AI node (the CL of the AI cell)
+    // the result: the AI cells, the AI node of each (the CL of the AI cell), then every cell's AI cell
     m_result.clear();
     m_result.push_back(cr.A.size());
     for (const auto& a : cr.A)
     {
         PutHex(m_result, a);
+    }
+    for (const auto& a : cr.A)
+    {
+        m_result.push_back(d.cl.at(a) & 0xff);
+        m_result.push_back((d.cl.at(a) >> 8) & 0xff);
     }
     m_result.push_back(as.x.size() & 0xff);
     m_result.push_back((as.x.size() >> 8) & 0xff);
@@ -311,6 +370,12 @@ UpNet::Compute()
         PutHex(m_result, a);
         m_assign[cell] = {a, d.cl.at(a)};
     }
+    for (const auto& [part, w] : m_st.computeParts)
+    {
+        Trace::Row("bs", "compute", LoraNet::BS, Trace::NA, part, Trace::NA, Trace::NA, "wall_s=" + p0::Fmt("%.2f", w));
+    }
+    Trace::Row("bs", "result_tx", LoraNet::BS, Trace::NA, "", REC_RESULT, m_result.size(),
+               "ai_cells=" + std::to_string(cr.A.size()) + " cells=" + std::to_string(as.x.size()));
     m_lora->SendDownAll(REC_RESULT, m_result);
 }
 
@@ -325,16 +390,10 @@ UpNet::OnCh(int ch, uint32_t rec, const std::vector<uint8_t>& bytes)
     {
         m_st.loraDownDoneS = Simulator::Now().GetSeconds() - m_st.t0;
     }
-    // to the seed of its cluster, which hands every cell its line
+    // to the seed of its cluster, which hands every cell its line (over the mesh, also when both are in one cell)
+    Trace::Row("up", "result_at_ch", ch, Trace::NA, "", rec, bytes.size());
     p0::Hex z = m_cellOfCh.at(ch), s = m_seedOfCh.at(ch);
-    if (z == s)
-    {
-        OnMesh(DN1, z, m_in.cl.at(s), bytes);
-    }
-    else
-    {
-        m_mesh->Send(ch, Path(z, s), TO_CL, DN1, bytes);
-    }
+    m_mesh->Send(ch, z == s ? std::vector<p0::Hex>{z} : Path(z, s), TO_CL, DN1, bytes);
 }
 
 } // namespace wsnp0

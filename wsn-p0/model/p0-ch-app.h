@@ -9,10 +9,16 @@
 // most 32 frames of a node in its MAC at once, the MAC's handles being one byte; the rest wait in order); a
 // message longer than a frame goes in fragments, put together at the CL of the receiving cell. A message is handled at the
 // first round that starts after it arrived; one that arrives after the round following its own is counted as late.
+// End-to-end acknowledgement (chatlog 502): the CL that puts a message together sends a small ACK back along the reversed
+// path; the sending CL resends the whole message when no ACK came after e2eTimeoutS, at most e2eRetries times and only
+// while the next round is more than e2eMarginS away. A copy of a message already put together is not delivered again, but
+// is acknowledged again (at most once a second), since its first ACK was lost. This covers what the MAC's own ACK cannot:
+// an 802.15.4 ACK carries only the frame's 8-bit sequence number, so an ACK of another link can confirm a lost frame.
 
 #include "p0-cells-app.h"
 #include "p0-ch-logic.h"
 
+#include "ns3/event-id.h"
 #include "ns3/lr-wpan-mac-base.h"
 #include "ns3/lr-wpan-net-device.h"
 
@@ -33,6 +39,10 @@ struct ChNetConfig
     double roundS{15.0};
     int retries{30};        ///< resends after the MAC gives up, after U(0, 0.05 x 2^min(k, 6)) s for the k-th
     int payload{100};
+    bool e2e{true};         ///< end-to-end ACK and resend of whole messages
+    double e2eTimeoutS{3.0};
+    int e2eRetries{3};
+    double e2eMarginS{1.0};
 };
 
 struct ChNetStats
@@ -45,6 +55,12 @@ struct ChNetStats
     uint64_t macFailures{0};     ///< frames the MAC gave up on (no ACK or no channel access); each is resent
     uint64_t falseAcks{0};       ///< frames the MAC confirmed that their receiver never got: the ACK of another link carried
                                  ///< the same 8-bit sequence number (802.15.4 ACKs have no address); the frame is lost
+    uint64_t unmatchedConfirms{0};  ///< MAC confirms of no frame of this stage (a frame of an earlier stage)
+    uint64_t e2eAcksSent{0};     ///< end-to-end ACKs sent, first ones and repeats
+    uint64_t e2eAcked{0};        ///< messages whose sender got the ACK
+    uint64_t e2eRetx{0};         ///< whole-message resends
+    uint64_t e2eGaveUp{0};       ///< messages the sender stopped resending without an ACK
+    uint64_t dupFrags{0};        ///< fragments the receiving CL already had
     uint64_t msgsSent{0};
     uint64_t msgsDelivered{0};
     uint64_t msgsLate{0};
@@ -66,6 +82,10 @@ class ChNet
 
     /** Schedule every round from now; returns the end time. */
     double Start();
+    /** Stop the end-to-end resends (at the end of the stage). */
+    void Finish();
+    /** Frames handed to the MAC or waiting for it, not confirmed yet. */
+    size_t PendingFrames() const;
     p0::ChResult Result() const;
     ChNetStats Stats() const;
     const p0::ChAgents& Agents() const
@@ -81,8 +101,19 @@ class ChNet
         int tries;
     };
 
+    struct Wait
+    {
+        int cl;
+        std::vector<std::vector<uint8_t>> frames;
+        int sentRound;
+        int tries{0};
+        EventId timer;
+    };
+
     void DoRound(size_t k);
     void SendMsg(const p0::ChMsg& m);
+    void SendAck(int v, const p0::Hex& src, int seq, int sentRound, std::vector<p0::Hex> path);
+    void E2eTimeout(p0::Hex src, int seq);
     void Forward(int node, const std::vector<uint8_t>& frame);
     void Unicast(int node, int dst, const std::vector<uint8_t>& frame, int tries);
     void Hand(int node, int dst, const std::vector<uint8_t>& frame, int tries);
@@ -104,7 +135,9 @@ class ChNet
     std::vector<std::deque<Pending>> m_waiting;  ///< frames a node holds back while too many are in flight
     std::map<std::pair<p0::Hex, int>, std::pair<size_t, std::vector<std::vector<uint8_t>>>> m_reasm;  ///< (src, seq)
     std::map<std::pair<p0::Hex, int>, std::string> m_open;  ///< (src, seq) of messages sent and not put together yet
-    std::set<std::tuple<int, int, int, int, int>> m_got;      ///< (receiver, src q, src r, seq, frag) of frames received
+    std::set<std::tuple<int, int, int, int, int, int>> m_got; ///< (receiver, type, src q, src r, seq, frag) of frames received
+    std::map<std::pair<p0::Hex, int>, Wait> m_wait;          ///< messages waiting for their end-to-end ACK
+    std::map<std::pair<p0::Hex, int>, double> m_lastAck;     ///< when the receiving CL last acknowledged a message
     std::map<p0::Hex, int> m_seq;
     double m_t0{0};
     uint64_t m_rng;

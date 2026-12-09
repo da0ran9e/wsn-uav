@@ -167,6 +167,11 @@ QualityCode(double q)
 std::vector<uint8_t>
 CellTable::Encode() const
 {
+    // one byte for the counts and for a row's next node (255: none): a cell holds at most 254 nodes
+    if (nodes.size() > 254 || pairs.size() > 255 || dests.size() > 255)
+    {
+        throw std::length_error("a cell table holds at most 254 nodes, 255 CGW pairs and 255 destinations");
+    }
     W w;
     w.U8(static_cast<uint8_t>(static_cast<int8_t>(cell.q)));
     w.U8(static_cast<uint8_t>(static_cast<int8_t>(cell.r)));

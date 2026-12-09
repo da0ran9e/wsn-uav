@@ -14,7 +14,12 @@
 //   down     the BS sends a record to its children, each CH to its children (those it relayed frames for), with ACKs;
 //   duty     a node sends at most duty x 3600 s on air in any hour (EU868, 1 % sub-band, as ETSI EN 300 220 counts it),
 //            ACKs included; data and beacons leave a tenth of that budget for ACKs and wait at least minGapS between frames;
-//            a node whose budget does not allow an ACK stays silent and the sender tries again.
+//            a node whose budget does not allow an ACK stays silent and the sender tries again;
+//   bands    (chatlog 502) all frames on one band, the 1 % sub-band g1 (868.1 MHz) or the 10 % sub-band g3 (869.525 MHz, the
+//            only 125 kHz channel of 869.4-869.65 MHz), or data and beacons on g1 with ACKs on g3: then each band has its
+//            own hourly budget, data leave nothing for ACKs, and a sender listens on the ACK band from its frame until the
+//            ACK or the timeout (frames of its children sent meanwhile are lost and resent). The transmit power stays
+//            txPowerDbm on every band (g3 would allow 27 dBm and a longer range), so the links are the same.
 // LoraRangeLoss gives the links of p0_axis.py step 1: a pair hears each other when their distance is within the smaller of
 // their ranges (a high node and the BS 5 km, a node near the ground 1.5 km), as a received power just above the receiver's
 // sensitivity at that distance, falling with distance beyond it (exponent 3.5).
@@ -70,6 +75,8 @@ struct LoraConfig
     int sf{7};
     double duty{0.01};
     int maxFrame{222};      ///< bytes of a LoRa frame (MAC payload at SF7 in EU868)
+    uint32_t ackFreqHz{0};  ///< 0: ACKs on freqHz; else the band of the ACKs
+    double ackDuty{0.1};    ///< duty of the ACK band when it is another one
     int retries{12};        ///< resends of a frame in one series; a frame is never dropped (see seriesWaitS)
     double seriesWaitS{60}; ///< after a series of resends without an ACK, a wait of U(1, 2) x this before the next series
     double ackWaitS{0.4};   ///< after the frame's end, how long a sender waits for the ACK
@@ -146,6 +153,12 @@ class LoraNet
         std::string type;
     };
 
+    struct Band
+    {
+        std::deque<std::pair<double, double>> log;  ///< (start, time on air) of the frames of the last hour
+        double used{0};
+    };
+
     struct Mac
     {
         int id;
@@ -156,8 +169,8 @@ class LoraNet
         EventId timeout;
         EventId wake;
         double freeAt{0};                       ///< end of the last frame plus minGapS
-        std::deque<std::pair<double, double>> log;  ///< (start, time on air) of the frames of the last hour
-        double used{0};
+        Band data;                              ///< the band of data and beacons (and of ACKs when ackFreqHz is 0)
+        Band ack;                               ///< the ACK band when it is another one
         int seq{0};
         int parent{-3};
         int hops{1000};
@@ -177,9 +190,13 @@ class LoraNet
     void Fragments(Mac& m, int dst, uint8_t type, int origin, uint32_t rec, const std::vector<uint8_t>& bytes);
     double Uniform(double lo, double hi);
     Time AirTime(size_t bytes) const;
-    double Used(Mac& m, double now);
-    /** When the hourly budget first allows a frame of `air` s keeping `reserve` s free (now if it already does). */
-    double BudgetAt(Mac& m, double air, double reserve, double now);
+    double Used(Band& b, double now);
+    /** When the hourly budget `duty` of a band first allows a frame of `air` s keeping `reserve` s free (now if it does). */
+    double BudgetAt(Band& b, double duty, double air, double reserve, double now);
+    bool AckOwnBand() const
+    {
+        return m_c.ackFreqHz != 0 && m_c.ackFreqHz != m_c.freqHz;
+    }
 
     LoraConfig m_c;
     Ptr<LoraChannel> m_channel;

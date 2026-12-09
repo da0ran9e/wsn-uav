@@ -7,7 +7,9 @@
 //            position (mm) and capability, so a receiver knows who it counts and how far it is;
 //   reports  every node lists the nodes it counted at least usable x hello times, of its own cell and of adjacent cells up
 //            to twice the reliable range, toward each adjacent cell the reportBest counted most (p0_cells step 2), and
-//            broadcasts that list `reports` times at random times of the report window, in frames of `payload` bytes;
+//            broadcasts that list `reports` times at random times of the report window, in frames of `payload` bytes
+//            (a report names its sender's cell, and each listed node's cell as a direction from it, so a receiver
+//            tells which entries concern its own cell from the report alone; the count takes four bits);
 //            then `reportRepair` rounds: a node lacking the report of a node it listed asks for it, and the origin
 //            resends its report once per round however many asked (a usable link needs both reports, and a cross link
 //            is seen by one cell on each side, so a lost report would make the two cells pick different CGW pairs);
@@ -16,10 +18,12 @@
 //            fragment for the first time resends it after a random delay unless every usable neighbour of its own is one
 //            it heard the fragment from or a usable neighbour of one (known from the reports);
 //   repair   `repair` rounds: a node lacking fragments of nodes it knows of in its cell (its usable neighbours, the nodes
-//            listed in the advertisements it holds) broadcasts a request; a node that heard it and holds a fragment resends
+//            listed in the advertisements it holds) broadcasts a request (with its cell and position); a node of that
+//            cell that heard it and holds a fragment resends
 //            it after a delay growing with its ETX to the requester, unless it hears another node resend it first;
 //   decide   on the advertisements it holds every node runs steps 4-6 of p0_cells.py (p0-cells-logic.h): CL, CGW toward
-//            each adjacent cell, its routing rows, the node its cell offers as CH.
+//            each adjacent cell, its routing rows, the node its cell offers as CH; positions and capabilities are those
+//            the beacons and advertisements carried (chatlog 502: no node reads the map of another node).
 // Counts can be replayed from p0_cells.py --dump-counts instead of the beacons (the check of the protocol's logic).
 
 #include "p0-cells-logic.h"

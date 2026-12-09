@@ -1,5 +1,7 @@
 #include "p0-ch-app.h"
 
+#include "p0-trace.h"
+
 #include "ns3/lr-wpan-mac.h"
 #include "ns3/mac16-address.h"
 #include "ns3/packet.h"
@@ -17,7 +19,21 @@ namespace wsnp0
 
 namespace
 {
-const uint8_t T_CH = 0x10;
+const uint8_t T_CH = 0x10, T_CHACK = 0x11;
+
+const char*
+MsgName(int t)
+{
+    static const char* names[] = {"", "seed", "offer", "entry", "size", "handover", "newcluster", "nbrupdate", "updateup",
+                                  "propose", "accept", "centre", "parent"};
+    return t >= 1 && t <= 12 ? names[t] : "other";
+}
+
+std::string
+HexText(const p0::Hex& h)
+{
+    return std::to_string(h.q) + ";" + std::to_string(h.r);
+}
 const uint16_t PAN = 0x0a0a;
 
 struct Head
@@ -105,6 +121,27 @@ ChNet::Start()
 }
 
 void
+ChNet::Finish()
+{
+    for (auto& [key, w] : m_wait)
+    {
+        w.timer.Cancel();
+    }
+    m_wait.clear();
+}
+
+size_t
+ChNet::PendingFrames() const
+{
+    size_t n = m_pending.size();
+    for (const auto& q : m_waiting)
+    {
+        n += q.size();
+    }
+    return n;
+}
+
+void
 ChNet::DoRound(size_t k)
 {
     std::map<p0::Hex, std::vector<p0::ChMsg>> inbox;
@@ -127,6 +164,14 @@ ChNet::DoRound(size_t k)
         return;
     }
     m_round = k + 1;
+    size_t in = 0;
+    for (const auto& kv : inbox)
+    {
+        in += kv.second.size();
+    }
+    Trace::Row("ch", "round", Trace::NA, Trace::NA, m_sched[k].first, k, Trace::NA,
+               "phase_round=" + std::to_string(m_sched[k].second) + " in=" + std::to_string(in) +
+                   " out=" + std::to_string(out.size()));
     for (const auto& m : out)
     {
         ++m_st.msgsSent;
@@ -189,12 +234,17 @@ ChNet::SendMsg(const p0::ChMsg& m)
     }
     std::vector<uint8_t> bytes = m.Encode();
     int seq = m_seq[m.from]++;
+    int cl = m_in.cl.at(m.from);
+    Trace::Row("ch", "emit", cl, m_in.cl.at(m.to), MsgName(m.type), seq, bytes.size(),
+               "from=" + HexText(m.from) + " to=" + HexText(m.to) + " cells=" + std::to_string(path.size()) +
+                   " round=" + std::to_string(m_round - 1));
     m_open[{m.from, seq}] = std::to_string(static_cast<int>(m.type)) + " round " + std::to_string(m_round - 1) + " " +
                             std::to_string(m.from.q) + "," + std::to_string(m.from.r) + " to " + std::to_string(m.to.q) +
                             "," + std::to_string(m.to.r);
     size_t head = 10 + 2 * path.size();
     size_t room = m_c.payload - head;
     int nfrag = static_cast<int>((bytes.size() + room - 1) / room);
+    Wait w{cl, {}, static_cast<int>(m_round - 1)};
     for (int f = 0; f < nfrag; ++f)
     {
         std::vector<uint8_t> fr{T_CH,
@@ -215,7 +265,73 @@ ChNet::SendMsg(const p0::ChMsg& m)
         size_t a = f * room, b = std::min(bytes.size(), a + room);
         fr.insert(fr.end(), bytes.begin() + a, bytes.begin() + b);
         ++m_st.fragsSent;
-        Forward(m_in.cl.at(m.from), fr);
+        if (m_c.e2e)
+        {
+            w.frames.push_back(fr);
+        }
+        Forward(cl, fr);
+    }
+    if (m_c.e2e)
+    {
+        auto key = std::make_pair(m.from, seq);
+        m_wait[key] = std::move(w);
+        m_wait[key].timer = Simulator::Schedule(Seconds(m_c.e2eTimeoutS), &ChNet::E2eTimeout, this, m.from, seq);
+    }
+}
+
+void
+ChNet::SendAck(int v, const p0::Hex& src, int seq, int sentRound, std::vector<p0::Hex> path)
+{
+    std::reverse(path.begin(), path.end());
+    std::vector<uint8_t> fr{T_CHACK,
+                            static_cast<uint8_t>(static_cast<int8_t>(src.q)),
+                            static_cast<uint8_t>(static_cast<int8_t>(src.r)),
+                            static_cast<uint8_t>(seq & 0xff),
+                            static_cast<uint8_t>(seq >> 8),
+                            static_cast<uint8_t>(sentRound & 0xff),
+                            static_cast<uint8_t>(sentRound >> 8),
+                            0,
+                            1,
+                            static_cast<uint8_t>(path.size())};
+    for (const auto& h : path)
+    {
+        fr.push_back(static_cast<uint8_t>(static_cast<int8_t>(h.q)));
+        fr.push_back(static_cast<uint8_t>(static_cast<int8_t>(h.r)));
+    }
+    ++m_st.e2eAcksSent;
+    Trace::Row("ch", "e2e_ack_tx", v, Trace::NA, "ack", seq, fr.size(), "src=" + HexText(src));
+    Forward(v, fr);
+}
+
+void
+ChNet::E2eTimeout(p0::Hex src, int seq)
+{
+    auto it = m_wait.find({src, seq});
+    if (it == m_wait.end())
+    {
+        return;
+    }
+    Wait& w = it->second;
+    double now = Simulator::Now().GetSeconds();
+    double deadline = m_t0 + (w.sentRound + 1) * m_c.roundS - m_c.e2eMarginS;
+    if (w.tries >= m_c.e2eRetries || now >= deadline)
+    {
+        ++m_st.e2eGaveUp;
+        Trace::Row("ch", "e2e_give_up", w.cl, Trace::NA, "", seq, Trace::NA,
+                   "src=" + HexText(src) + " tries=" + std::to_string(w.tries));
+        m_wait.erase(it);
+        return;
+    }
+    ++w.tries;
+    ++m_st.e2eRetx;
+    Trace::Row("ch", "e2e_retx", w.cl, Trace::NA, "", seq, Trace::NA,
+               "src=" + HexText(src) + " try=" + std::to_string(w.tries));
+    int cl = w.cl;
+    std::vector<std::vector<uint8_t>> frames = w.frames;
+    w.timer = Simulator::Schedule(Seconds(m_c.e2eTimeoutS), &ChNet::E2eTimeout, this, src, seq);
+    for (const auto& fr : frames)
+    {
+        Forward(cl, fr);
     }
 }
 
@@ -228,6 +344,8 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
     auto dropWhy = [&](int why) {
         ++m_st.fragsDropped;
         ++m_st.droppedNoRoute;
+        Trace::Row("ch", "drop", v, Trace::NA, fr[0] == T_CHACK ? "ack" : "data", h.seq, fr.size(),
+                   "why=" + std::to_string(why) + " src=" + HexText(h.src));
         if (m_st.droppedNoRoute <= 12)
         {
             std::cerr << "CH frame dropped (" << why << ") at node " << v << " cell " << rt.cell.q << "," << rt.cell.r
@@ -243,6 +361,19 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
     {
         if (rt.cl == v)
         {
+            if (fr[0] == T_CHACK)
+            {
+                // the ACK of a message my cell sent
+                auto it = m_wait.find({h.src, h.seq});
+                if (it != m_wait.end())
+                {
+                    it->second.timer.Cancel();
+                    m_wait.erase(it);
+                    ++m_st.e2eAcked;
+                    Trace::Row("ch", "e2e_acked", v, Trace::NA, "ack", h.seq, Trace::NA, "src=" + HexText(h.src));
+                }
+                return;
+            }
             auto& slot = m_reasm[{h.src, h.seq}];
             if (slot.second.empty())
             {
@@ -250,6 +381,18 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
             }
             if (!slot.second[h.frag].empty())
             {
+                ++m_st.dupFrags;
+                double now = Simulator::Now().GetSeconds();
+                if (m_c.e2e && slot.first == static_cast<size_t>(h.nfrag))
+                {
+                    // a resend of a message already put together: its ACK was lost, say it again
+                    double& last = m_lastAck[{h.src, h.seq}];
+                    if (now - last > 1.0)
+                    {
+                        last = now;
+                        SendAck(v, h.src, h.seq, h.sentRound, h.path);
+                    }
+                }
                 return;
             }
             slot.second[h.frag] = std::vector<uint8_t>(fr.begin() + h.dataAt, fr.end());
@@ -263,13 +406,21 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
                 p0::ChMsg m = p0::ChMsg::Decode(all);
                 ++m_st.msgsDelivered;
                 m_open.erase({h.src, h.seq});
-                m_st.maxDelayS = std::max(m_st.maxDelayS,
-                                          Simulator::Now().GetSeconds() - (m_t0 + (h.sentRound) * m_c.roundS));
-                if (m_round != static_cast<size_t>(h.sentRound) + 1)
+                double delay = Simulator::Now().GetSeconds() - (m_t0 + (h.sentRound) * m_c.roundS);
+                m_st.maxDelayS = std::max(m_st.maxDelayS, delay);
+                bool late = m_round != static_cast<size_t>(h.sentRound) + 1;
+                if (late)
                 {
                     ++m_st.msgsLate;
                 }
+                Trace::Row("ch", "deliver", v, Trace::NA, MsgName(m.type), h.seq, all.size(),
+                           "src=" + HexText(h.src) + " delay=" + p0::Fmt("%.3f", delay) + " late=" + std::to_string(late));
                 m_next[m.to].push_back(m);
+                if (m_c.e2e)
+                {
+                    m_lastAck[{h.src, h.seq}] = Simulator::Now().GetSeconds();
+                    SendAck(v, h.src, h.seq, h.sentRound, h.path);
+                }
             }
             return;
         }
@@ -316,6 +467,12 @@ ChNet::Unicast(int v, int dst, const std::vector<uint8_t>& fr, int tries)
 void
 ChNet::Hand(int v, int dst, const std::vector<uint8_t>& fr, int tries)
 {
+    if (Trace::On())
+    {
+        Head h = Parse(fr);
+        Trace::Row("ch", "hop_tx", v, dst, fr[0] == T_CHACK ? "ack" : "data", h.seq, fr.size(),
+                   "src=" + HexText(h.src) + " frag=" + std::to_string(h.frag) + " try=" + std::to_string(tries));
+    }
     ++m_inflight[v];
     uint8_t hd = m_handle[v]++;
     m_pending[{v, hd}] = Pending{dst, fr, tries};
@@ -336,6 +493,8 @@ ChNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     auto it = m_pending.find({me, prm.m_msduHandle});
     if (it == m_pending.end())
     {
+        ++m_st.unmatchedConfirms;
+        Trace::Row("ch", "unmatched_confirm", me, Trace::NA, "", prm.m_msduHandle, Trace::NA);
         return;
     }
     Pending pd = it->second;
@@ -347,16 +506,24 @@ ChNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
         m_waiting[me].pop_front();
         Hand(me, nx.dst, nx.bytes, nx.tries);
     }
+    Head h = Parse(pd.bytes);
+    const char* kind = pd.bytes[0] == T_CHACK ? "ack" : "data";
     if (prm.m_status == lrwpan::MacStatus::SUCCESS)
     {
-        Head h = Parse(pd.bytes);
-        if (!m_got.count({pd.dst, h.src.q, h.src.r, h.seq, h.frag}))
+        if (!m_got.count({pd.dst, pd.bytes[0], h.src.q, h.src.r, h.seq, h.frag}))
         {
             ++m_st.falseAcks;
+            Trace::Row("ch", "false_ack", me, pd.dst, kind, h.seq, pd.bytes.size(), "src=" + HexText(h.src));
+        }
+        else
+        {
+            Trace::Row("ch", "mac_ok", me, pd.dst, kind, h.seq, pd.bytes.size(), "try=" + std::to_string(pd.tries));
         }
         return;
     }
     ++m_st.macFailures;
+    Trace::Row("ch", "mac_fail", me, pd.dst, kind, h.seq, pd.bytes.size(),
+               "status=" + std::to_string(static_cast<int>(prm.m_status)) + " try=" + std::to_string(pd.tries));
     if (pd.tries < m_c.retries)
     {
         double hi = 0.05 * (1 << std::min(pd.tries, 6));
@@ -365,6 +532,7 @@ ChNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     else
     {
         ++m_st.fragsDropped;
+        Trace::Row("ch", "drop", me, pd.dst, kind, h.seq, pd.bytes.size(), "why=retries src=" + HexText(h.src));
     }
 }
 
@@ -373,12 +541,14 @@ ChNet::OnReceive(int me, lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk)
 {
     std::vector<uint8_t> b(pk->GetSize());
     pk->CopyData(b.data(), b.size());
-    if (b.empty() || b[0] != T_CH)
+    if (b.empty() || (b[0] != T_CH && b[0] != T_CHACK))
     {
         return;
     }
     Head h = Parse(b);
-    m_got.insert({me, h.src.q, h.src.r, h.seq, h.frag});
+    m_got.insert({me, b[0], h.src.q, h.src.r, h.seq, h.frag});
+    Trace::Row("ch", "rx", me, Mac16Address::ConvertFrom(prm.m_srcAddr).ConvertToInt() - 1, b[0] == T_CHACK ? "ack" : "data",
+               h.seq, b.size(), "src=" + HexText(h.src) + " frag=" + std::to_string(h.frag));
     Forward(me, b);
 }
 

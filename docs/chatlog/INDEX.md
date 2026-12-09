@@ -507,3 +507,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 499 | 2026-12-08 | yêu cầu · slide bài con viết như một lượt related works, hình theo ý tưởng bài cổ điển (LEACH...), không dùng cell lục giác | [2026-12](2026-12.md) |
 | 500 | 2026-12-08 | quy tắc làm việc · hết hạn mức giữa lúc làm N3–N4, đã reset; tiếp tục từ chỗ dừng | [2026-12](2026-12.md) |
 | 501 | 2026-12-09 | quy tắc làm việc · lượt trước dừng giữa chừng khi chờ các lần chạy N4–N6; chạy lại từ chỗ dừng | [2026-12](2026-12.md) |
+| 502 | 2026-12-09 | yêu cầu · xác nhận đầu cuối cho bước chọn CH; xét dải LoRa 10 %; kiểm tra kỹ mã; trace từng sự kiện | [2026-12](2026-12.md) |

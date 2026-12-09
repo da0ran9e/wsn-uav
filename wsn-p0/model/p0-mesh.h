@@ -37,6 +37,8 @@ struct MeshStats
     uint64_t droppedNoRoute{0};
     uint64_t droppedRetries{0};
     uint64_t falseAcks{0};       ///< frames the MAC confirmed that their receiver never got (an ACK of another link)
+    uint64_t unmatchedConfirms{0};  ///< MAC confirms of no frame of the mesh (a frame of an earlier stage)
+    uint64_t atClNotTarget{0};   ///< messages for a node the destination cell's routes did not reach, taken by its CL
     double maxDelayS{0};
 };
 

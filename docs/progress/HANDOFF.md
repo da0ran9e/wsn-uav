@@ -219,7 +219,9 @@ Sau khi cập nhật: sửa TECHREPORT §0 (tiến độ, ngày), §3 (bảng), 
   `logs/2026-12-08_1010-ns3-port/README.md`, SIM-PLAN mục 10.6. Trọn chuỗi trên Kẻ Gỗ 200 mất 11–20 phút máy, phần lớn là dựng cell và
   MILP chọn AI cell ở BS.
 - **Bẫy của wsn-p0:** ACK của 802.15.4 không mang địa chỉ nên MAC có thể báo gửi thành công khung đã mất (`false_acks` trong JSON);
-  `p0-run` in danh sách tin chưa tới của bước chọn CH (`undelivered`). Lệnh nền dạng `S=... && lệnh &` chạy cả chuỗi trong shell con,
+  `p0-run` in danh sách tin chưa tới của bước chọn CH (`undelivered`). Từ mục 502 bước chọn CH có xác nhận đầu cuối (`--chE2e=0` để tắt),
+  `--loraBand=g1|g3|g1ackg3` chọn dải LoRa, `--trace=tệp.csv.gz` ghi mỗi sự kiện một dòng (thêm `--traceRx` cho từng lần nhận khung quảng
+  bá khi dựng cell, vài triệu dòng); đọc trace bằng `paper/j1/analysis/trace_p0.py`, vẽ bằng `fig_trace_1209.py`. Lệnh nền dạng `S=... && lệnh &` chạy cả chuỗi trong shell con,
   lệnh sau trên dòng mới không thấy `S`; đặt biến trên dòng riêng trước.
 - **Container mới không có cây ns-3.** Từ 2026-11-30 dựng bằng `bash tools/ns3-setup.sh OUT_BIN` (tự áp bản vá lr-wpan ở `tools/ns3-patches/`, xem `logs/2026-11-30_1039-s0-ns3/README.md`); script cũ dưới đây không có bản vá. Dựng lại kiểu cũ: `bash logs/2026-10-22_1732-env-setup/setup.sh` (khoảng 3 phút), rồi `pip install --break-system-packages matplotlib markdown pymupdf`. Binary đóng băng chép vào scratchpad `BIN/` (`deploy-bin` đã có `--chCells`; bản cũ `deploy-bin-v0`, cho đầu ra giống từng byte khi không dùng tùy chọn đó).
 - **Quy tắc mới:** lưu ảnh (mục 131), commit cả ảnh tạm, ảnh không chữ, `INDEX.md` trong mỗi `figures/`.

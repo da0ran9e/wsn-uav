@@ -8,9 +8,15 @@
 // when the MAC gives up; a message longer than a frame goes in fragments, put together at the target. Only the routing
 // tables each node holds are used, plus the path the sender puts in the header. A relay passes each frame once (the MAC
 // sends a frame again when its ACK is lost, and the receiver already had it; chatlog 502).
+// End-to-end acknowledgement (chatlog 502): the node that puts a message together sends a small ACK back along the reversed
+// path to the sender, which resends the whole message when no ACK came after e2eTimeoutS (doubling, at most 60 s, at most
+// e2eRetries times): an 802.15.4 ACK carries only the frame's sequence number, so an ACK of another link can confirm a lost
+// frame. A frame carries its copy number so that relays pass the resends; a copy of a message already put together is
+// acknowledged again (at most once a second) but not delivered again.
 
 #include "p0-cells-app.h"
 
+#include "ns3/event-id.h"
 #include "ns3/lr-wpan-mac-base.h"
 #include "ns3/lr-wpan-net-device.h"
 
@@ -41,6 +47,10 @@ struct MeshStats
     uint64_t unmatchedConfirms{0};  ///< MAC confirms of no frame of the mesh (a frame of an earlier stage)
     uint64_t atClNotTarget{0};   ///< messages for a node the destination cell's routes did not reach, taken by its CL
     uint64_t dupDropped{0};      ///< copies of a frame a relay had passed already (MAC resends whose ACK was lost)
+    uint64_t e2eAcksSent{0};     ///< end-to-end ACKs sent, first ones and repeats
+    uint64_t e2eAcked{0};        ///< messages whose sender got the ACK
+    uint64_t e2eRetx{0};         ///< whole-message resends
+    uint64_t e2eGaveUp{0};       ///< messages the sender stopped resending without an ACK
     double maxDelayS{0};
 };
 
@@ -54,7 +64,10 @@ class MeshNet
             const std::vector<Ptr<lrwpan::LrWpanNetDevice>>& devs,
             int payload,
             int retries,
-            uint64_t seed);
+            uint64_t seed,
+            bool e2e = true,
+            double e2eTimeoutS = 10.0,
+            int e2eRetries = 20);
 
     void SetDeliver(Deliver d)
     {
@@ -77,7 +90,17 @@ class MeshNet
         int tries;
     };
 
+    struct Wait
+    {
+        std::vector<std::vector<uint8_t>> frames;
+        int tries{0};
+        double timeoutS{0};
+        EventId timer;
+    };
+
     void Forward(int node, const std::vector<uint8_t>& frame);
+    void SendAck(int v, int from, int seq, std::vector<p0::Hex> path);
+    void E2eTimeout(int from, int seq);
     void Unicast(int node, int dst, const std::vector<uint8_t>& frame, int tries);
     void Hand(int node, int dst, const std::vector<uint8_t>& frame, int tries);
     void OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet> p);
@@ -92,8 +115,14 @@ class MeshNet
     Deliver m_deliver;
     std::vector<uint8_t> m_handle;
     std::map<std::pair<int, uint8_t>, Pending> m_pending;
-    std::set<std::tuple<int, int, int, int>> m_got;  ///< (receiver, origin node, seq, frag) of frames received
-    std::set<std::tuple<int, int, int, int, int>> m_fwd;  ///< (node, origin node, seq, frag, target) of frames passed on
+    bool m_e2e;
+    double m_e2eTimeoutS;
+    int m_e2eRetries;
+    std::set<std::tuple<int, int, int, int, int>> m_got;  ///< (receiver, kind, origin node, seq, frag) of frames received
+    std::set<std::tuple<int, int, int, int, int, int, int>> m_fwd;  ///< (node, kind, origin, seq, frag, target, copy) passed on
+    std::map<std::pair<int, int>, Wait> m_wait;      ///< (from, seq) of messages waiting for their end-to-end ACK
+    std::map<std::pair<int, int>, double> m_lastAck; ///< when the receiver last acknowledged a message
+    std::map<std::pair<int, int>, int> m_ackCopies;  ///< ACKs sent per message
     std::map<std::tuple<int, int, int>, std::pair<size_t, std::vector<std::vector<uint8_t>>>> m_reasm;  ///< (from, seq, target)
     std::map<std::pair<int, int>, double> m_sentAt;  ///< (from, seq) -> time
     std::map<int, int> m_seq;

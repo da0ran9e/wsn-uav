@@ -18,11 +18,17 @@ namespace
 {
 const uint16_t PAN = 0x0a0a;
 const uint8_t T_MESH = 0x20;
+const uint8_t K_ACK = 0x7f;   ///< the kind of an end-to-end ACK
+const size_t COPY_AT = 10;    ///< where the copy byte sits in a frame
 
 std::string
 KindName(int k)
 {
     static const char* names[] = {"", "up1", "up2", "dn1", "dn2"};
+    if (k == K_ACK)
+    {
+        return "ack";
+    }
     return k >= 1 && k <= 4 ? names[k] : "kind" + std::to_string(k);
 }
 
@@ -34,6 +40,7 @@ struct Head
     int target;
     int frag;
     int nfrag;
+    int copy;
     std::vector<p0::Hex> path;
     size_t dataAt;
 };
@@ -52,6 +59,7 @@ Parse(const std::vector<uint8_t>& f)
     i += 2;
     h.frag = f[i++];
     h.nfrag = f[i++];
+    h.copy = f[i++];
     int pl = f[i++];
     for (int k = 0; k < pl; ++k)
     {
@@ -67,12 +75,18 @@ MeshNet::MeshNet(const std::vector<CellsNet::NodeRoutes>& routes,
                  const std::vector<Ptr<lrwpan::LrWpanNetDevice>>& devs,
                  int payload,
                  int retries,
-                 uint64_t seed)
+                 uint64_t seed,
+                 bool e2e,
+                 double e2eTimeoutS,
+                 int e2eRetries)
     : m_routes(routes),
       m_devs(devs),
       m_payload(payload),
       m_retries(retries),
       m_rng(p0::Mix(seed ^ 0x3e54ULL)),
+      m_e2e(e2e),
+      m_e2eTimeoutS(e2eTimeoutS),
+      m_e2eRetries(e2eRetries),
       m_handle(devs.size(), 200),
       m_inflight(devs.size(), 0),
       m_waiting(devs.size())
@@ -114,9 +128,10 @@ MeshNet::Send(int from, const std::vector<p0::Hex>& path, int target, uint8_t ki
         Trace::Row("mesh", "send", from, target == 0xffff ? Trace::NA : target, KindName(kind), seq, bytes.size(),
                    "path=" + cells);
     }
-    size_t head = 10 + 2 * path.size();
+    size_t head = 11 + 2 * path.size();
     size_t room = m_payload - head;
     int nfrag = std::max<int>(1, static_cast<int>((bytes.size() + room - 1) / room));
+    std::vector<std::vector<uint8_t>> frames;
     for (int f = 0; f < nfrag; ++f)
     {
         std::vector<uint8_t> fr{T_MESH,
@@ -129,6 +144,7 @@ MeshNet::Send(int from, const std::vector<p0::Hex>& path, int target, uint8_t ki
                                 static_cast<uint8_t>(target >> 8),
                                 static_cast<uint8_t>(f),
                                 static_cast<uint8_t>(nfrag),
+                                0,
                                 static_cast<uint8_t>(path.size())};
         for (const auto& h : path)
         {
@@ -138,6 +154,72 @@ MeshNet::Send(int from, const std::vector<p0::Hex>& path, int target, uint8_t ki
         size_t a = f * room, b = std::min(bytes.size(), a + room);
         fr.insert(fr.end(), bytes.begin() + a, bytes.begin() + b);
         ++m_st.fragsSent;
+        frames.push_back(fr);
+    }
+    if (m_e2e)
+    {
+        Wait& w = m_wait[{from, seq}];
+        w.frames = frames;
+        w.timeoutS = m_e2eTimeoutS;
+        w.timer = Simulator::Schedule(Seconds(w.timeoutS), &MeshNet::E2eTimeout, this, from, seq);
+    }
+    for (const auto& fr : frames)
+    {
+        Forward(from, fr);
+    }
+}
+
+void
+MeshNet::SendAck(int v, int from, int seq, std::vector<p0::Hex> path)
+{
+    std::reverse(path.begin(), path.end());
+    std::vector<uint8_t> fr{T_MESH,
+                            K_ACK,
+                            static_cast<uint8_t>(from & 0xff),
+                            static_cast<uint8_t>(from >> 8),
+                            static_cast<uint8_t>(seq & 0xff),
+                            static_cast<uint8_t>(seq >> 8),
+                            static_cast<uint8_t>(from & 0xff),
+                            static_cast<uint8_t>(from >> 8),
+                            0,
+                            1,
+                            static_cast<uint8_t>(m_ackCopies[{from, seq}]++ & 0xff),
+                            static_cast<uint8_t>(path.size())};
+    for (const auto& h : path)
+    {
+        fr.push_back(static_cast<uint8_t>(static_cast<int8_t>(h.q)));
+        fr.push_back(static_cast<uint8_t>(static_cast<int8_t>(h.r)));
+    }
+    ++m_st.e2eAcksSent;
+    Trace::Row("mesh", "e2e_ack_tx", v, from, "ack", seq, fr.size());
+    Forward(v, fr);
+}
+
+void
+MeshNet::E2eTimeout(int from, int seq)
+{
+    auto it = m_wait.find({from, seq});
+    if (it == m_wait.end())
+    {
+        return;
+    }
+    Wait& w = it->second;
+    if (w.tries >= m_e2eRetries)
+    {
+        ++m_st.e2eGaveUp;
+        Trace::Row("mesh", "e2e_give_up", from, Trace::NA, "", seq, Trace::NA, "tries=" + std::to_string(w.tries));
+        m_wait.erase(it);
+        return;
+    }
+    ++w.tries;
+    ++m_st.e2eRetx;
+    Trace::Row("mesh", "e2e_retx", from, Trace::NA, "", seq, Trace::NA, "try=" + std::to_string(w.tries));
+    w.timeoutS = std::min(60.0, 2 * w.timeoutS);
+    std::vector<std::vector<uint8_t>> frames = w.frames;
+    w.timer = Simulator::Schedule(Seconds(w.timeoutS), &MeshNet::E2eTimeout, this, from, seq);
+    for (auto& fr : frames)
+    {
+        fr[COPY_AT] = static_cast<uint8_t>(w.tries & 0xff);  // a new copy: relays pass it although they passed the first
         Forward(from, fr);
     }
 }
@@ -149,6 +231,19 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
     const auto& rt = m_routes[v];
     const p0::Hex dest = h.path.back();
     auto deliverHere = [&]() {
+        if (h.kind == K_ACK)
+        {
+            // the ACK of a message this node sent
+            auto it = m_wait.find({h.from, h.seq});
+            if (it != m_wait.end())
+            {
+                it->second.timer.Cancel();
+                m_wait.erase(it);
+                ++m_st.e2eAcked;
+                Trace::Row("mesh", "e2e_acked", v, Trace::NA, "ack", h.seq, Trace::NA);
+            }
+            return;
+        }
         auto& slot = m_reasm[{h.from, h.seq, h.target}];
         if (slot.second.empty())
         {
@@ -156,6 +251,17 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
         }
         if (!slot.second[h.frag].empty())
         {
+            // a copy of a message already put together: its ACK was lost, say it again
+            double now = Simulator::Now().GetSeconds();
+            if (m_e2e && slot.first == static_cast<size_t>(h.nfrag) && v != h.from)
+            {
+                double& last = m_lastAck[{h.from, h.seq}];
+                if (now - last > 1.0)
+                {
+                    last = now;
+                    SendAck(v, h.from, h.seq, h.path);
+                }
+            }
             return;
         }
         slot.second[h.frag] = std::vector<uint8_t>(fr.begin() + h.dataAt, fr.end());
@@ -181,6 +287,24 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
             }
             Trace::Row("mesh", "deliver", v, h.from, KindName(h.kind), h.seq, all.size(),
                        "delay=" + p0::Fmt("%.3f", delay) + " at_target=" + std::to_string(atTarget));
+            if (m_e2e)
+            {
+                if (v == h.from)
+                {
+                    // delivered where it started: nothing to acknowledge
+                    auto wt = m_wait.find({h.from, h.seq});
+                    if (wt != m_wait.end())
+                    {
+                        wt->second.timer.Cancel();
+                        m_wait.erase(wt);
+                    }
+                }
+                else
+                {
+                    m_lastAck[{h.from, h.seq}] = Simulator::Now().GetSeconds();
+                    SendAck(v, h.from, h.seq, h.path);
+                }
+            }
             if (m_deliver)
             {
                 m_deliver(h.kind, h.path.front(), v, all);
@@ -194,7 +318,7 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
     // a relay passes each frame once: the MAC sends a frame again when its ACK was lost, and the receiver, which got
     // it, would otherwise pass both on
     auto relay = [&](int next) {
-        if (!m_fwd.insert({v, h.from, h.seq, h.frag, h.target}).second)
+        if (!m_fwd.insert({v, h.kind, h.from, h.seq, h.frag, h.target, h.copy}).second)
         {
             ++m_st.dupDropped;
             Trace::Row("mesh", "dup_drop", v, next, KindName(h.kind), h.seq, fr.size(), "frag=" + std::to_string(h.frag));
@@ -304,7 +428,7 @@ MeshNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     Head h = Parse(pd.bytes);
     if (prm.m_status == lrwpan::MacStatus::SUCCESS)
     {
-        if (!m_got.count({pd.dst, h.from, h.seq, h.frag}))
+        if (!m_got.count({pd.dst, h.kind, h.from, h.seq, h.frag}))
         {
             ++m_st.falseAcks;
             Trace::Row("mesh", "false_ack", me, pd.dst, KindName(h.kind), h.seq, pd.bytes.size());
@@ -334,12 +458,12 @@ MeshNet::OnReceive(int me, lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk)
 {
     std::vector<uint8_t> b(pk->GetSize());
     pk->CopyData(b.data(), b.size());
-    if (b.size() < 11 || b[0] != T_MESH)
+    if (b.size() < 12 || b[0] != T_MESH)
     {
         return;
     }
     Head h = Parse(b);
-    m_got.insert({me, h.from, h.seq, h.frag});
+    m_got.insert({me, h.kind, h.from, h.seq, h.frag});
     Trace::Row("mesh", "rx", me, Mac16Address::ConvertFrom(prm.m_srcAddr).ConvertToInt() - 1, KindName(h.kind), h.seq,
                b.size(), "from=" + std::to_string(h.from) + " frag=" + std::to_string(h.frag));
     Forward(me, b);

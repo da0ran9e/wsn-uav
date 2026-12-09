@@ -101,7 +101,7 @@ UpNet::UpNet(const p0::Deployment& dep,
         state += 0x9e3779b97f4a7c15ULL;
         return lo + (hi - lo) * ((p0::Mix(state) >> 11) * 0x1.0p-53);
     };
-    m_mesh = std::make_unique<MeshNet>(routes, devs, c.meshPayload, c.meshRetries, seed);
+    m_mesh = std::make_unique<MeshNet>(routes, devs, c.meshPayload, c.meshRetries, seed, c.meshE2e);
     m_mesh->SetDeliver([this](uint8_t kind, p0::Hex src, int at, const std::vector<uint8_t>& bytes) {
         OnMesh(kind, src, at, bytes);
     });

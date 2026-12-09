@@ -38,6 +38,7 @@ struct UpConfig
     double treeWindowS{600};
     int meshPayload{100};
     int meshRetries{30};
+    bool meshE2e{true};  ///< end-to-end ACK and resend of whole messages on the mesh (p0-mesh.h)
     LoraConfig lora;
     p0::AxisParams axis;
     p0::AiCellsParams ai;

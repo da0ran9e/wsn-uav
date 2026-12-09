@@ -60,6 +60,7 @@ main(int argc, char* argv[])
     cmd.AddValue("chE2e", "end-to-end ACK and resend of whole messages in the CH step", chc.e2e);
     cmd.AddValue("chE2eTimeout", "s a CL waits for the end-to-end ACK before resending", chc.e2eTimeoutS);
     cmd.AddValue("chE2eRetries", "whole-message resends at most", chc.e2eRetries);
+    cmd.AddValue("meshE2e", "end-to-end ACK and resend of whole messages on the mesh of the up stage", upc.meshE2e);
     cmd.AddValue("loraBand", "g1 (868.1 MHz, 1 %), g3 (869.525 MHz, 10 %), g1ackg3 (data on g1, ACKs on g3)", loraBand);
     cmd.AddValue("stages", "cells or cells,ch", stages);
     cmd.AddValue("cellsFrom",
@@ -352,7 +353,8 @@ main(int argc, char* argv[])
               << ", \"bytes\": " << x.bytesSent << ", \"dropped_no_route\": " << x.droppedNoRoute
               << ", \"dropped_retries\": " << x.droppedRetries << ", \"false_acks\": " << x.falseAcks
               << ", \"unmatched_confirms\": " << x.unmatchedConfirms << ", \"at_cl_not_target\": " << x.atClNotTarget
-              << ", \"dup_dropped\": " << x.dupDropped
+              << ", \"dup_dropped\": " << x.dupDropped << ", \"e2e_acks_sent\": " << x.e2eAcksSent
+              << ", \"e2e_acked\": " << x.e2eAcked << ", \"e2e_retx\": " << x.e2eRetx << ", \"e2e_gave_up\": " << x.e2eGaveUp
               << ", \"max_delay_s\": " << p0::Round(x.maxDelayS, 2) << "}";
             return o.str();
         };

@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-10-28
+updated: 2026-12-09
 ---
 # Handoff · 2026-10-22 (cập nhật 2026-10-29)
 
@@ -213,6 +213,14 @@ Sau khi cập nhật: sửa TECHREPORT §0 (tiến độ, ngày), §3 (bảng), 
   Từ mục 450 pha 0 không dùng đường bay (`mission.py --phase0` dừng sau deploy; `p0_ai.py`, `p0_deploy.py`): `paper/j1/P0-DEV-vi.md`.
   Từ mục 452 mô hình năng lượng đầy đủ có module ns-3 riêng `wsn-energy/` (symlink `ns3-dev/src/wsn-energy`, binary
   `wsn-energy-bg`, `tools/ns3-setup.sh` dựng cùng các binary khác): `paper/j1/ENERGY-MODEL-vi.md`.
+  Từ mục 497 pha 0 chạy trong ns-3 bằng module `wsn-p0/` (symlink `ns3-dev/src/wsn-p0`, cần `lorawan` và HiGHS 1.12.0 ở
+  `/home/user/highs`, `tools/ns3-setup.sh` dựng cả hai): `p0-run --work=WORK --out=OUT --stages=cells,ch,up`, thêm `--replay=COUNTS.csv
+  --ideal` để kiểm từng byte với Python; chạy cần `LD_LIBRARY_PATH=/home/user/ns3-dev/build/lib`. Lệnh, thời gian máy và kết quả:
+  `logs/2026-12-08_1010-ns3-port/README.md`, SIM-PLAN mục 10.6. Trọn chuỗi trên Kẻ Gỗ 200 mất 11–20 phút máy, phần lớn là dựng cell và
+  MILP chọn AI cell ở BS.
+- **Bẫy của wsn-p0:** ACK của 802.15.4 không mang địa chỉ nên MAC có thể báo gửi thành công khung đã mất (`false_acks` trong JSON);
+  `p0-run` in danh sách tin chưa tới của bước chọn CH (`undelivered`). Lệnh nền dạng `S=... && lệnh &` chạy cả chuỗi trong shell con,
+  lệnh sau trên dòng mới không thấy `S`; đặt biến trên dòng riêng trước.
 - **Container mới không có cây ns-3.** Từ 2026-11-30 dựng bằng `bash tools/ns3-setup.sh OUT_BIN` (tự áp bản vá lr-wpan ở `tools/ns3-patches/`, xem `logs/2026-11-30_1039-s0-ns3/README.md`); script cũ dưới đây không có bản vá. Dựng lại kiểu cũ: `bash logs/2026-10-22_1732-env-setup/setup.sh` (khoảng 3 phút), rồi `pip install --break-system-packages matplotlib markdown pymupdf`. Binary đóng băng chép vào scratchpad `BIN/` (`deploy-bin` đã có `--chCells`; bản cũ `deploy-bin-v0`, cho đầu ra giống từng byte khi không dùng tùy chọn đó).
 - **Quy tắc mới:** lưu ảnh (mục 131), commit cả ảnh tạm, ảnh không chữ, `INDEX.md` trong mỗi `figures/`.
 - **Chốt propose lớp 2 (mục 135–136):** báo cáo `uav-l2/docs/PROPOSE-ITER-vi.md`; SWATH-K: `uav-l2/docs/SWATH-vi.md`; log `logs/2026-10-22_1947-swath-validate/`. Kết quả chính trên 16 bản đồ ghép cặp: **CHORD-T** (giữ cụm k-medoids, chọn hướng đường bay qua CH cùng thứ tự tour, `mission.py --chordTour 0.6,0.8`) nhanh hơn k-medoids 29 s trên 16/16 bản đồ (CLUE 70 %: 38 s; bão hoà); SWATH-K không hơn trung bình. Với CHORD-T, lợi của hợp tác là +50 s so với +19 s. Cấu hình P\* đề xuất: `--windowKB 400 --windowAt crit --critRing domain --axeNear --chordTour 0.6,0.8`, phương án `P+prog-kin-puq-stage-zero-redir`. CLUE chờ người dùng chốt.

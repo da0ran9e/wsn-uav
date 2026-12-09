@@ -285,6 +285,11 @@ CellsNet::Send(Node& n, const std::vector<uint8_t>& payload, const std::string& 
     p.m_txOptions = lrwpan::TX_OPTION_NONE;
     n.dev->GetMac()->McpsDataRequest(p, Create<Packet>(payload.data(), payload.size()));
     ++m_frames[type];
+    if (m_nodeFrames.size() <= static_cast<size_t>(n.id))
+    {
+        m_nodeFrames.resize(m_nodes.size());
+    }
+    ++m_nodeFrames[n.id][type];
     m_bytes[type] += payload.size();
 }
 
@@ -1076,6 +1081,73 @@ CellsNet::Routes() const
         }
     }
     return out;
+}
+
+std::string
+CellsNet::CountsCsv() const
+{
+    std::map<std::pair<int, int>, std::pair<int, int>> pairs;  // (a, b), a < b -> (beacons of a at b, of b at a)
+    for (const auto& n : m_nodes)
+    {
+        for (const auto& [s, c] : n.cnt)
+        {
+            if (s < n.id)
+            {
+                pairs[{s, n.id}].first = c;
+            }
+            else
+            {
+                pairs[{n.id, s}].second = c;
+            }
+        }
+    }
+    std::ostringstream o;
+    o << "a,b,n_ab,n_ba,prr,model,w0\n";
+    for (const auto& [ab, c] : pairs)
+    {
+        auto [a, b] = ab;
+        double dx = m_map.x[a] - m_map.x[b], dy = m_map.y[a] - m_map.y[b];
+        double d = std::sqrt(dx * dx + dy * dy);
+        double model, w0;
+        p0::Prior(m_map.ch, d, m_c.p.hello, model, w0);
+        double prr = p0::Prr(m_map.ch, d, p0::ShadowDb(m_c.p.seed, a, b, m_map.ch.sigma));
+        o << a << "," << b << "," << c.first << "," << c.second << "," << p0::PyRepr(prr) << "," << p0::PyRepr(model) << ","
+          << p0::PyRepr(w0) << "\n";
+    }
+    return o.str();
+}
+
+std::string
+CellsNet::FramesCsv() const
+{
+    std::set<std::string> types;
+    for (const auto& kv : m_frames)
+    {
+        types.insert(kv.first);
+    }
+    std::ostringstream o;
+    o << "node,x,y,q,r";
+    for (const auto& t : types)
+    {
+        o << "," << t;
+    }
+    o << "\n";
+    for (const auto& n : m_nodes)
+    {
+        o << n.id << "," << p0::Fmt("%.2f", n.x) << "," << p0::Fmt("%.2f", n.y) << "," << n.cell.q << "," << n.cell.r;
+        for (const auto& t : types)
+        {
+            uint32_t v = 0;
+            if (static_cast<size_t>(n.id) < m_nodeFrames.size())
+            {
+                auto it = m_nodeFrames[n.id].find(t);
+                v = it == m_nodeFrames[n.id].end() ? 0 : it->second;
+            }
+            o << "," << v;
+        }
+        o << "\n";
+    }
+    return o.str();
 }
 
 p0::CellTable

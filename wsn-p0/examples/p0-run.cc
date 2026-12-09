@@ -1,6 +1,8 @@
 // Phase 0 of J1 on a forest map in ns-3, packet by packet (paper/j1/SIM-PLAN-vi.md section 10, chatlog 496-497).
 // Stage "cells": cell building (p0-cells-app.h) over lr-wpan CSMA/CA and the forest channel, written as p0_cells.py writes it.
 // Stage "ch": the distributed CH choice (p0-ch-app.h) over the routes the nodes built, written as p0_ch.py writes it.
+// Stage "up": every cell's table to its CH over the mesh and to the BS over LoRa, the centralized algorithms at the BS
+// (their files, as the Python scripts write them), the results back to every cell (p0-up.h); counts in <map>-up.json.
 //
 //   p0-run --work=WORK --out=OUT [--stages=cells,ch] [--seed=1] [--replay=COUNTS.csv] [--ideal] [--maxLoss=122] [flags]
 //
@@ -20,6 +22,7 @@
 #include "ns3/node-container.h"
 #include "ns3/p0-cells-app.h"
 #include "ns3/p0-ch-app.h"
+#include "ns3/p0-up.h"
 #include "ns3/propagation-delay-model.h"
 #include "ns3/propagation-loss-model.h"
 
@@ -27,6 +30,8 @@
 #include <chrono>
 #include <fstream>
 #include <memory>
+#include <set>
+#include <sstream>
 
 using namespace ns3;
 
@@ -41,6 +46,7 @@ main(int argc, char* argv[])
     p0::ChParams chp;
     wsnp0::ChNetConfig chc;
     std::string stages = "cells,ch";
+    wsnp0::UpConfig upc;
     std::string cellsFrom;
     CommandLine cmd(__FILE__);
     cmd.AddValue("stages", "cells or cells,ch", stages);
@@ -48,6 +54,10 @@ main(int argc, char* argv[])
                  "skip cell building: take cells, CGW pairs and every node's routes from p0_cells.py files in this folder",
                  cellsFrom);
     cmd.AddValue("chRound", "s per round of the CH choice", chc.roundS);
+    cmd.AddValue("treeWindow", "s the LoRa tree is given before the tables go up", upc.treeWindowS);
+    cmd.AddValue("loraDuty", "duty cycle of a LoRa node", upc.lora.duty);
+    cmd.AddValue("loraRetries", "resends of a LoRa frame without ACK", upc.lora.retries);
+    cmd.AddValue("deadline", "s the up stage may last at most", upc.deadlineS);
     cmd.AddValue("chRetries", "resends of a frame after the MAC gives up", chc.retries);
     cmd.AddValue("size", "cells per cluster (0: 2.08 km2 as p0_ch.py)", chp.size);
     cmd.AddValue("work", "forest_map.py folder", work);
@@ -254,11 +264,143 @@ main(int argc, char* argv[])
     {
         Simulator::Run();  // the stop set by the CH stage
     }
+    // stage "up": tables to the BS over the mesh and LoRa, the centralized algorithms at the BS, results back down
+    std::unique_ptr<wsnp0::UpNet> up;
+    p0::Deployment dep;
+    p0::ChResult chrUp;
+    std::map<p0::Hex, p0::CellTable> fileTables;
+    if (chNet && stages.find("up") != std::string::npos && chNet->Stats().failed.empty())
+    {
+        chrUp = chNet->Result();
+        dep.map = m.name;
+        dep.R = m.R;
+        dep.bsX = m.bsX;
+        dep.bsY = m.bsY;
+        for (size_t i = 0; i < N; ++i)
+        {
+            dep.nodes.push_back(p0::AxisInput::Node{static_cast<int>(i), m.x[i], m.y[i], m.cell[i], m.cap[i]});
+        }
+        p0::AxisInput axIn;
+        axIn.map = m.name;
+        axIn.R = m.R;
+        axIn.cells = chIn.cells;
+        axIn.adj = chIn.adj;
+        axIn.nodes = dep.nodes;
+        std::set<int> high = p0::HighLoraNodes(axIn, upc.axis);
+        if (!cellsFrom.empty())
+        {
+            fileTables = p0::TablesFromFiles(cellsFrom, m.name);
+        }
+        std::function<p0::CellTable(const p0::Hex&)> tableOf = [&](const p0::Hex& h) {
+            return cellsFrom.empty() ? net.Table(chIn.cl.at(h)) : fileTables.at(h);
+        };
+        upc.outDir = out;
+        up = std::make_unique<wsnp0::UpNet>(dep, routes, devs, tableOf, chNet->Agents(), chrUp, chIn, high, upc, seed);
+        double upStart = Simulator::Now().GetSeconds();
+        up->Start();
+        Simulator::Stop(Seconds(upc.deadlineS));
+        Simulator::Run();
+        const auto& us = up->Stats();
+        const auto& ls = up->Lora();
+        auto meshJs = [](const wsnp0::MeshStats& x) {
+            std::ostringstream o;
+            o << "{\"msgs_sent\": " << x.msgsSent << ", \"msgs_delivered\": " << x.msgsDelivered
+              << ", \"frags\": " << x.fragsSent << ", \"frames\": " << x.framesData << ", \"resent\": " << x.framesResent
+              << ", \"bytes\": " << x.bytesSent << ", \"dropped_no_route\": " << x.droppedNoRoute
+              << ", \"dropped_retries\": " << x.droppedRetries << ", \"false_acks\": " << x.falseAcks
+              << ", \"max_delay_s\": " << p0::Round(x.maxDelayS, 2) << "}";
+            return o.str();
+        };
+        std::ostringstream uj;
+        uj << "{\"map\": \"" << m.name << "\", \"start_s\": " << p0::Round(upStart, 1) << ", \"chs\": " << us.chs
+           << ", \"ch_hops\": {";
+        bool f1 = true;
+        for (const auto& [ch, h] : us.chHops)
+        {
+            uj << (f1 ? "" : ", ") << "\"" << ch << "\": " << h;
+            f1 = false;
+        }
+        uj << "}, \"tables_expected\": " << us.tablesExpected << ", \"tables_at_ch\": " << us.tablesAtCh
+           << ", \"tables_at_bs\": " << us.tablesAtBs << ", \"table_bytes\": " << us.tableBytes
+           << ", \"cells_reached\": " << us.cellsReached << ", \"mesh_up_done_s\": " << p0::Round(us.meshUpDoneS, 1)
+           << ", \"lora_up_done_s\": " << p0::Round(us.loraUpDoneS, 1) << ", \"bs_compute_wall_s\": {";
+        f1 = true;
+        for (const auto& [k, v] : us.computeParts)
+        {
+            uj << (f1 ? "" : ", ") << "\"" << k << "\": " << p0::Round(v, 1);
+            f1 = false;
+        }
+        uj << "}, \"lora_down_done_s\": " << p0::Round(us.loraDownDoneS, 1)
+           << ", \"mesh_down_done_s\": " << p0::Round(us.meshDownDoneS, 1) << ", \"mesh_up\": " << meshJs(up->MeshUp())
+           << ", \"mesh_all\": " << meshJs(up->MeshAll()) << ", \"lora\": {\"frames\": {";
+        f1 = true;
+        for (const auto& [k, v] : ls.frames)
+        {
+            uj << (f1 ? "" : ", ") << "\"" << k << "\": " << v;
+            f1 = false;
+        }
+        uj << "}, \"bytes\": {";
+        f1 = true;
+        for (const auto& [k, v] : ls.bytes)
+        {
+            uj << (f1 ? "" : ", ") << "\"" << k << "\": " << v;
+            f1 = false;
+        }
+        double airMax = 0, airSum = 0, airBs = 0;
+        int nAir = 0;
+        for (const auto& [id, a] : ls.airS)
+        {
+            if (id < 0)
+            {
+                airBs = a;
+                continue;
+            }
+            airMax = std::max(airMax, a);
+            airSum += a;
+            ++nAir;
+        }
+        uj << "}, \"retries\": " << ls.retries << ", \"series\": " << ls.series << ", \"held\": " << ls.held
+           << ", \"ack_skipped\": " << ls.ackSkipped
+           << ", \"rx_ok\": " << ls.rxOk << ", \"rx_lost\": " << ls.rxLost << ", \"air_ch_max_s\": " << p0::Round(airMax, 1)
+           << ", \"air_ch_mean_s\": " << p0::Round(nAir ? airSum / nAir : 0, 1) << ", \"air_bs_s\": " << p0::Round(airBs, 1)
+           << "}, \"done\": " << (up->Done() ? "true" : "false") << "}\n";
+        std::ofstream(out + "/" + m.name + "-up.json") << uj.str();
+        std::ofstream(out + "/" + m.name + "-lora.csv") << up->LoraCsv();
+        std::ofstream tf(out + "/" + m.name + "-up-times.csv");
+        tf << "event,t_s\n";
+        for (double t : us.atChS)
+        {
+            tf << "at_ch," << p0::Fmt("%.3f", t) << "\n";
+        }
+        for (double t : us.atBsS)
+        {
+            tf << "at_bs," << p0::Fmt("%.3f", t) << "\n";
+        }
+        for (double t : us.reachedS)
+        {
+            tf << "reached," << p0::Fmt("%.3f", t) << "\n";
+        }
+        std::cout << uj.str();
+    }
+    if (cellsFrom.empty())
+    {
+        std::ofstream(out + "/" + m.name + "-cells-frames.csv") << net.FramesCsv();
+        if (replay.empty())
+        {
+            std::ofstream(out + "/" + m.name + "-counts.csv") << net.CountsCsv();
+        }
+        // what p0_ch.load reads of p0_cells.py's summary
+        std::ofstream(out + "/" + m.name + "-cells.json") << "{\"map\": \"" << m.name << "\", \"R\": " << p0::PyRepr(m.R) << "}\n";
+    }
     for (const auto& [suffix, text] : {std::pair<std::string, const std::string*>{"nodes", &r.nodesCsv},
                                        {"cells", &r.cellsCsv},
                                        {"cgw", &r.cgwCsv},
                                        {"routes", &r.routesCsv}})
     {
+        if (!cellsFrom.empty())
+        {
+            break;  // the cells came from these files elsewhere; nothing built here to write
+        }
         std::ofstream f(out + "/" + m.name + "-" + suffix + ".csv");
         f << *text;
     }
@@ -310,7 +452,13 @@ main(int argc, char* argv[])
            << ", \"msgs_delivered\": " << chs.msgsDelivered << ", \"msgs_late\": " << chs.msgsLate
            << ", \"frags_sent\": " << chs.fragsSent << ", \"frags_dropped\": " << chs.fragsDropped
            << ", \"dropped_no_route\": " << chs.droppedNoRoute << ", \"rerouted\": " << chs.rerouted << ", \"mac_failures\": " << chs.macFailures
-           << ", \"max_delay_s\": " << p0::Round(chs.maxDelayS, 2) << ", \"failed\": \"" << chs.failed << "\", \"frames\": {";
+           << ", \"false_acks\": " << chs.falseAcks
+           << ", \"max_delay_s\": " << p0::Round(chs.maxDelayS, 2) << ", \"failed\": \"" << chs.failed << "\", \"undelivered\": [";
+        for (size_t i = 0; i < chs.undelivered.size(); ++i)
+        {
+            js << (i ? ", " : "") << "\"" << chs.undelivered[i] << "\"";
+        }
+        js << "], \"frames\": {";
         bool f1 = true;
         for (const auto& [k, v] : chs.frames)
         {

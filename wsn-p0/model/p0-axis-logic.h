@@ -12,6 +12,7 @@
 #include "p0-util.h"
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -96,6 +97,9 @@ struct AxisResult
 };
 
 AxisResult RunAxis(const AxisInput& in, const AxisParams& p);
+
+/** Step 1's draw: the LoRa nodes (strong nodes of networked cells) that stand high, as p0_axis.py draws them. */
+std::set<int> HighLoraNodes(const AxisInput& in, const AxisParams& p);
 
 /** numpy.random.default_rng(seed): SeedSequence and PCG64, random() as numpy draws it. */
 class NpRng

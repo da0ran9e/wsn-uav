@@ -64,7 +64,9 @@ MeshNet::MeshNet(const std::vector<CellsNet::NodeRoutes>& routes,
       m_payload(payload),
       m_retries(retries),
       m_rng(p0::Mix(seed ^ 0x3e54ULL)),
-      m_handle(devs.size(), 200)
+      m_handle(devs.size(), 200),
+      m_inflight(devs.size(), 0),
+      m_waiting(devs.size())
 {
     for (size_t i = 0; i < devs.size(); ++i)
     {
@@ -205,6 +207,19 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
 void
 MeshNet::Unicast(int v, int dst, const std::vector<uint8_t>& fr, int tries)
 {
+    // at most 32 frames in a node's MAC at once (the MAC's handles are one byte), the rest wait here
+    if (m_inflight[v] >= 32)
+    {
+        m_waiting[v].push_back(Pending{dst, fr, tries});
+        return;
+    }
+    Hand(v, dst, fr, tries);
+}
+
+void
+MeshNet::Hand(int v, int dst, const std::vector<uint8_t>& fr, int tries)
+{
+    ++m_inflight[v];
     uint8_t hd = m_handle[v]++;
     m_pending[{v, hd}] = Pending{dst, fr, tries};
     lrwpan::McpsDataRequestParams p;
@@ -229,8 +244,20 @@ MeshNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     }
     Pending pd = it->second;
     m_pending.erase(it);
+    --m_inflight[me];
+    if (!m_waiting[me].empty())
+    {
+        Pending nx = m_waiting[me].front();
+        m_waiting[me].pop_front();
+        Hand(me, nx.dst, nx.bytes, nx.tries);
+    }
     if (prm.m_status == lrwpan::MacStatus::SUCCESS)
     {
+        Head h = Parse(pd.bytes);
+        if (!m_got.count({pd.dst, h.from, h.seq, h.frag}))
+        {
+            ++m_st.falseAcks;
+        }
         return;
     }
     if (pd.tries < m_retries)
@@ -253,6 +280,8 @@ MeshNet::OnReceive(int me, lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk)
     {
         return;
     }
+    Head h = Parse(b);
+    m_got.insert({me, h.from, h.seq, h.frag});
     Forward(me, b);
 }
 

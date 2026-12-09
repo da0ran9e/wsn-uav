@@ -154,6 +154,7 @@ repo và ước lượng chi phí từng bước: `docs/REORG-GUIDE-vi.md`.
 | `logs/` | log chạy chương trình theo `<ngày-giờ>-<tên>/`, mỗi thư mục một README; chỉ mục `logs/INDEX.md` (thêm một dòng mỗi thư mục mới) | — |
 | `docs/` | `chatlog/`, `progress/TIMELINE-vi.md` (công việc theo mốc thời gian, chỗ bắt đầu đọc), `progress/HANDOFF.md`, `EXPERIMENTS-INDEX.md` (mã thí nghiệm, số liệu trong paper), `DOCS-INDEX.md` (tài liệu theo trạng thái, sinh tự động), `REORG-GUIDE-vi.md`, insights | — |
 | `uav-sar/` | thí nghiệm A2G-RUN, A2G-SWEEP, G2G-CHAIN (mục 1–8) | `uav-sar/CLAUDE.md` |
+| `wsn-p0/` | module ns-3 chạy pha 0 từng gói tin: dựng cell, chọn CH, lưới chuyển tiếp, LoRa (theo `lorawan`), bảng cell lên BS, bốn thuật toán tập trung bằng C++ (MILP bằng HiGHS); symlink vào `ns3-dev/src`; kết quả `paper/j1/SIM-PLAN-vi.md` mục 10.6 | — |
 | `wsn-energy/` | module ns-3 của mô hình năng lượng đầy đủ (MAC theo lịch kiểu TSCH, năng lượng từng bộ phận, kênh rừng); symlink vào `ns3-dev/src`, dựng bằng `tools/ns3-setup.sh`; tài liệu `paper/j1/ENERGY-MODEL-vi.md` | — |
 | `uav-coop/`, `uav-coop2/` | cơ chế Manifest và River trên một cluster (mục 9–55); tài liệu đã đóng, nhưng mã ns-3 của chúng (`deploy`, `pass`, `river`) vẫn là binary của mô phỏng hiện tại | — |
 | `archive/` | `wsn-uav-legacy/` (mã wsn-uav cũ scenario 1–4, tài liệu và visualize cũ) | `archive/wsn-uav-legacy/models/CLAUDE.md` |
@@ -387,6 +388,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
 - Mục 496: các thuật toán đã cài (pha 0, pha 2) mới chạy bằng Python; yêu cầu chạy đúng từng bước logic và từng gói tin trong ns-3.
 - Mục 497: chuyển N0–N6 (pha 0) sang ns-3 rồi mới báo cáo; LoRa dùng module lorawan của signetlabdei; thuật toán tập trung (chia cụm
   theo trục, chọn AI cell, gán cell phụ thuộc, chi phí) viết lại bằng C++; MAC lúc dựng mạng là CSMA/CA của lr-wpan (SIM-PLAN mục 10.5).
+  Kết quả N0–N6 ở SIM-PLAN mục 10.6 (module `wsn-p0`): giống Python từng byte khi cùng đầu vào; còn hở ACK nhầm của 802.15.4 ở bước chọn
+  CH, mô hình kênh Python bi quan hơn PHY lr-wpan, gom bảng qua LoRa 1 % mất 5–6 giờ.
 - Mục 490–494: bộ slide J1 cho cả bài toán ba pha; bản nội dung từng slide trước (`paper/j1/SLIDES-OUTLINE-vi.md`), tiêu đề tổng quát, câu tổng kết
   cuối slide, chữ nhỏ mô tả đầy đủ, chú thích hình bằng tiếng Anh; mỗi pha và layer một slide có câu hỏi nghiên cứu và bài toán tổng quát;
   phiên thiết kế được dùng code để vẽ hình trình bày, giữ mã trong repo (`paper/j1/analysis/fig_slides_1208.py`) (mục 494).

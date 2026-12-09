@@ -13,9 +13,12 @@
 #include "ns3/lr-wpan-mac-base.h"
 #include "ns3/lr-wpan-net-device.h"
 
+#include <deque>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace ns3
@@ -33,6 +36,7 @@ struct MeshStats
     uint64_t bytesSent{0};       ///< frame payloads, resends included
     uint64_t droppedNoRoute{0};
     uint64_t droppedRetries{0};
+    uint64_t falseAcks{0};       ///< frames the MAC confirmed that their receiver never got (an ACK of another link)
     double maxDelayS{0};
 };
 
@@ -71,6 +75,7 @@ class MeshNet
 
     void Forward(int node, const std::vector<uint8_t>& frame);
     void Unicast(int node, int dst, const std::vector<uint8_t>& frame, int tries);
+    void Hand(int node, int dst, const std::vector<uint8_t>& frame, int tries);
     void OnReceive(int me, lrwpan::McpsDataIndicationParams params, Ptr<Packet> p);
     void OnConfirm(int me, lrwpan::McpsDataConfirmParams params);
     double Uniform(double lo, double hi);
@@ -83,9 +88,12 @@ class MeshNet
     Deliver m_deliver;
     std::vector<uint8_t> m_handle;
     std::map<std::pair<int, uint8_t>, Pending> m_pending;
+    std::set<std::tuple<int, int, int, int>> m_got;  ///< (receiver, origin node, seq, frag) of frames received
     std::map<std::tuple<int, int, int>, std::pair<size_t, std::vector<std::vector<uint8_t>>>> m_reasm;  ///< (from, seq, target)
     std::map<std::pair<int, int>, double> m_sentAt;  ///< (from, seq) -> time
     std::map<int, int> m_seq;
+    std::vector<int> m_inflight;                     ///< frames handed to a node's MAC and not confirmed yet
+    std::vector<std::deque<Pending>> m_waiting;      ///< frames a node holds back while too many are in flight
     MeshStats m_st;
 };
 

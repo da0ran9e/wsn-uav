@@ -105,6 +105,11 @@ class CellsNet
     std::vector<NodeRoutes> Routes() const;
     /** The cell table (p0-table.h) as node `me` (the CL) computes it on its own view of its cell. */
     p0::CellTable Table(int me) const;
+    /** Frames each node sent, by type: node,x,y,q,r,<type>... */
+    std::string FramesCsv() const;
+    /** The beacons every node counted, in the format of p0_cells.py --dump-counts (a,b,n_ab,n_ba,prr,model,w0), so that the
+     * logic can be run again on exactly what the nodes counted (p0-cells-check --computed). */
+    std::string CountsCsv() const;
 
     /** Schedule the whole timeline from now; returns the time the decisions are taken. */
     double Start();
@@ -211,6 +216,7 @@ class CellsNet
     double m_tDecide{0};
     uint64_t m_rngState;
     std::map<std::string, uint64_t> m_frames;
+    std::vector<std::map<std::string, uint32_t>> m_nodeFrames;
     std::map<std::string, uint64_t> m_bytes;
     uint64_t m_accessFailures{0};
     int m_repMissingBefore{0};

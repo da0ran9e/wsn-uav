@@ -2991,6 +2991,38 @@ LoadAxisInput(const std::string& C, const std::string& mapDir, const std::string
     return in;
 }
 
+std::set<int>
+HighLoraNodes(const AxisInput& in, const AxisParams& p)
+{
+    std::set<Hex> net;
+    for (const Hex& h : in.cells)
+    {
+        if (!in.adj.at(h).empty())
+        {
+            net.insert(h);
+        }
+    }
+    std::vector<int> lora;
+    for (const auto& nd : in.nodes)
+    {
+        if (nd.cap > 0.5 && net.count(nd.cell))
+        {
+            lora.push_back(nd.id);
+        }
+    }
+    std::sort(lora.begin(), lora.end());
+    NpRng rng(p.seed);
+    std::set<int> high;
+    for (int j : lora)
+    {
+        if (rng.Random() < p.high)
+        {
+            high.insert(j);
+        }
+    }
+    return high;
+}
+
 AxisResult
 RunAxis(const AxisInput& in, const AxisParams& p)
 {

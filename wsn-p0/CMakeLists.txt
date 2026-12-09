@@ -17,6 +17,8 @@ build_lib(
     model/p0-axis-logic.cc
     model/p0-table.cc
     model/p0-mesh.cc
+    model/p0-lora.cc
+    model/p0-up.cc
 
   HEADER_FILES
     model/p0-util.h
@@ -30,8 +32,11 @@ build_lib(
     model/p0-axis-logic.h
     model/p0-table.h
     model/p0-mesh.h
+    model/p0-lora.h
+    model/p0-up.h
 
   LIBRARIES_TO_LINK
+    ${liblorawan}
     ${libwsn-energy}
     ${liblr-wpan}
     ${libspectrum}

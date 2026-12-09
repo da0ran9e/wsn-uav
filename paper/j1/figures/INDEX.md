@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # Hình của paper/j1
 
@@ -347,3 +347,11 @@ updated: 2026-12-08
 | `p2-s6-flight-kego200-labelled.png` | Như trên, có tiêu đề | như trên | như trên | 2026-12-08 | sau 475690d4 |
 | `p2-s7-cdf-kego200.png` | Pha 2, phân bố thời gian tìm thấy trên 1000 nhiệm vụ: xám nét đứt là mốc biết ô có người khi vùng của nó báo cáo, cam là trọng số lớn nhất trước, xanh là chọn tham lam, đen đậm là bộ điều khiển đề xuất; vạch ngang ở 0,5 và 0,9 (hình 7); không chữ | `python3 paper/j1/analysis/fig_p2_1208.py CELLS MAPS P2_CSV paper/j1/figures --mission 693` | pl-kego-200-disc; p2_verify.py mặc định, seed 1, 1000 nhiệm vụ | 2026-12-08 | sau 475690d4 |
 | `p2-s7-cdf-kego200-labelled.png` | Như trên, có trục, chú giải và tiêu đề | như trên | như trên | 2026-12-08 | sau 475690d4 |
+| `ns3-p0-s1-cellframes-kego200.png` | Pha 0 trong ns-3, dựng cell trên kênh rừng thật: mỗi node một chấm, tím càng đậm càng gửi nhiều khung (beacon, báo cáo hàng xóm, phát tràn, vá), ô xanh nhạt là hồ, ô xám là cell, ô vuông đen là BS; không chữ | `python3 paper/j1/analysis/fig_ns3_1208.py RUN MAPS RUN ENERGY paper/j1/figures` (RUN là đầu ra `p0-run --stages=cells,ch,up`) | pl-kego-200-disc seed kênh 1; `p0-run` của module wsn-p0 trên kênh rừng thật (log `n4-real.md` ở logs/2026-12-08_1010-ns3-port); năng lượng từ `n6-energy-bg-real.md` (ρ = 1, một giờ sau 10 phút) | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s1-cellframes-kego200-labelled.png` | Như trên, có thang màu và tiêu đề ghi số khung theo loại | như trên | như trên | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s2-loratree-kego200.png` | Cây LoRa của 18 CH: tam giác là CH đặt cao (tầm 5 km), tròn là CH sát đất (1,5 km), nét cam nối CH với CH cha, càng dày càng nhiều khung CH con gửi lên, ô vuông đen là BS; không chữ | `python3 paper/j1/analysis/fig_ns3_1208.py RUN MAPS RUN ENERGY paper/j1/figures` (RUN là đầu ra `p0-run --stages=cells,ch,up`) | pl-kego-200-disc seed kênh 1; `p0-run` của module wsn-p0 trên kênh rừng thật (log `n4-real.md` ở logs/2026-12-08_1010-ns3-port); năng lượng từ `n6-energy-bg-real.md` (ρ = 1, một giờ sau 10 phút) | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s2-loratree-kego200-labelled.png` | Như trên, có tiêu đề ghi số CH theo số chặng và thời gian phát lớn nhất | như trên | như trên | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s3-timeline-kego200.png` | Tỉ lệ cell theo giờ mô phỏng từ lúc bắt đầu gửi bảng: xanh dương là bảng tới CH qua lưới, cam là bảng tới BS qua LoRa (bậc thang theo giờ vì giới hạn 1 % thời gian phát), xanh lá là cell nhận kết quả; không chữ | `python3 paper/j1/analysis/fig_ns3_1208.py RUN MAPS RUN ENERGY paper/j1/figures` (RUN là đầu ra `p0-run --stages=cells,ch,up`) | pl-kego-200-disc seed kênh 1; `p0-run` của module wsn-p0 trên kênh rừng thật (log `n4-real.md` ở logs/2026-12-08_1010-ns3-port); năng lượng từ `n6-energy-bg-real.md` (ρ = 1, một giờ sau 10 phút) | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s3-timeline-kego200-labelled.png` | Như trên, có trục và tiêu đề | như trên | như trên | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s4-energy-kego200.png` | Năng lượng radio một năm của từng thiết bị, hai trục log: trái là ns-3 energy-bg so với kỳ vọng mức 0 trên lịch, phải là ns-3 so với thuật toán 3; đỏ AI node, xanh lá CH, xanh dương CL, cam gateway, xám còn lại, nét đen y = x; không chữ | `python3 paper/j1/analysis/fig_ns3_1208.py RUN MAPS RUN ENERGY paper/j1/figures` (RUN là đầu ra `p0-run --stages=cells,ch,up`) | pl-kego-200-disc seed kênh 1; `p0-run` của module wsn-p0 trên kênh rừng thật (log `n4-real.md` ở logs/2026-12-08_1010-ns3-port); năng lượng từ `n6-energy-bg-real.md` (ρ = 1, một giờ sau 10 phút) | 2026-12-09 | sau c0637eb0 |
+| `ns3-p0-s4-energy-kego200-labelled.png` | Như trên, có trục và tiêu đề | như trên | như trên | 2026-12-09 | sau c0637eb0 |

@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3
 
@@ -267,3 +267,109 @@ Mỗi bước N2–N5 là vài trăm tới hơn một nghìn dòng C++; đây l�
 - MAC lúc dựng mạng là CSMA/CA không chia khe của lr-wpan, tham số mặc định theo chuẩn.
 - Kiểm tương đương: mỗi phần C++ chạy lại trên đúng đầu vào mà bản Python dùng và so đầu ra từng byte; phần giao thức trên ns-3 ghi lại
   dữ liệu mỗi node có lúc quyết định, để chạy lại phần tính của bản Python trên đúng dữ liệu đó và so kết quả.
+
+### 10.6 Kết quả N0–N6 (2026-12-08, 2026-12-09)
+
+Pha 0 chạy trong ns-3 từ beacon đầu tiên tới lúc mọi cell nhận kết quả của BS, trên Kẻ Gỗ 200 (4971 node, 253 cell), seed kênh 1.
+Mỗi phần tính toán viết bằng C++ cho kết quả giống bản Python từng byte khi cùng đầu vào; mỗi phần giao thức chạy bằng gói tin thật
+qua PHY lr-wpan hoặc PHY LoRa của `lorawan`. Mã ở module `wsn-p0/`; lệnh, đầu ra và các lần chạy thử bị thay ở
+[logs/2026-12-08_1010-ns3-port](../../logs/2026-12-08_1010-ns3-port/README.md).
+
+Khái niệm mới của mục này:
+
+- Phát lại số beacon: ns-3 không phát beacon mà nạp số beacon mỗi cặp node đã nghe trong lần chạy `p0_cells.py --dump-counts`; mọi
+  khung sau đó (báo cáo hàng xóm, phát tràn, vá) vẫn gửi thật. Giao thức trong ns-3 nhờ vậy có đúng dữ liệu mà bản Python dùng.
+- Kênh lý tưởng: lúc dựng cell, mọi khung trong tầm tới nơi ở −60 dBm, không suy hao, bóng mờ hay fading, nhưng vẫn va chạm và vẫn
+  phải chờ kênh. Từ bước chọn CH trở đi luôn dùng kênh rừng.
+- Vá báo cáo: sau đợt báo cáo hàng xóm, node thiếu báo cáo của một node nó đã liệt kê thì hỏi lại, tối đa hai vòng, mỗi vòng 20 s.
+- Bảng cell: bản tin CL gửi về BS, gồm CL, các node, các cặp CGW kèm chất lượng, đích và bảng định tuyến kèm ETX, trung bình 576 byte
+  mỗi cell. Từ các bảng này BS dựng lại đúng đầu vào của bốn thuật toán tập trung.
+- Loạt gửi lại LoRa: khung LoRa không có ACK được gửi lại tối đa 12 lần; hết một loạt thì node chờ 60 tới 120 s rồi bắt đầu loạt mới,
+  khung không bao giờ bị bỏ. CH chưa có đường lên BS thì giữ bảng tới khi có.
+- ACK nhầm: ACK của 802.15.4 chỉ mang số thứ tự 8 bit của khung, không mang địa chỉ. ACK của một liên kết khác trùng số thứ tự tới
+  đúng lúc node đang chờ ACK thì MAC báo gửi thành công, còn khung thật đã mất. ns-3 đếm được trường hợp này vì biết node nhận có nhận
+  khung hay không; node thật thì không biết.
+
+| Bước | Trong ns-3 | Kiểm | Kết quả |
+|---|---|---|---|
+| N0 | ns-3.46 có `wsn-energy`, `lorawan`, HiGHS 1.12.0 | dựng | xong |
+| N1 | module `wsn-p0`: nạp bản đồ, kênh rừng, CSMA/CA của lr-wpan | dựng | xong |
+| N2 | dựng cell, mọi node chạy cùng giao thức | phát lại số beacon, kênh lý tưởng, so với `p0_cells.py` | node, cell, CGW, bảng định tuyến giống từng byte |
+| N3 | chọn CH phân tán, tin đi theo CL và CGW | so với `p0_ch.py` | cụm và CH giống từng byte; một tin trong 4620 mất vì ACK nhầm |
+| N4 | bảng cell lên CH qua lưới, lên BS qua LoRa nhiều chặng; kết quả xuống từng cell | đủ bảng ở BS, đủ cell nhận kết quả | 253 bảng, 253 cell; gom bảng mất 5,2 giờ mô phỏng |
+| N5 | chia cụm theo trục, chọn AI cell (bản bộ giải), gán cell phụ thuộc, chi phí hợp tác, bằng C++ ở BS | chín tệp BS ghi, so với Python | giống từng byte, trừ thời gian chạy |
+| N6 | `energy-bg` trên lịch TSCH dựng từ phép gán BS tính | so với kỳ vọng mức 0 trên lịch | lịch giống lịch dựng từ tệp Python; năng lượng ns-3 cao hơn kỳ vọng 0,9 % |
+| N7 | chờ pha 1 trên bản đồ rừng | | chưa làm |
+
+#### Kiểm tương đương (N2–N5)
+
+Lần chạy trọn chuỗi dùng số beacon của Python và kênh lý tưởng khi dựng cell (`n4-full-replay-ideal.md`, 20 phút máy). Dựng cell
+gửi 62 608 khung, trung bình 12,6 khung mỗi node: 42 106 khung phát tràn, 9942 báo cáo hàng xóm, 7479 khung vá, 2803 yêu cầu vá, 184
+lần hỏi lại báo cáo và 94 báo cáo gửi lại. CSMA/CA bỏ 7199 khung vì không chiếm được kênh. Sau đợt báo cáo đầu còn thiếu 192 báo cáo,
+sau vá không thiếu báo cáo nào; mọi node trong cell thống nhất CL và cặp CGW. Phần dựng cell kết thúc ở giây 583 của mô phỏng.
+
+Chọn CH chạy trên kênh rừng, mỗi vòng 15 s, tin đi qua CL và CGW với ACK của MAC và gửi lại khi MAC báo lỗi: 4620 tin (đúng số tin
+của `p0_ch.py`), 4639 mảnh, 34 368 khung cộng 7179 khung gửi lại; tin chậm nhất tới sau 5,5 s. Một tin không tới: bản tin cỡ cụm của
+vòng 166 từ cell (9, −4) tới (8, −7), mất vì ACK nhầm (2 ACK nhầm trong lần chạy này). Cụm và CH vẫn giống `p0_ch.py` từng byte,
+nhưng giao thức chọn CH chưa có xác nhận đầu cuối nên không bảo đảm được điều này khi mất tin.
+
+Bảng cell của 253 cell lên tới CH qua lưới sau 120 s (488 tin, 3554 mảnh, 16 130 khung cộng 2805 khung gửi lại, không ACK nhầm), rồi
+qua LoRa lên BS. Cây LoRa của 18 CH sâu tối đa 4 chặng (3 CH một chặng, 9 hai chặng, 5 ba chặng, 1 bốn chặng). BS nhận đủ bảng sau
+18 757 s (5,2 giờ) vì CH chuyển tiếp bị giới hạn 1 % thời gian phát: CH 1428 đặt cao, chuyển tiếp cho 10 CH, phát tổng cộng 188 s.
+LoRa gửi 1882 khung dữ liệu và 808 khung gửi lại; 15 loạt gửi lại hết mà không có ACK (khung chờ rồi đi tiếp), 192 ACK bị bỏ vì CH
+nhận đã hết ngân sách giờ, 1059 lần thu hỏng vì nhiễu. BS tính bốn thuật toán hết 392 s máy (chọn AI cell 374 s), thời gian này không
+tính vào giờ mô phỏng. Kết quả (mỗi cell một dòng: AI cell của nó và AI node) xuống tới CH qua LoRa trong 91 s và tới cả 253 cell qua
+lưới sau 1 s nữa. Chín tệp BS ghi (chia cụm theo trục, chọn AI cell, gán cell phụ thuộc, chi phí hợp tác) giống bản Python từng byte.
+
+#### Pha 0 trên kênh rừng thật
+
+Lần chạy `n4-real.md` (11 phút máy) phát beacon thật và chạy trọn chuỗi trên kênh rừng. Dựng cell gửi 116 942 khung, 23,5 khung mỗi
+node, trong đó 39 768 beacon; CSMA/CA chỉ bỏ 21 khung vì mỗi node nghe ít node hơn kênh lý tưởng. Báo cáo hàng xóm thiếu 11 503 trước
+vá và 5164 sau vá; mọi node trong cell vẫn thống nhất CL và cặp CGW. Chạy phần tính của dựng cell trên đúng số beacon đo được, coi mọi
+báo cáo đều tới (`n4-real-logic.md`): CL và ứng viên CH giống ở cả 253 cell, 15 trong 642 cặp CGW khác (9 cặp chọn node khác, 6 cặp
+thiếu hẳn), khoảng 1,7 % dòng định tuyến khác. Chọn CH gửi 4648 tin, tới đủ, không ACK nhầm.
+
+Mạng dựng trên kênh thật khác mạng của bản Python khá nhiều: 80 trong 253 cell chọn CL khác, 3 trong 18 CH khác, BS chọn 10 AI cell thay
+vì 9 (3 AI cell trùng). Một phần do PHY lr-wpan nhận khung yếu tốt hơn mô hình của Python. Bản Python tính tỉ lệ nhận bằng ngưỡng cứng
+−100 dBm dưới fading Rayleigh; PHY lr-wpan của ns-3.46 lấy độ nhạy làm mức nhiễu nền, bắt khung khi SINR trên −5 dB rồi tính lỗi theo
+SINR và độ dài khung, nên beacon ngắn dưới −100 dBm vài dB vẫn tới. Trên 72 996 cặp chung, mỗi cặp nghe trung bình 11,8 trong 16
+beacon ở ns-3, còn bản Python 10,7; với cặp có tỉ lệ nhận theo Python dưới 0,1, ns-3 nghe 15 % số beacon, Python 4,7 %. Phần còn lại
+là do số beacon rút ngẫu nhiên khác nhau, và nhiều cell có vài ứng viên CL ngang nhau.
+
+LoRa: cây sâu tới 7 chặng vì CH khác đi, phần lớn sát đất (tầm 1,5 km). BS nhận đủ bảng sau 22 260 s (6,2 giờ); hai CH chuyển tiếp
+3994 và 4642 mỗi node phát 198 s. Một loạt gửi lại hết mà không có ACK; ở lần chạy trước khi sửa, khung đó bị bỏ và BS không bao giờ
+đủ bảng. Kết quả tới đủ 253 cell sau 52 s nữa. BS tính hết 161 s máy.
+
+#### Năng lượng hợp tác (N6)
+
+Lịch TSCH dựng từ phép gán BS tính trong lần chạy trọn chuỗi giống từng byte lịch dựng từ tệp của Python (`n6-plan-full.md`), nên kết
+quả `energy-bg` của lịch Python (`n6-energy-bg.md`, `n6-year.md`) là kết quả của phép gán trong ns-3: 27 018 ô lịch, sâu nhất 16
+chặng; trong một giờ đo sau 10 phút làm nóng, 1529 bản ghi sinh ra, 1301 tới AI node trong giờ đo, còn lại vẫn trong hàng đợi (không
+khung nào bị bỏ vì đầy hàng); trễ phân vị 50 là 495 s, phân vị 95 là 941 s; không xung đột ô lịch. Quy ra một năm, tổng năng lượng ns-3
+cao hơn kỳ vọng mức 0 trên lịch 0,9 %, phần radio cao hơn 3,5 %.
+
+Trên mạng dựng hoàn toàn trong ns-3 trên kênh thật (`n6-plan-real.md`, `n6-energy-bg-real.md`, `n6-year-real.md`): 10 AI node, 26 748
+ô lịch, 1260 trong 1529 bản ghi tới trong giờ đo, trễ phân vị 50 là 513 s, phân vị 95 là 1017 s; năng lượng ns-3 cao hơn kỳ vọng 1,0 %,
+radio cao hơn 4,1 %. AI node không camera tốn trung vị 3600 J mỗi năm (radio 2580 J), sống 7,7 năm (ngắn nhất 7,2); CH không camera
+1060 J mỗi năm kể cả LoRa, sống 22 năm; node camera sống khoảng 2,2 năm vì phần nhận dạng ảnh tốn 13 140 J mỗi năm.
+
+#### Chỗ còn hở
+
+- ACK nhầm làm mất tới 2 khung mỗi lần chọn CH (0 tới 2 khung ở ba lần chạy) mà node gửi không biết. Giao thức chọn CH cần xác nhận đầu cuối giữa hai CL, hoặc cần
+  khung ACK có địa chỉ (Enh-ACK của 802.15.4e; lr-wpan trong ns-3 chưa có).
+- Trên kênh thật 5164 báo cáo hàng xóm vẫn thiếu sau hai vòng vá, làm 15 cặp CGW khác bản đủ báo cáo. Có thể thêm vòng vá, hoặc cho
+  báo cáo thiếu đi qua node khác.
+- Mô hình kênh của Python (ngưỡng cứng −100 dBm) bi quan hơn PHY lr-wpan. Muốn Python và ns-3 khớp nhau về thống kê thì tỉ lệ nhận
+  trong Python phải theo đường cong lỗi của lr-wpan cho từng độ dài khung. Cần bạn quyết có đổi hay không.
+- LoRa 1 % làm việc gom bảng mất 5–6 giờ; nút cổ chai là CH chuyển tiếp cho nhiều CH (188–198 s trên sóng), và ACK bị bỏ khi hết ngân
+  sách gây gửi lại thừa. Hướng xử lý: dải con 10 % (869,4–869,65 MHz) cho ACK hay cho CH chuyển tiếp, nén bảng, hoặc chỉ gửi phần bảng
+  đã đổi.
+- Thời gian BS giải MILP (2,7–6,5 phút máy) không tính vào giờ mô phỏng.
+- Bản heuristic của chọn AI cell chưa viết lại bằng C++ (BS chạy bản bộ giải); lịch TSCH cho N6 vẫn dựng bằng Python (`p0_tsch2.py`),
+  chỉ phần chạy lịch nằm trong ns-3; diện tích bao lồi trong chia cụm theo trục tính bằng công thức shoelace thay cho Qhull của scipy,
+  12 bản đồ vẫn giống từng byte nhưng hai cách có thể lệch ở chữ số cuối.
+- Mới chạy một bản đồ, một seed kênh. N7 chờ pha 1.
+
+Hình: `paper/j1/figures/ns3-p0-s1-cellframes-kego200.png` (số khung mỗi node gửi khi dựng cell trên kênh thật),
+`ns3-p0-s2-loratree-kego200.png` (cây LoRa của 18 CH), `ns3-p0-s3-timeline-kego200.png` (bảng lên và kết quả xuống theo thời gian),
+`ns3-p0-s4-energy-kego200.png` (năng lượng radio từng thiết bị); bản `-labelled` có tiêu đề, mô tả ở [figures/INDEX](figures/INDEX.md).

@@ -24,6 +24,7 @@ build_lib_example(
   SOURCE_FILES p0-run.cc
   LIBRARIES_TO_LINK
     ${libwsn-p0}
+    ${liblorawan}
     ${libwsn-energy}
     ${liblr-wpan}
     ${libspectrum}

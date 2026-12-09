@@ -67,6 +67,8 @@ ChNet::ChNet(const p0::ChInput& in,
       m_devs(devs),
       m_c(c),
       m_handle(devs.size(), 0),
+      m_inflight(devs.size(), 0),
+      m_waiting(devs.size()),
       m_rng(p0::Mix(seed ^ 0xc4c4ULL))
 {
     m_sched = m_ag.Schedule();
@@ -187,6 +189,9 @@ ChNet::SendMsg(const p0::ChMsg& m)
     }
     std::vector<uint8_t> bytes = m.Encode();
     int seq = m_seq[m.from]++;
+    m_open[{m.from, seq}] = std::to_string(static_cast<int>(m.type)) + " round " + std::to_string(m_round - 1) + " " +
+                            std::to_string(m.from.q) + "," + std::to_string(m.from.r) + " to " + std::to_string(m.to.q) +
+                            "," + std::to_string(m.to.r);
     size_t head = 10 + 2 * path.size();
     size_t room = m_c.payload - head;
     int nfrag = static_cast<int>((bytes.size() + room - 1) / room);
@@ -257,6 +262,7 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
                 }
                 p0::ChMsg m = p0::ChMsg::Decode(all);
                 ++m_st.msgsDelivered;
+                m_open.erase({h.src, h.seq});
                 m_st.maxDelayS = std::max(m_st.maxDelayS,
                                           Simulator::Now().GetSeconds() - (m_t0 + (h.sentRound) * m_c.roundS));
                 if (m_round != static_cast<size_t>(h.sentRound) + 1)
@@ -299,6 +305,18 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
 void
 ChNet::Unicast(int v, int dst, const std::vector<uint8_t>& fr, int tries)
 {
+    if (m_inflight[v] >= 32)
+    {
+        m_waiting[v].push_back(Pending{dst, fr, tries});
+        return;
+    }
+    Hand(v, dst, fr, tries);
+}
+
+void
+ChNet::Hand(int v, int dst, const std::vector<uint8_t>& fr, int tries)
+{
+    ++m_inflight[v];
     uint8_t hd = m_handle[v]++;
     m_pending[{v, hd}] = Pending{dst, fr, tries};
     lrwpan::McpsDataRequestParams p;
@@ -322,8 +340,20 @@ ChNet::OnConfirm(int me, lrwpan::McpsDataConfirmParams prm)
     }
     Pending pd = it->second;
     m_pending.erase(it);
+    --m_inflight[me];
+    if (!m_waiting[me].empty())
+    {
+        Pending nx = m_waiting[me].front();
+        m_waiting[me].pop_front();
+        Hand(me, nx.dst, nx.bytes, nx.tries);
+    }
     if (prm.m_status == lrwpan::MacStatus::SUCCESS)
     {
+        Head h = Parse(pd.bytes);
+        if (!m_got.count({pd.dst, h.src.q, h.src.r, h.seq, h.frag}))
+        {
+            ++m_st.falseAcks;
+        }
         return;
     }
     ++m_st.macFailures;
@@ -347,6 +377,8 @@ ChNet::OnReceive(int me, lrwpan::McpsDataIndicationParams prm, Ptr<Packet> pk)
     {
         return;
     }
+    Head h = Parse(b);
+    m_got.insert({me, h.src.q, h.src.r, h.seq, h.frag});
     Forward(me, b);
 }
 
@@ -359,7 +391,12 @@ ChNet::Result() const
 ChNetStats
 ChNet::Stats() const
 {
-    return m_st;
+    ChNetStats st = m_st;
+    for (const auto& [key, what] : m_open)
+    {
+        st.undelivered.push_back(what);
+    }
+    return st;
 }
 
 } // namespace wsnp0

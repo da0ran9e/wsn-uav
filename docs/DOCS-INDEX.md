@@ -8,8 +8,8 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 
 | Tệp | Tiêu đề | Cập nhật | Thay bằng |
 |---|---|---|---|
-| [`docs/progress/HANDOFF.md`](progress/HANDOFF.md) | Handoff · 2026-10-22 (cập nhật 2026-10-29) | 2026-10-28 |  |
-| [`docs/progress/TIMELINE-vi.md`](progress/TIMELINE-vi.md) | Công việc theo mốc thời gian | 2026-12-08 |  |
+| [`docs/progress/HANDOFF.md`](progress/HANDOFF.md) | Handoff · 2026-10-22 (cập nhật 2026-10-29) | 2026-12-09 |  |
+| [`docs/progress/TIMELINE-vi.md`](progress/TIMELINE-vi.md) | Công việc theo mốc thời gian | 2026-12-09 |  |
 | [`paper/EXPERIMENTS-vi.md`](../paper/EXPERIMENTS-vi.md) | Thực nghiệm, baseline và kết quả | 2026-10-29 |  |
 | [`paper/LMTOUR-vi.md`](../paper/LMTOUR-vi.md) | LM-Tour: ý tưởng, thuật toán, bộ dự đoán và kết quả | 2026-10-29 |  |
 | [`paper/PARAMS-vi.md`](../paper/PARAMS-vi.md) | Bảng tham số toàn bộ giả lập, để kiểm tra nguồn (CLAUDE.md §8 mục 152) | 2026-10-24 |  |
@@ -35,7 +35,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/REPORT-2026-12-01-vi.md`](../paper/j1/REPORT-2026-12-01-vi.md) | Báo cáo công việc ngày 30/11 và 01/12/2026 (chatlog mục 441–449) | 2026-12-01 |  |
 | [`paper/j1/REVIEW-vi.md`](../paper/j1/REVIEW-vi.md) | Kiểm lại từng phần của mô phỏng J1 bản rừng | 2026-12-06 |  |
 | [`paper/j1/SIM-G2G-RADIO-vi.md`](../paper/j1/SIM-G2G-RADIO-vi.md) | J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu | 2026-12-01 |  |
-| [`paper/j1/SIM-PLAN-vi.md`](../paper/j1/SIM-PLAN-vi.md) | J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3 | 2026-12-08 |  |
+| [`paper/j1/SIM-PLAN-vi.md`](../paper/j1/SIM-PLAN-vi.md) | J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3 | 2026-12-09 |  |
 | [`paper/j1/SLIDES-OUTLINE-vi.md`](../paper/j1/SLIDES-OUTLINE-vi.md) | Bản nội dung từng slide, J1 (mục 491–494) | 2026-12-08 |  |
 | [`paper/j1/STATEMENT-vi.md`](../paper/j1/STATEMENT-vi.md) | J1 · Bản nháp phần đặt vấn đề, theo từng ý (v2, rừng) | 2026-12-02 |  |
 | [`paper/j1/draft-v1/README-vi.md`](../paper/j1/draft-v1/README-vi.md) | Bản thảo journal v1 (J1): hướng dẫn đánh giá | 2026-11-20 |  |

@@ -2,7 +2,7 @@
 status: current
 updated: 2026-12-09
 ---
-# Bản nội dung từng slide, J1 (mục 491–505)
+# Bản nội dung từng slide, J1 (mục 491–508)
 
 Bộ slide đi theo dàn ý của người dùng ở mục 503: bài toán; phương án ba pha; mỗi pha một slide ba layer kèm các bài toán điển hình, mỗi
 bài một slide; rồi các thuật toán mới (ba thuật toán và khảo sát năng lượng), từng bước. Phần phụ để ở Appendix. Chỉ mô tả những gì đã làm;
@@ -31,7 +31,8 @@ J1 (cho gì, tìm gì, sao cho) và chỗ khác các hướng trên; câu tổng
 
 Mục 505: phần thuật toán mới có thêm bốn slide mô hình toán (slide 30–33) cho bài tiêu biểu, chọn và gán AI cell dưới ngân sách năng
 lượng. Từ slide 34 tới 51, mỗi slide bước của thuật toán 2, thuật toán 3 và khảo sát năng lượng có thêm dòng "Trong mô hình" nói bước đó xử
-lý phần nào của mô hình (ràng buộc nào, biến nào). Ba hình mới chưa vẽ: `sl-model-choice.png`, `sl-model-formula.png`, `sl-model-decomp.png`.
+lý phần nào của mô hình (ràng buộc nào, biến nào). Hình mô tả bài toán `sl-model-aicell.png` đã vẽ (mục 508); ba hình còn chưa vẽ: `sl-model-choice.png`, `sl-model-formula.png`,
+`sl-model-decomp.png`.
 
 Hình và chú thích:
 
@@ -481,8 +482,15 @@ Bản đồ và mạng thiết bị là kịch bản chung; các hình từng b�
 
 ### 31. Mô hình toán của bài chọn và gán AI cell
 
-- Hình: `sl-model-formula.png` (vẽ mới), khối công thức dưới đây vẽ bằng mathtext trong `fig_slides_1208.py`; nhãn (1)–(5) ở lề phải để các
-  slide sau trỏ tới.
+<img src="figures/sl-model-aicell.png" width="420">
+
+- Hình: hai phần. Bên trái là khối công thức dưới đây (`sl-model-formula.png`, chưa vẽ, hay dựng bằng HTML), nhãn (1)–(5) ở lề phải để các
+  slide sau trỏ tới. Bên phải là `sl-model-aicell.png` (mục 508), hình mô tả bài toán trên một lưới cell nhỏ có hồ, vẽ với 5 chặng thu về 3
+  cho dễ nhìn. Ô trái của hình ở cấp cell: ba vùng màu là ba vùng AI cell, sao trắng là AI cell (biến chọn AI cell bằng 1, nhãn (3)), mũi tên
+  từ mỗi cell tới cell kề gần AI cell hơn một chặng trong cùng vùng (nhãn (4)), nét càng dày càng mang nhiều bản ghi, ô viền đen là một cell
+  với biến gán bằng 1 (nhãn (1)), viền đứt cam là tầm 3 chặng của AI cell giữa (nhãn (2)), ô xanh nhạt là hồ. Ô phải phóng to AI cell giữa
+  ở cấp node: ô vuông đen là CGW nhận bản ghi từ cell kề, nét đen dày là luồng qua cửa vào tới AI node (sao, cũng là CL), chấm xám là node
+  thường gửi bản ghi của chính cell, chấm đỏ là node tốn nhất ở cửa vào nặng nhất (nhãn (5)); dưới cùng là công thức năng lượng một node.
 - Nội dung chính (khối công thức):
   - Cho: đồ thị cell $G=(\mathcal C,\mathcal E)$, cạnh là cặp CGW; số chặng $d(c,a)$ trên $G$; số thiết bị $n_c$; số chặng tối đa $H=5$;
     ngân sách năng lượng $E_{\max}$.

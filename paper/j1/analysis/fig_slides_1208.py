@@ -814,7 +814,7 @@ def fig_sp_p0_coloring():
     cells = hex_disk(5)
     hex_patch(ax, cells, s, ox, oy, lambda c: pal[(c[0] + 3 * c[1]) % 7], ec="white", lw=1.5)
     c0 = (0, 0)
-    hexagon(ax, *c0, s, fc="none", ec=INK, lw=2.6, ox=ox, oy=oy)
+    hexagon(ax, *c0, s, fc=REGION[asg[c0]], ec=INK, lw=2.8, ox=ox, oy=oy)
     for d in NB:
         hexagon(ax, *d, s, fc="none", ec=INK, lw=1.2, ox=ox, oy=oy)
     ax.text(9.6, 5.2, "7 radio channels, one per cell", fontsize=17)
@@ -1792,7 +1792,136 @@ def fig_problem_tree_504():
     save(fig, "problem-tree-504.png")
 
 
-NEW503 = [fig_problem_tree_504, fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
+def bfs_hops(cells, src):
+    """Số chặng trên lưới cell (bỏ ô không thuộc cells, ví dụ hồ)."""
+    dist, frontier = {src: 0}, [src]
+    while frontier:
+        nxt = []
+        for c in frontier:
+            for dq, dr in NB:
+                d = (c[0] + dq, c[1] + dr)
+                if d in cells and d not in dist:
+                    dist[d] = dist[c] + 1
+                    nxt.append(d)
+        frontier = nxt
+    return dist
+
+
+def hex_edge(ax, c, d, s, ox, oy, **kw):
+    """Cạnh chung của hai ô lục giác kề nhau c, d (đỉnh nhọn lên trên)."""
+    (x0, y0), (x1, y1) = hxy(*c, s), hxy(*d, s)
+    th = math.atan2(y1 - y0, x1 - x0)
+    pts = [(x0 + ox + s * 0.98 * math.cos(th + k * math.pi / 6), y0 + oy + s * 0.98 * math.sin(th + k * math.pi / 6))
+           for k in (-1, 1)]
+    ax.plot([pts[0][0], pts[1][0]], [pts[0][1], pts[1][1]], **kw)
+
+
+def fig_model_aicell_505():
+    """Hình mô tả bài chọn và gán AI cell (mục 505, 508): trái cấp cell, phải cấp node trong một AI cell."""
+    fig, ax = new(16, 8.0)
+    s, ox, oy, H = 0.5, 0.75, 1.05, 3
+    grid = {(q, r) for r in range(9) for q in range(-(r // 2), -(r // 2) + 11)}
+    lake = {(3, 3), (4, 3), (2, 4), (3, 4), (4, 4), (2, 5), (3, 5), (1, 6)}
+    cells = grid - lake
+    ais = [(0, 1), (6, 2), (1, 7)]
+    dist = [bfs_hops(cells, a) for a in ais]
+    asg = {c: min(range(len(ais)), key=lambda i: (dist[i].get(c, 99), i)) for c in cells}
+    for c in sorted(grid):
+        hexagon(ax, *c, s, fc="#CFE3EE" if c in lake else REGION[asg[c]], ec="white", lw=1.5, ox=ox, oy=oy)
+    # cây gán: mỗi cell trỏ tới cell kề gần AI cell hơn một chặng, cùng vùng; nét dày theo số cell phía sau
+    pred = {}
+    for c in cells:
+        i, d = asg[c], dist[asg[c]][c]
+        if d == 0:
+            continue
+        pred[c] = min(e for e in [(c[0] + dq, c[1] + dr) for dq, dr in NB]
+                      if e in cells and asg[e] == i and dist[i].get(e, 99) == d - 1)
+    load = {c: 1 for c in cells}
+    for c in sorted(pred, key=lambda c: -dist[asg[c]][c]):
+        load[pred[c]] += load[c]
+    for c, e in pred.items():
+        p, q = at(c, s, ox, oy), at(e, s, ox, oy)
+        arrow(ax, p, (p[0] + (q[0] - p[0]) * 0.8, p[1] + (q[1] - p[1]) * 0.8), color=INK, lw=0.8 + 0.45 * load[c],
+              ms=8 + 0.8 * load[c], zorder=4)
+    # tầm H chặng của một AI cell, nét đứt cam
+    rng = {c for c, d in dist[1].items() if d <= H}
+    for c in rng:
+        for dq, dr in NB:
+            e = (c[0] + dq, c[1] + dr)
+            if e not in rng:
+                hex_edge(ax, c, e, s, ox, oy, color=ACCENT, lw=2.6, ls=(0, (4, 2.5)), zorder=5)
+    for a in ais:
+        star(ax, at(a, s, ox, oy), ms=26)
+    # một cell c và đường của nó về AI cell a
+    c0 = (8, 5)
+    hexagon(ax, *c0, s, fc=REGION[asg[c0]], ec=INK, lw=2.8, ox=ox, oy=oy)
+    # nhãn cấp cell
+    ax.text(0.4, 7.55, "Cell level: choose AI cells, assign every cell", fontsize=18, weight="bold")
+    pa = at(ais[0], s, ox, oy)
+    ax.text(0.35, 0.25, "AI cell, $y_a=1$  (3: keeps itself)", fontsize=14.5, color=BODY)
+    arrow(ax, (1.25, 0.6), (pa[0] - 0.12, pa[1] - 0.25), color=BODY, lw=1.4, ms=12)
+    pc = at(c0, s, ox, oy)
+    ax.text(pc[0] + 0.55, pc[1] + 0.95, "cell $c$ with $x_{ca}=1$\n(1: one AI cell each)", fontsize=14.5, color=BODY,
+            ha="left")
+    arrow(ax, (pc[0] + 0.6, pc[1] + 0.85), (pc[0] + 0.25, pc[1] + 0.3), color=BODY, lw=1.4, ms=12)
+    pl = at((3, 4), s, ox, oy)
+    ax.text(pl[0] - 0.55, pl[1] - 0.12, "lake:\nno cells", fontsize=13.5, color="#3B6E8A", ha="center", va="center")
+    pr = at((9, 0), s, ox, oy)
+    ax.text(pr[0] + 0.2, pr[1] - 0.85, "(2) within $H$ hops ($H=3$ here)", fontsize=14.5, color=ACCENT, ha="center")
+    pt = at((5, 7), s, ox, oy)
+    ax.text(pt[0] + 0.3, pt[1] + 0.85, "(4) path stays in its region;\nwidth = records carried", fontsize=14.5,
+            color=BODY, ha="center")
+    arrow(ax, (pt[0] + 0.2, pt[1] + 0.6), (pt[0] - 0.05, pt[1] + 0.12), color=BODY, lw=1.4, ms=12)
+
+    # ô phải: phóng to AI cell giữa
+    cx, cy, S = 12.95, 3.75, 2.35
+    ax.add_patch(RegularPolygon((cx, cy), 6, radius=S, orientation=0, fc=REGION[1], ec=INK, lw=1.8))
+    pz = at(ais[1], s, ox, oy)
+    ax.plot([pz[0] + 0.35, cx - S * 0.86], [pz[1] + 0.2, cy + S * 0.5], color=LINE, lw=1.4, ls="--")
+    ax.plot([pz[0] + 0.35, cx - S * 0.86], [pz[1] - 0.2, cy - S * 0.5], color=LINE, lw=1.4, ls="--")
+    ax.text(10.3, 7.55, "Node level in one AI cell: energy", fontsize=18, weight="bold")
+    ai = (cx + 0.15, cy - 0.05)
+    # ba CGW ở ba cạnh, luồng từ cell kề đi qua CGW, qua node cửa vào, tới AI node
+    gates = [(-150, 7.0), (90, 4.0), (-30, 2.5)]
+    hot = None
+    for ang, f in gates:
+        t = math.radians(ang)
+        gx, gy = cx + S * 0.80 * math.cos(t), cy + S * 0.80 * math.sin(t)
+        ex, ey = cx + S * 1.18 * math.cos(t), cy + S * 1.18 * math.sin(t)
+        mx, my = (gx * 0.45 + ai[0] * 0.55), (gy * 0.45 + ai[1] * 0.55) + 0.12
+        arrow(ax, (ex, ey), (gx, gy), color=INK, lw=1.0 + 0.9 * f, ms=10 + f)
+        ax.plot([gx, mx, ai[0]], [gy, my, ai[1]], color=INK, lw=1.0 + 0.9 * f, solid_capstyle="round", zorder=3)
+        ax.plot(gx, gy, marker="s", ms=11, color=INK, zorder=5)
+        if hot is None or f > hot[0]:
+            hot = (f, mx, my)
+        else:
+            ax.plot(mx, my, "o", ms=8, color="#8A948F", zorder=5)
+    import random
+    rnd = random.Random(3)
+    for _ in range(14):
+        while True:
+            x, y = cx + rnd.uniform(-S, S), cy + rnd.uniform(-S, S)
+            if abs(y - cy) < S * 0.8 and abs(x - cx) < S * 0.8 - 0.3 * abs(y - cy) / S and math.hypot(x - ai[0], y - ai[1]) > 0.5:
+                break
+        ax.plot([x, ai[0]], [y, ai[1]], color=INK, lw=0.6, alpha=0.45, zorder=2)
+        ax.plot(x, y, "o", ms=7, color="#8A948F", zorder=4)
+    ax.plot(hot[1], hot[2], "o", ms=17, color="#C0392B", mec=INK, mew=1.2, zorder=6)
+    star(ax, ai, ms=30)
+    ax.text(ai[0] + 0.3, ai[1] - 0.75, "AI node (CL)", fontsize=14.5, color=BODY, zorder=7,
+            bbox=dict(fc=REGION[1], ec="none", pad=1.5))
+    ax.text(10.2, 1.0, "CGW pair: records\nfrom the neighbour cell", fontsize=13.5, color=BODY)
+    t = math.radians(-150)
+    arrow(ax, (11.2, 1.65), (cx + S * 0.80 * math.cos(t) - 0.05, cy + S * 0.80 * math.sin(t) - 0.18), color=BODY,
+          lw=1.4, ms=12)
+    ax.text(15.95, 7.0, "most loaded node\n(5) $\\max_v E_v \\leq E_{\\max}$", fontsize=14.5, color="#C0392B",
+            ha="right", va="top")
+    arrow(ax, (14.6, 6.15), (hot[1] + 0.12, hot[2] + 0.2), color="#C0392B", lw=1.4, ms=12)
+    ax.text(12.95, 0.3, "$E_v = Y\\,(e^{tx}N^{tx}_v + e^{rx}N^{rx}_v + e^{\\times}N^{\\times}_v)$", fontsize=15,
+            color=INK, ha="center")
+    save(fig, "sl-model-aicell.png")
+
+
+NEW503 = [fig_model_aicell_505, fig_problem_tree_504, fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
 
 
 ALL = [fig_system, fig_phases, fig_root_pillars, fig_handoff, fig_trees, fig_layer_types, fig_p0_l1, fig_p0_l2,

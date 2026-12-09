@@ -36,7 +36,7 @@ Module `uav-sar/`, `uav-coop/`, `uav-coop2/` có README và tài liệu riêng (
 | [`paper/j1/REVIEW-vi.md`](../paper/j1/REVIEW-vi.md) | Kiểm lại từng phần của mô phỏng J1 bản rừng | 2026-12-06 |  |
 | [`paper/j1/SIM-G2G-RADIO-vi.md`](../paper/j1/SIM-G2G-RADIO-vi.md) | J1 bản rừng: kênh mặt đất dưới tán và radio tham chiếu | 2026-12-01 |  |
 | [`paper/j1/SIM-PLAN-vi.md`](../paper/j1/SIM-PLAN-vi.md) | J1 bản rừng: kế hoạch giả lập và kiểm định bộ ns-3 | 2026-12-09 |  |
-| [`paper/j1/SLIDES-OUTLINE-vi.md`](../paper/j1/SLIDES-OUTLINE-vi.md) | Bản nội dung từng slide, J1 (mục 491–505) | 2026-12-09 |  |
+| [`paper/j1/SLIDES-OUTLINE-vi.md`](../paper/j1/SLIDES-OUTLINE-vi.md) | Bản nội dung từng slide, J1 (mục 491–508) | 2026-12-09 |  |
 | [`paper/j1/STATEMENT-vi.md`](../paper/j1/STATEMENT-vi.md) | J1 · Bản nháp phần đặt vấn đề, theo từng ý (v2, rừng) | 2026-12-02 |  |
 | [`paper/j1/draft-v1/README-vi.md`](../paper/j1/draft-v1/README-vi.md) | Bản thảo journal v1 (J1): hướng dẫn đánh giá | 2026-11-20 |  |
 | [`paper/j1/draft-v1/REQUEST-vi.md`](../paper/j1/draft-v1/REQUEST-vi.md) | Yêu cầu của người dùng cho bản thảo journal v1 | 2026-11-16 |  |

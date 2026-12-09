@@ -398,6 +398,9 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   phiên thiết kế được dùng code để vẽ hình trình bày, giữ mã trong repo (`paper/j1/analysis/fig_slides_1208.py`) (mục 494).
   Mục 498: sau mỗi slide layer có các slide bài con (câu hỏi nghiên cứu, phát biểu, bài toán cổ điển), đặt trước phần pha 0.
   Mục 499: slide bài con viết như một lượt related works; hình vẽ ý tưởng bài cổ điển (LEACH...), không dùng cell lục giác.
+  Mục 503: bộ slide theo dàn ý mới, phần phụ vào Appendix. Layer trong slide: pha 0 triển khai, phân cụm, định tuyến; pha 1 nhận dạng,
+  phát truy vấn, hợp tác mặt đất; pha 2 xác minh, thứ tự thăm ưu tiên, đường bay xác minh (khác PROBLEM-TREE, chưa sửa cây). Thuật toán
+  mới đánh số lại: 1 chia cụm theo trục, 2 chọn AI cell làm landmark, 3 gán cell thường cho AI cell, cùng khảo sát năng lượng.
 - Mục 468: cây vấn đề theo pha và layer (`paper/j1/PROBLEM-TREE-vi.md`, `paper/j1/figures/problem-tree-layers.drawio`); ba loại
   layer dùng chung cho các pha: cấu trúc, nhận dạng, truyền tải.
 - Mục 473: pha 0 chia layer; layer 1 (tổ chức mạng) gồm dựng cell và chọn CH; layer 2 (AI node) gồm ba thuật toán riêng: chọn tập AI

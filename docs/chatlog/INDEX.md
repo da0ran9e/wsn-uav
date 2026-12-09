@@ -508,3 +508,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 500 | 2026-12-08 | quy tắc làm việc · hết hạn mức giữa lúc làm N3–N4, đã reset; tiếp tục từ chỗ dừng | [2026-12](2026-12.md) |
 | 501 | 2026-12-09 | quy tắc làm việc · lượt trước dừng giữa chừng khi chờ các lần chạy N4–N6; chạy lại từ chỗ dừng | [2026-12](2026-12.md) |
 | 502 | 2026-12-09 | yêu cầu · xác nhận đầu cuối cho bước chọn CH; xét dải LoRa 10 %; kiểm tra kỹ mã; trace từng sự kiện | [2026-12](2026-12.md) |
+| 503 | 2026-12-09 | yêu cầu · sắp lại bộ slide theo dàn ý ba pha, mỗi pha ba layer và bài toán điển hình; đánh số lại thuật toán mới; phần phụ vào Appendix | [2026-12](2026-12.md) |

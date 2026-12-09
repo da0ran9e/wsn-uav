@@ -1,4 +1,4 @@
-"""Sơ đồ và hình cắt cho bộ slide J1 (chatlog mục 492, 494, 498, 499).
+"""Sơ đồ và hình cắt cho bộ slide J1 (chatlog mục 492, 494, 498, 499, 503).
 
 Sơ đồ nội bộ có chữ tiếng Anh (quy tắc mục 470: có script sinh lại được). Hình cắt lấy ô con của hình cũ, không thêm chữ.
 
@@ -1611,9 +1611,137 @@ RW = [fig_rw_gaf, fig_rw_leach, fig_rw_channels, fig_rw_facility, fig_rw_gap, fi
       fig_rw_coverage, fig_rw_transport, fig_rw_replan, fig_rw_moving]
 
 
+# =====================================================================
+# Bộ slide theo dàn ý mục 503: ba layer mỗi pha, bốn phần mới
+# =====================================================================
+def phase_layers(name, title, layers, problems):
+    """layers: list of (tên layer, mô tả, nhãn phương pháp hay None); problems: các bài toán điển hình (chuỗi, đánh * nếu NP-hard)."""
+    fig, ax = new(16, 7.4)
+    box(ax, 3.5, 6.35, 9.0, 0.85, title, fc=INK, ec=INK, color="white", fs=20, weight="bold")
+    w, gap = 4.6, 0.6
+    x0 = (16 - 3 * w - 2 * gap) / 2
+    for i, (lay, desc, tag) in enumerate(layers):
+        x = x0 + i * (w + gap)
+        box(ax, x, 4.35, w, 1.55, "", fc="white", ec=STRUCT, lw=2.6)
+        ax.text(x + w / 2, 5.55, lay, ha="center", va="center", fontsize=19, weight="bold", color=STRUCT)
+        ax.text(x + w / 2, 4.85, desc, ha="center", va="center", fontsize=14, color=BODY, linespacing=1.2)
+        if tag:
+            box(ax, x + 0.5, 3.55, w - 1.0, 0.55, tag, fc=ACCENT, ec=ACCENT, color="white", fs=14, r=0.25)
+        if i < 2:
+            arrow(ax, (x + w + 0.05, 5.12), (x + w + gap - 0.05, 5.12), color=INK, lw=2.4)
+    ax.plot([0.6, 15.4], [2.95, 2.95], color=LINE, lw=1.5)
+    ax.text(0.6, 2.55, "typical problems", fontsize=15, color=BODY, va="center", style="italic")
+    n = len(problems)
+    pw = (14.8 - (n - 1) * 0.3) / n
+    for j, t in enumerate(problems):
+        hard = t.endswith("*")
+        t = t.rstrip("*")
+        x = 0.6 + j * (pw + 0.3)
+        box(ax, x, 0.55, pw, 1.55, t, fc=BG2 if not hard else "#F6DCC8", ec=ACCENT if hard else BODY,
+            lw=2.2 if hard else 1.4, fs=15)
+        if hard:
+            ax.text(x + pw - 0.12, 2.0, "NP-hard", ha="right", va="top", fontsize=12, color=ACCENT, weight="bold")
+    save(fig, name)
+
+
+def fig_phase0_layers():
+    phase_layers("sl-phase0-layers.png", "Phase 0: deploy and operate the network", [
+        ("Deployment", "build the cell grid:\ncells, cell leaders, gateway pairs", None),
+        ("Clustering", "choose CHs and split clusters\nshaped for the phase-1 flight", "Algorithm 1"),
+        ("Routing", "route and schedule traffic,\nassign legacy nodes to AI nodes", "Algorithms 2, 3 + energy"),
+    ], ["network routing\nand scheduling", "clustering", "assign each node to a\nprocessing point within\nhop and memory limits*"])
+
+
+def fig_phase1_layers():
+    phase_layers("sl-phase1-layers.png", "Phase 1: screen for suspect locations", [
+        ("Recognition", "prepare the query:\n12 images, about 400 KB", None),
+        ("Query delivery", "fly the UAV that carries\nthe query over the network", "CHORD, LM-Tour"),
+        ("Ground cooperation", "ground nodes relay the query\nto the AI nodes", "River, takeover"),
+    ], ["which area receives\nwhich part along a path\n(path choice*)", "cooperative ground\nrouting",
+        "vehicle routing with\nmotion constraints*", "online repair of\nflight-path errors"])
+
+
+def fig_phase2_layers():
+    phase_layers("sl-phase2-layers.png", "Phase 2: verify", [
+        ("Verification", "time the UAV needs\nto verify one suspect point", None),
+        ("Visit priority", "screening still running:\nwhich point first?", None),
+        ("Verification flight", "fly under motion limits to points\nwhose weights keep changing", "trial controller"),
+    ], ["infer which location to verify\nfirst from incomplete information*",
+        "decide when to\ntake off or stop"])
+
+
+def fig_new_algs():
+    fig, ax = new(16, 6.6)
+    items = [(0.4, "Algorithm 1", "axis-based clustering", "clusters for daily traffic\nand cluster shapes for the UAV"),
+             (4.35, "Algorithm 2", "AI cells as landmarks", "just enough AI cells:\ncover every cell, light background flow"),
+             (8.3, "Algorithm 3", "assign cells to AI cells", "each ordinary cell sends\nits records to one AI cell"),
+             (12.25, "Energy survey", "per-node energy", "yearly energy of every node\nand busy share of every channel")]
+    w = 3.35
+    for x, t, sub, desc in items:
+        box(ax, x, 3.0, w, 2.4, "", fc="white", ec=ACCENT, lw=2.6)
+        ax.text(x + w / 2, 4.95, t, ha="center", va="center", fontsize=19, weight="bold", color=ACCENT)
+        ax.text(x + w / 2, 4.35, sub, ha="center", va="center", fontsize=15, weight="bold", color=INK)
+        ax.text(x + w / 2, 3.55, desc, ha="center", va="center", fontsize=12.5, color=BODY, linespacing=1.2)
+    for x in (0.4, 4.35):
+        arrow(ax, (x + w + 0.03, 4.2), (x + w + 0.57, 4.2), color=INK, lw=2.4)
+    # khảo sát năng lượng chấm điểm cho 2 và 3
+    arrow(ax, (12.25 + w / 2 - 0.4, 3.0), (8.3 + w / 2, 3.0), color=ACCENT, lw=2, ls=(0, (5, 3)), rad=-0.45)
+    arrow(ax, (12.25 + w / 2 + 0.3, 3.0), (4.35 + w / 2, 3.0), color=ACCENT, lw=2, ls=(0, (5, 3)), rad=-0.35)
+    ax.text(9.6, 1.15, "energy scores the candidate solutions", ha="center", fontsize=14, color=ACCENT)
+    # đầu vào và đầu ra
+    ax.text(0.4, 6.05, "input: forest map, deployed devices, measured links", fontsize=15, color=BODY)
+    ax.text(15.6, 6.05, "output to phase 1: clusters, CHs, landmarks", fontsize=15, color=BODY, ha="right")
+    ax.plot([0.4, 15.6], [5.75, 5.75], color=LINE, lw=1.5)
+    save(fig, "sl-new-algs.png")
+
+
+def fig_p0_pipeline_503():
+    """Luồng pha 0 theo ba layer của mục 503 (thay sl-p0-pipeline trong slide)."""
+    fig, ax = new(16, 4.8)
+    items = [("map and\ndeployment", BG2, BODY), ("cell grid", TYPE_FILL["structure"], STRUCT),
+             ("Alg. 1\naxis clusters\nand CHs", "white", ACCENT), ("Alg. 2\nAI cells as\nlandmarks", "white", ACCENT),
+             ("Alg. 3\nassign\ncells", "white", ACCENT), ("energy\nsurvey", "white", ACCENT),
+             ("hand-off\nto phase 1", INK, INK)]
+    w, gap = 1.85, 0.36
+    for i, (t, fc, ec) in enumerate(items):
+        x = 0.2 + i * (w + gap)
+        box(ax, x, 1.4, w, 1.8, t, fc=fc, ec=ec, lw=2.2, fs=15, color="white" if fc == INK else INK,
+            weight="bold" if fc == INK else "normal")
+        if i:
+            arrow(ax, (x - gap + 0.03, 2.3), (x - 0.03, 2.3), lw=2)
+    def bar(i0, i1, txt):
+        ax.plot([0.2 + i0 * (w + gap), 0.2 + i1 * (w + gap) + w], [3.55, 3.55], color=STRUCT, lw=3)
+        ax.text(0.2 + (i0 + i1) / 2 * (w + gap) + w / 2, 3.75, txt, ha="center", fontsize=14, color=STRUCT)
+    bar(1, 1, "deployment")
+    bar(2, 2, "clustering")
+    bar(3, 5, "routing")
+    ax.text(8.0, 0.55, "run once, one way, before any incident; orange = new in this work", ha="center", fontsize=15,
+            color=BODY)
+    save(fig, "sl-p0-pipeline-503.png")
+
+
+def fig_root_pillars_503():
+    """Bài toán chung và ba pha với tên theo mục 503 (thay sl-root-pillars trong slide)."""
+    fig, ax = new(16, 6.0)
+    box(ax, 3.2, 4.2, 9.6, 1.4, "Find and confirm a missing person, fastest\nUAV + low-power ground network, no infrastructure",
+        fc=INK, ec=INK, color="white", fs=18, weight="bold")
+    items = [("Phase 0\ndeploy and operate\nthe network", "before the incident"),
+             ("Phase 1\nscreen for\nsuspect locations", "one UAV pass"),
+             ("Phase 2\nverify", "can start during phase 1")]
+    for i, (t, sub) in enumerate(items):
+        x = 0.5 + i * 5.2
+        box(ax, x, 1.0, 4.8, 2.1, t, fc="white", ec=STRUCT, lw=3, fs=19, weight="bold")
+        ax.text(x + 2.4, 0.5, sub, ha="center", fontsize=16, color=BODY)
+        arrow(ax, (8.0, 4.2), (x + 2.4, 3.1), color=BODY, lw=2)
+    save(fig, "sl-root-pillars-503.png")
+
+
+NEW503 = [fig_root_pillars_503, fig_p0_pipeline_503, fig_phase0_layers, fig_phase1_layers, fig_phase2_layers, fig_new_algs]
+
+
 ALL = [fig_system, fig_phases, fig_root_pillars, fig_handoff, fig_trees, fig_layer_types, fig_p0_l1, fig_p0_l2,
        fig_p0_l3, fig_p1_l1, fig_p1_l3, fig_p2_l1, fig_l1_overview, fig_l2_overview, fig_alg1_flow, fig_contiguity,
-       fig_p0_pipeline, fig_crops, fig_spacing, fig_canopy] + SP + RW
+       fig_p0_pipeline, fig_crops, fig_spacing, fig_canopy] + SP + RW + NEW503
 
 if __name__ == "__main__":
     only = sys.argv[2:] if len(sys.argv) > 2 else None

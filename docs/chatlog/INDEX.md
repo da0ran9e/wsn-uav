@@ -512,3 +512,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 504 | 2026-12-09 | yêu cầu · sửa cây vấn đề theo layer mới; soạn bộ slide xem thử | [2026-12](2026-12.md) |
 | 505 | 2026-12-09 | yêu cầu · bài toán tiêu biểu của các thuật toán mới viết dạng toán học, giải thích thuật toán từ mô hình; sửa outline trước | [2026-12](2026-12.md) |
 | 506 | 2026-12-09 | câu hỏi · nói về bài toán phân cụm (thuật toán 1) | [2026-12](2026-12.md) |
+| 507 | 2026-12-09 | câu hỏi · bài phân cụm viết thành MILP | [2026-12](2026-12.md) |

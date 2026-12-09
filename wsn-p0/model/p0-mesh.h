@@ -6,7 +6,8 @@
 // cell of the path, across a CGW pair to the next cell) and ends at a target node of the last cell (on the routes toward
 // it, else at the CL). Frames are unicast with the MAC's acknowledgement and retries and resent after a growing random wait
 // when the MAC gives up; a message longer than a frame goes in fragments, put together at the target. Only the routing
-// tables each node holds are used, plus the path the sender puts in the header.
+// tables each node holds are used, plus the path the sender puts in the header. A relay passes each frame once (the MAC
+// sends a frame again when its ACK is lost, and the receiver already had it; chatlog 502).
 
 #include "p0-cells-app.h"
 
@@ -39,6 +40,7 @@ struct MeshStats
     uint64_t falseAcks{0};       ///< frames the MAC confirmed that their receiver never got (an ACK of another link)
     uint64_t unmatchedConfirms{0};  ///< MAC confirms of no frame of the mesh (a frame of an earlier stage)
     uint64_t atClNotTarget{0};   ///< messages for a node the destination cell's routes did not reach, taken by its CL
+    uint64_t dupDropped{0};      ///< copies of a frame a relay had passed already (MAC resends whose ACK was lost)
     double maxDelayS{0};
 };
 
@@ -91,6 +93,7 @@ class MeshNet
     std::vector<uint8_t> m_handle;
     std::map<std::pair<int, uint8_t>, Pending> m_pending;
     std::set<std::tuple<int, int, int, int>> m_got;  ///< (receiver, origin node, seq, frag) of frames received
+    std::set<std::tuple<int, int, int, int, int>> m_fwd;  ///< (node, origin node, seq, frag, target) of frames passed on
     std::map<std::tuple<int, int, int>, std::pair<size_t, std::vector<std::vector<uint8_t>>>> m_reasm;  ///< (from, seq, target)
     std::map<std::pair<int, int>, double> m_sentAt;  ///< (from, seq) -> time
     std::map<int, int> m_seq;

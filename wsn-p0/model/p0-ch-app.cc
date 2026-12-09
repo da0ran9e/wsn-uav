@@ -43,9 +43,12 @@ struct Head
     int sentRound;
     int frag;
     int nfrag;
+    int copy;  ///< 0 for the first sending of a message or an ACK, k for its k-th end-to-end resend
     std::vector<p0::Hex> path;
     size_t dataAt;
 };
+
+const size_t COPY_AT = 9;  ///< where the copy byte sits in a frame
 
 Head
 Parse(const std::vector<uint8_t>& f)
@@ -60,6 +63,7 @@ Parse(const std::vector<uint8_t>& f)
     i += 2;
     h.frag = f[i++];
     h.nfrag = f[i++];
+    h.copy = f[i++];
     int pl = f[i++];
     for (int k = 0; k < pl; ++k)
     {
@@ -241,7 +245,7 @@ ChNet::SendMsg(const p0::ChMsg& m)
     m_open[{m.from, seq}] = std::to_string(static_cast<int>(m.type)) + " round " + std::to_string(m_round - 1) + " " +
                             std::to_string(m.from.q) + "," + std::to_string(m.from.r) + " to " + std::to_string(m.to.q) +
                             "," + std::to_string(m.to.r);
-    size_t head = 10 + 2 * path.size();
+    size_t head = 11 + 2 * path.size();
     size_t room = m_c.payload - head;
     int nfrag = static_cast<int>((bytes.size() + room - 1) / room);
     Wait w{cl, {}, static_cast<int>(m_round - 1)};
@@ -256,6 +260,7 @@ ChNet::SendMsg(const p0::ChMsg& m)
                                 static_cast<uint8_t>((m_round - 1) >> 8),
                                 static_cast<uint8_t>(f),
                                 static_cast<uint8_t>(nfrag),
+                                0,
                                 static_cast<uint8_t>(path.size())};
         for (const auto& h : path)
         {
@@ -292,6 +297,7 @@ ChNet::SendAck(int v, const p0::Hex& src, int seq, int sentRound, std::vector<p0
                             static_cast<uint8_t>(sentRound >> 8),
                             0,
                             1,
+                            static_cast<uint8_t>(m_ackCopies[{src, seq}]++ & 0xff),
                             static_cast<uint8_t>(path.size())};
     for (const auto& h : path)
     {
@@ -329,8 +335,9 @@ ChNet::E2eTimeout(p0::Hex src, int seq)
     int cl = w.cl;
     std::vector<std::vector<uint8_t>> frames = w.frames;
     w.timer = Simulator::Schedule(Seconds(m_c.e2eTimeoutS), &ChNet::E2eTimeout, this, src, seq);
-    for (const auto& fr : frames)
+    for (auto& fr : frames)
     {
+        fr[COPY_AT] = static_cast<uint8_t>(w.tries);  // a new copy: relays pass it although they passed the first
         Forward(cl, fr);
     }
 }
@@ -356,6 +363,18 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
             }
             std::cerr << "\n";
         }
+    };
+    // a relay passes each copy of a frame once: the MAC sends a frame again when its ACK was lost, and the receiver,
+    // which got it, would otherwise pass both on
+    auto relay = [&](int next) {
+        if (!m_fwd.insert({v, fr[0], h.src.q, h.src.r, h.seq, h.frag, h.copy}).second)
+        {
+            ++m_st.dupDropped;
+            Trace::Row("ch", "dup_drop", v, next, fr[0] == T_CHACK ? "ack" : "data", h.seq, fr.size(),
+                       "src=" + HexText(h.src) + " frag=" + std::to_string(h.frag) + " copy=" + std::to_string(h.copy));
+            return;
+        }
+        Unicast(v, next, fr, 0);
     };
     if (rt.cell == dest)
     {
@@ -429,7 +448,7 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
         {
             return dropWhy(1);
         }
-        return Unicast(v, it->second, fr, 0);
+        return relay(it->second);
     }
     auto pos = std::find(h.path.begin(), h.path.end(), rt.cell);
     if (pos == h.path.end() || pos + 1 == h.path.end())
@@ -443,14 +462,14 @@ ChNet::Forward(int v, const std::vector<uint8_t>& fr)
     }
     if (gw->second.first == v)
     {
-        return Unicast(v, gw->second.second, fr, 0);
+        return relay(gw->second.second);
     }
     auto it = rt.next.find(gw->second.first);
     if (it == rt.next.end() || it->second < 0)
     {
         return dropWhy(4);
     }
-    Unicast(v, it->second, fr, 0);
+    relay(it->second);
 }
 
 void

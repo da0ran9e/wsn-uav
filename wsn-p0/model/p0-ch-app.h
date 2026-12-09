@@ -14,6 +14,8 @@
 // while the next round is more than e2eMarginS away. A copy of a message already put together is not delivered again, but
 // is acknowledged again (at most once a second), since its first ACK was lost. This covers what the MAC's own ACK cannot:
 // an 802.15.4 ACK carries only the frame's 8-bit sequence number, so an ACK of another link can confirm a lost frame.
+// A frame carries its copy number (0, then 1, 2, ... for the end-to-end resends of a message, and for the repeats of an
+// ACK); a relay passes each copy once and drops the duplicates the MAC makes when its own ACK is lost.
 
 #include "p0-cells-app.h"
 #include "p0-ch-logic.h"
@@ -61,6 +63,7 @@ struct ChNetStats
     uint64_t e2eRetx{0};         ///< whole-message resends
     uint64_t e2eGaveUp{0};       ///< messages the sender stopped resending without an ACK
     uint64_t dupFrags{0};        ///< fragments the receiving CL already had
+    uint64_t dupDropped{0};      ///< copies of a frame a relay had passed already (MAC resends whose ACK was lost)
     uint64_t msgsSent{0};
     uint64_t msgsDelivered{0};
     uint64_t msgsLate{0};
@@ -138,6 +141,8 @@ class ChNet
     std::set<std::tuple<int, int, int, int, int, int>> m_got; ///< (receiver, type, src q, src r, seq, frag) of frames received
     std::map<std::pair<p0::Hex, int>, Wait> m_wait;          ///< messages waiting for their end-to-end ACK
     std::map<std::pair<p0::Hex, int>, double> m_lastAck;     ///< when the receiving CL last acknowledged a message
+    std::map<std::pair<p0::Hex, int>, int> m_ackCopies;      ///< ACKs sent per message (the copy number of the next)
+    std::set<std::tuple<int, int, int, int, int, int, int>> m_fwd;  ///< (node, type, src q, src r, seq, frag, copy) passed on
     std::map<p0::Hex, int> m_seq;
     double m_t0{0};
     uint64_t m_rng;

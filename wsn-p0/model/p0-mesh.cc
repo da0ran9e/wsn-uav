@@ -191,6 +191,17 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
         ++m_st.droppedNoRoute;
         Trace::Row("mesh", "drop", v, h.from, KindName(h.kind), h.seq, fr.size(), "why=no_route");
     };
+    // a relay passes each frame once: the MAC sends a frame again when its ACK was lost, and the receiver, which got
+    // it, would otherwise pass both on
+    auto relay = [&](int next) {
+        if (!m_fwd.insert({v, h.from, h.seq, h.frag, h.target}).second)
+        {
+            ++m_st.dupDropped;
+            Trace::Row("mesh", "dup_drop", v, next, KindName(h.kind), h.seq, fr.size(), "frag=" + std::to_string(h.frag));
+            return;
+        }
+        Unicast(v, next, fr, 0);
+    };
     if (v == h.target)
     {
         return deliverHere();
@@ -200,7 +211,7 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
         auto it = rt.next.find(h.target);
         if (it != rt.next.end() && it->second >= 0 && it->second != v)
         {
-            return Unicast(v, it->second, fr, 0);
+            return relay(it->second);
         }
         if (v == rt.cl)
         {
@@ -211,7 +222,7 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
         {
             return drop();
         }
-        return Unicast(v, jt->second, fr, 0);
+        return relay(jt->second);
     }
     auto pos = std::find(h.path.begin(), h.path.end(), rt.cell);
     if (pos == h.path.end() || pos + 1 == h.path.end())
@@ -225,14 +236,14 @@ MeshNet::Forward(int v, const std::vector<uint8_t>& fr)
     }
     if (gw->second.first == v)
     {
-        return Unicast(v, gw->second.second, fr, 0);
+        return relay(gw->second.second);
     }
     auto it = rt.next.find(gw->second.first);
     if (it == rt.next.end() || it->second < 0)
     {
         return drop();
     }
-    Unicast(v, it->second, fr, 0);
+    relay(it->second);
 }
 
 void

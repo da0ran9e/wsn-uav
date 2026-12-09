@@ -352,6 +352,7 @@ main(int argc, char* argv[])
               << ", \"bytes\": " << x.bytesSent << ", \"dropped_no_route\": " << x.droppedNoRoute
               << ", \"dropped_retries\": " << x.droppedRetries << ", \"false_acks\": " << x.falseAcks
               << ", \"unmatched_confirms\": " << x.unmatchedConfirms << ", \"at_cl_not_target\": " << x.atClNotTarget
+              << ", \"dup_dropped\": " << x.dupDropped
               << ", \"max_delay_s\": " << p0::Round(x.maxDelayS, 2) << "}";
             return o.str();
         };
@@ -500,7 +501,7 @@ main(int argc, char* argv[])
            << ", \"false_acks\": " << chs.falseAcks << ", \"unmatched_confirms\": " << chs.unmatchedConfirms
            << ", \"e2e\": " << (chc.e2e ? "true" : "false") << ", \"e2e_acks_sent\": " << chs.e2eAcksSent
            << ", \"e2e_acked\": " << chs.e2eAcked << ", \"e2e_retx\": " << chs.e2eRetx << ", \"e2e_gave_up\": " << chs.e2eGaveUp
-           << ", \"dup_frags\": " << chs.dupFrags
+           << ", \"dup_frags\": " << chs.dupFrags << ", \"dup_dropped\": " << chs.dupDropped
            << ", \"max_delay_s\": " << p0::Round(chs.maxDelayS, 2) << ", \"failed\": \"" << chs.failed << "\", \"undelivered\": [";
         for (size_t i = 0; i < chs.undelivered.size(); ++i)
         {

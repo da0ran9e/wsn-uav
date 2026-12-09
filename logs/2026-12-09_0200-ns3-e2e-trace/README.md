@@ -26,3 +26,12 @@ Mọi lần chạy dùng Kẻ Gỗ 200 (`pl-kego-200-disc`, 4971 node, 253 cell)
 | `real-g3.md` | như trên, dải g3 (869,525 MHz, 10 %) | 865 s | dựng cell và chọn CH giống `real-g1`; bảng đủ ở BS sau 0,50 giờ, kết quả sau 0,52 giờ |
 | `real-g1ackg3.md` | như trên, dữ liệu ở g1, ACK ở g3 | 866 s | bảng đủ ở BS sau 4,25 giờ, kết quả sau 4,29 giờ; lần thu hỏng 490 (g1: 1013) |
 | `compare-bands.md` | `compare_bands.py` trên ba lần chạy cuối | 0 s | bảng so ba dải ở SIM-PLAN mục 10.7 |
+| `full-replay-ideal.md` | trọn chuỗi với số beacon của Python, kênh lý tưởng khi dựng cell, mã cuối | 1422 s | 15 tệp giống Python từng byte (node, cell, CGW, bảng định tuyến, cụm, CH, chín tệp BS); bước chọn CH 4620/4620 tin (1 ACK nhầm được gửi lại bù); lưới 741/741 tin; 253/253 bảng ở BS và 253/253 cell nhận kết quả |
+
+Đầu vào, không commit, trong `/tmp/claude-0/s/300327426531/scratchpad/`: `forest/pl-kego-200-disc/` (bản đồ), `n2py/` (đầu ra
+`p0_cells.py` kèm số beacon), `steps493/`, `ai487/`, `axis480/` (đầu ra Python để so). Đầu ra: `e2ch/` (trace CSV 12,8 MB), `e3full/`,
+`e3real-g1/`, `e3real-g3/`, `e3real-g1ackg3/` (mỗi thư mục có `trace.csv.gz` khoảng 5,7 MB); các lần trước khi lưới có xác nhận đầu cuối ở
+`e2full/`, `e2real-*/`.
+
+Còn dang dở: mô hình kênh của Python vẫn bi quan hơn PHY lr-wpan (chưa có quyết định đổi); dải g3 mới xét ở 14 dBm; thời gian BS giải
+MILP chưa tính vào giờ mô phỏng; một bản đồ, một seed.

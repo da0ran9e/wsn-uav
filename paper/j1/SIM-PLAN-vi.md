@@ -373,3 +373,106 @@ radio cao hơn 4,1 %. AI node không camera tốn trung vị 3600 J mỗi năm (
 Hình: `paper/j1/figures/ns3-p0-s1-cellframes-kego200.png` (số khung mỗi node gửi khi dựng cell trên kênh thật),
 `ns3-p0-s2-loratree-kego200.png` (cây LoRa của 18 CH), `ns3-p0-s3-timeline-kego200.png` (bảng lên và kết quả xuống theo thời gian),
 `ns3-p0-s4-energy-kego200.png` (năng lượng radio từng thiết bị); bản `-labelled` có tiêu đề, mô tả ở [figures/INDEX](figures/INDEX.md).
+
+### 10.7 Kiểm mã, xác nhận đầu cuối, dải LoRa 10 %, trace (chatlog mục 502)
+
+Mục 502 yêu cầu bốn việc: thêm xác nhận đầu cuối cho bước chọn CH, xét dải LoRa được phát 10 % thời gian, kiểm tra kỹ mã, và xuất trace
+từng sự kiện. Log và lệnh ở [logs/2026-12-09_0200-ns3-e2e-trace](../../logs/2026-12-09_0200-ns3-e2e-trace/README.md).
+
+#### Kiểm mã
+
+Đọc lại từng dòng phần giao thức (dựng cell, chọn CH, lưới chuyển tiếp, LoRa, gom bảng, `p0-run`). Phần tính toán (bốn thuật toán ở BS,
+logic dựng cell và chọn CH) đã được so từng byte với Python nên không đọc lại. Các chỗ sai và cách sửa:
+
+- Dựng cell: node đọc bản đồ chung để biết cell của node khác (khi nhận báo cáo hàng xóm, khi lọc mục trong báo cáo, khi nhận yêu cầu
+  vá, khi xét vùng phủ lúc phát tràn) và năng lực của node khác (khi chọn CL). Giá trị đọc được vẫn đúng, nhưng node thật chỉ biết qua
+  gói tin. Sửa: báo cáo mang cell của node gửi và hướng cell của từng node được liệt kê (4 bit cao của byte đếm beacon, cỡ báo cáo
+  không đổi); yêu cầu vá mang cell và vị trí của node hỏi; các chỗ còn lại dùng cell lấy từ beacon và năng lực lấy từ quảng bá.
+- Dựng cell: khi nhận một mảnh báo cáo, chỉ số mảnh được dùng trước khi kiểm nó có nhỏ hơn số mảnh hay không. Sửa thứ tự kiểm.
+- Gom bảng: CL của cell hạt giống lấy AI node của từng cell từ phép tính của BS (biến dùng chung) thay vì từ gói nhận được. Sửa: gói kết
+  quả mang thêm AI node của từng AI cell, CL hạt giống đọc phép gán từ chính gói đó.
+- Gom bảng: khi CH nằm cùng cell với hạt giống, kết quả được chuyển thẳng tới CL mà không đi qua lưới. Sửa: luôn gửi qua lưới (trong
+  một cell thì đi theo bảng định tuyến tới CL).
+- Gom bảng: BS lấy cell của từng CH từ biến dùng chung. Sửa: BS suy ra từ các bảng nhận được (cell có CH ghi trong bảng trùng node gửi).
+- Chuyển giai đoạn: khung của bước chọn CH còn nằm trong MAC lúc bước gom bảng bắt đầu sẽ trả xác nhận về bộ xử lý của giai đoạn sau, có
+  thể khớp nhầm số hiệu. Sửa: dừng gửi lại đầu cuối và chờ hết khung đang treo (tối đa 120 s) trước khi chuyển; đếm xác nhận không khớp
+  khung nào (`unmatched_confirms`) ở cả hai giai đoạn.
+- Bảng cell dùng một byte cho số node và cho node kế tiếp, nên cell trên 254 node sẽ bị ghi sai mà không báo. Sửa: báo lỗi.
+- Ở chế độ lấy cell từ tệp Python (`--cellsFrom`), bảng định tuyến của Python không có đường tới CH, nên tin cho CH dừng ở CL. Chế độ
+  này chỉ để kiểm; lưới giờ đếm trường hợp đó (`at_cl_not_target`), và ở mọi lần chạy dựng cell trong ns-3 số đếm bằng 0.
+- Node chuyển tiếp không lọc bản trùng, ở cả bước chọn CH và lưới gom bảng. MAC gửi lại một khung khi ACK của nó mất, node nhận đã có
+  khung đó vẫn chuyển tiếp lần nữa; trace cho thấy 15,4 % lần nhận ở các chặng là bản trùng. Sửa: mỗi node chỉ chuyển mỗi bản sao một
+  lần; khung mang số lần gửi để lần gửi lại đầu cuối vẫn qua được.
+- Lưới gom bảng không có xác nhận đầu cuối nên chịu cùng lỗi ACK nhầm như bước chọn CH: ở một lần chạy, một tin kết quả gửi xuống cell
+  mất hẳn và chỉ 252 trong 253 cell nhận kết quả. Sửa: lưới cũng có xác nhận đầu cuối (chờ 10 s, gấp đôi mỗi lần tới 60 s, tối đa 20
+  lần); LoRa thì đã an toàn vì ACK của MAC LoRa tự viết mang địa chỉ cả hai đầu.
+
+Sau mọi sửa đổi, lần chạy trọn chuỗi với số beacon của Python và kênh lý tưởng khi dựng cell (`full-replay-ideal.md`) vẫn cho 15 tệp
+giống bản Python từng byte (node, cell, CGW, bảng định tuyến, cụm, CH, chín tệp BS tính), và cả 253 cell nhận kết quả.
+
+#### Xác nhận đầu cuối ở bước chọn CH
+
+CL đích, khi ráp đủ một tin, gửi một ACK nhỏ ngược lại theo đúng dãy cell của tin. CL gửi chờ 3 s; chưa có ACK thì gửi lại cả tin,
+tối đa 3 lần, và chỉ khi vòng sau còn cách hơn 1 s. Tin trùng ở CL đích không được giao lại, nhưng được báo nhận lại (tối đa một lần
+mỗi giây) vì ACK trước có thể đã mất. Khung mang số lần gửi (0 cho lần đầu, 1, 2, 3 cho các lần gửi lại, và số lần báo nhận cho ACK),
+nên node chuyển tiếp lọc được bản trùng mà vẫn cho lần gửi lại đi qua.
+
+| Lần chạy | Tin tới | Gửi lại cả tin | ACK nhầm | Khung gửi lần đầu | Khung gửi lại sau lỗi MAC | Bản trùng node chuyển tiếp bỏ |
+|---|---|---|---|---|---|---|
+| cell của Python, không xác nhận đầu cuối (`n3-ch-only-fix.md`, 08/12) | 4619/4620 | | 1 (mất 1 tin) | 34 595 | 6942 | |
+| cell của Python, có xác nhận, chưa lọc trùng (`ch-only-e2e.md`) | 4620/4620 | 12 | 1 | 69 009 | 12 834 | |
+| cell của Python, có xác nhận, lọc trùng (`ch-only-e2e-dedup.md`) | 4620/4620 | 17 | 5 | 60 582 | 11 178 | 1353 |
+| kênh thật, cell dựng trong ns-3 (`real-g1.md`) | 4614/4614 | 31 | 0 | 57 810 | 12 898 | 1392 |
+
+Lưới gom bảng ở lần chạy kênh thật cuối: 741 tin tới đủ, 62 tin giao ngay tại node gửi nên không cần báo nhận, 678 trong 679 tin còn
+lại được báo nhận (tin cuối cùng dừng mô phỏng ngay khi tới nên ACK của nó chưa kịp về), không lần gửi lại nào, node chuyển tiếp bỏ 367
+bản trùng.
+
+Cụm và CH vẫn giống `p0_ch.py` từng byte, không tin nào trễ, không tin nào phải bỏ cuộc. Mỗi tin giờ có một ACK đi ngược cùng đường, nên
+số khung của bước chọn CH tăng khoảng 75 % (ACK ngắn hơn tin, 14–20 byte so với 25–49 byte). Tin chậm nhất tới sau 3,6–4,4 s tính từ
+đầu vòng, trung vị khoảng 0,15 s (hình `trace-t2`), trong khi mỗi vòng dài 15 s; nếu cần rút ngắn bước chọn CH (198 vòng, khoảng 50
+phút) thì vòng 8 s vẫn đủ cho một lần gửi lại.
+
+#### Dải LoRa được phát 10 %
+
+Ba cách, cùng một mạng (cùng seed nên dựng cell, chọn CH và tập 9 AI cell giống nhau ở ba lần chạy), cùng công suất 14 dBm nên cùng
+liên kết (dải g3 cho phép 27 dBm và tầm xa hơn, chưa xét):
+
+- g1: mọi khung ở 868,1 MHz, mỗi node phát tối đa 1 % thời gian mỗi giờ, dữ liệu chừa 10 % ngân sách cho ACK.
+- g3: mọi khung ở 869,525 MHz, kênh 125 kHz duy nhất của dải 869,4–869,65 MHz, phát tối đa 10 % thời gian.
+- g1 có ACK trên g3: dữ liệu và beacon ở g1, ACK ở g3; mỗi dải một ngân sách giờ riêng. Node gửi nghe g3 từ lúc phát khung tới khi có
+  ACK hay hết hạn chờ, khung của các CH con gửi trong lúc đó bị mất và phải gửi lại.
+
+| Dải | Bảng đủ ở BS | Kết quả tới đủ cell | Khung dữ liệu gửi lại | Lần thu hỏng vì nhiễu | CH phát nhiều nhất |
+|---|---|---|---|---|---|
+| g1 | 5,21 giờ | 5,24 giờ | 598 | 1013 | 187 s |
+| g3 | 0,50 giờ | 0,52 giờ | 631 | 1115 | 189 s |
+| g1 có ACK trên g3 | 4,25 giờ | 4,29 giờ | 465 | 490 | 190 s |
+
+Ở g1, thời gian gom bảng bị chặn bởi CH chuyển tiếp nhiều nhất (CH 1428 đặt cao, chuyển cho 10 CH, phải phát 187 s mà mỗi giờ chỉ được
+32 s), nên bảng tới BS theo từng đợt mỗi giờ (hình `trace-t3`). Chuyển hết sang g3 thì ngân sách lớn gấp mười, bảng đủ sau 30 phút,
+lần thu hỏng tăng khoảng 10 % vì mọi khung dồn vào một kênh. Chỉ đưa ACK sang g3 thì dữ liệu dùng trọn ngân sách g1, lần thu hỏng giảm
+hơn một nửa vì ACK không va với dữ liệu, gom bảng nhanh hơn 18 %. Ở lần chạy trước khi lưới có xác nhận đầu cuối (cùng mạng), g1 có 103
+ACK bị bỏ vì hết ngân sách và 8 loạt gửi lại hết không ACK; ở các lần cuối không còn, vì thứ tự khung khác đi. Với pha 0, không gấp,
+cả ba đều dùng được; g3 hợp lý nhất nếu dải này không bị thiết bị khác trong vùng chiếm (dải g3 cũng là kênh RX2 của LoRaWAN).
+
+#### Trace từng sự kiện
+
+`p0-run --trace=tệp.csv` ghi mỗi sự kiện một dòng (đuôi `.gz` thì ghi nén), cột: thời điểm mô phỏng, giai đoạn (`cells`, `ch`,
+`mesh`, `lora`, `up`, `bs`, `run`), sự kiện, node, node kia, loại khung hay tin, số hiệu (số thứ tự, vòng hay mã bản ghi), số byte, và
+ghi chú dạng khoá=giá trị. Ô trống là không áp dụng. Các sự kiện:
+
+| Giai đoạn | Sự kiện |
+|---|---|
+| `cells` | `phase` (mốc các pha), `tx` (mỗi khung gửi, theo loại), `access_fail` (CSMA/CA bỏ khung), `reports_missing`, `adverts_missing` (node hỏi lại), `flood_forward`, `flood_covered` (quyết định khi phát tràn), `decide` (CL, ứng viên CH, số node biết, số liên kết, số cell có CGW của từng node); `rx` (mỗi lần nhận khung quảng bá) chỉ khi có `--traceRx` |
+| `ch` | `round`, `emit` (tin của thuật toán), `hop_tx`, `rx`, `mac_ok`, `mac_fail`, `false_ack`, `drop`, `dup_drop`, `deliver` (kèm trễ từ đầu vòng), `e2e_ack_tx`, `e2e_acked`, `e2e_retx`, `e2e_give_up`, `unmatched_confirm` |
+| `mesh` | `send`, `hop_tx`, `rx`, `mac_ok`, `mac_fail`, `false_ack`, `drop`, `dup_drop`, `deliver` (kèm trễ, có tới đúng node đích không), `e2e_ack_tx`, `e2e_acked`, `e2e_retx`, `e2e_give_up`, `unmatched_confirm` |
+| `lora` | `tx` (kèm thời gian phát, tần số, thời gian phát trong giờ qua), `rx`, `rx_lost`, `ack_skip`, `timeout`, `series_wait`, `budget_wait`, `parent`, `held`, `deliver` |
+| `up`, `bs` | `table_tx`, `table_at_ch`, `table_at_bs`, `compute_start`, `compute` (thời gian máy từng thuật toán), `result_tx`, `result_at_ch`, `result_at_seed`, `cell_reached` |
+| `run` | `stage_start`, `stage_end` |
+
+Một lần chạy trọn chuỗi trên kênh thật ghi 629 773 dòng, 5,7 MB khi nén (không có `--traceRx`). `paper/j1/analysis/trace_p0.py`
+đếm sự kiện theo giai đoạn, lọc theo giai đoạn, sự kiện hay node, và có hàm đọc dùng lại; `fig_trace_1209.py` vẽ ba hình mẫu:
+`trace-t1-timeline-kego200.png` (khung gửi mỗi phút theo giai đoạn), `trace-t2-chdelay-kego200.png` (trễ tin và gửi lại ở bước chọn
+CH), `trace-t3-lorabands-kego200.png` (bảng tới BS theo ba cách dùng dải); bản `-labelled` có chữ, mô tả ở
+[figures/INDEX](figures/INDEX.md).

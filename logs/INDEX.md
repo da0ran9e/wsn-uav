@@ -126,3 +126,4 @@ Thêm một dòng mỗi khi tạo thư mục log mới.
 | `2026-12-07_1620-p0-steps/` | chạy lại bốn thuật toán pha 0 (dựng cell, chọn CH phân tán, gán cell phụ thuộc, chi phí hợp tác) trên Kẻ Gỗ 200, hình từng bước (mục 493) |
 | `2026-12-08_0353-p2-verify/` | pha 2: bộ điều khiển đường bay xác minh của đội 2 (suy luận vị trí tạm, chờ hay đi, dời, đổi hướng, pin), so 8 chính sách trên 1000 nhiệm vụ ở Kẻ Gỗ 200, độ nhạy ngưỡng chờ, hình từng bước (mục 495) |
 | `2026-12-08_1010-ns3-port/` | đưa pha 0 vào ns-3 (N0–N6): dựng ns-3.46 với lorawan và HiGHS, dựng cell, chọn CH, bảng cell lên BS qua lưới và LoRa, bốn thuật toán tập trung bằng C++ ở BS, kết quả xuống, năng lượng trên lịch TSCH; kiểm từng byte với Python, chạy trên kênh rừng thật (mục 496–497) |
+| `2026-12-09_0200-ns3-e2e-trace/` | kiểm mã wsn-p0, xác nhận đầu cuối ở bước chọn CH và trên lưới, lọc bản trùng, so ba cách dùng dải LoRa (g1, g3, ACK trên g3), trace từng sự kiện và hình từ trace (mục 502) |

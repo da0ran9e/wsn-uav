@@ -1,20 +1,20 @@
-# Đếm sự kiện trong trace của lần chạy kênh thật, dải g1
+# Đếm sự kiện trong trace của lần chạy kênh thật, dải g1 (mã cuối)
 
-- Bắt đầu: 2026-12-09 02:34:53, chạy 2 s, mã thoát 0
+- Bắt đầu: 2026-12-09 03:01:35, chạy 2 s, mã thoát 0
 - Thư mục: `/home/user/wsn-uav`
 
 **Lệnh**
 
 ```bash
-python3 paper/j1/analysis/trace_p0.py /tmp/claude-0/s/300327426531/scratchpad/e2real-g1/trace.csv.gz
+python3 paper/j1/analysis/trace_p0.py /tmp/claude-0/s/300327426531/scratchpad/e3real-g1/trace.csv.gz
 ```
 
 **Kết quả**
 
 ```text
-618023 rows
+629773 rows
 
-bs: 4240.2 s to 22339.9 s
+bs: 4244.9 s to 22383.1 s
   table_at_bs                  253
   compute                        4
   compute_start                  1
@@ -43,31 +43,31 @@ ch: 665.0 s to 3620.0 s
   round                        198
   e2e_retx                      31
 
-lora: 3636.0 s to 22467.9 s
-  rx                         21425
-  tx                          4866
-  rx_lost                     1260
-  timeout                      774
-  budget_wait                  602
+lora: 3636.0 s to 22504.0 s
+  rx                         21120
+  tx                          4706
+  rx_lost                     1013
+  timeout                      614
+  budget_wait                  582
   deliver                      271
-  ack_skip                     103
   parent                        21
-  series_wait                    8
 
-mesh: 3636.1 s to 22468.8 s
-  hop_tx                     19549
-  rx                         16604
-  mac_ok                     16199
-  mac_fail                    3349
+mesh: 3636.1 s to 22505.0 s
+  hop_tx                     23411
+  rx                         20203
+  mac_ok                     19652
+  mac_fail                    3757
   deliver                      741
   send                         741
-  dup_drop                     293
+  e2e_ack_tx                   679
+  e2e_acked                    678
+  dup_drop                     367
 
 run: 665.0 s to 3636.0 s
   stage_start                    2
   stage_end                      1
 
-up: 3636.1 s to 22468.8 s
+up: 3636.1 s to 22505.0 s
   cell_reached                 253
   table_at_ch                  253
   table_tx                     253
@@ -75,14 +75,14 @@ up: 3636.1 s to 22468.8 s
   result_at_seed                18
 
 nodes with the most rows:
-  lora   node   1428     3787
-  lora   node   3048     3467
-  lora   node     -1     2872
-  lora   node   4642     2756
-  lora   node   1546     2220
-  lora   node    832     2218
-  lora   node   1082     2164
-  lora   node    734     1514
-  lora   node   2119     1501
-  lora   node   2648     1450
+  lora   node   1428     3637
+  lora   node   3048     3341
+  lora   node     -1     2858
+  lora   node   4642     2727
+  lora   node   1546     2117
+  lora   node    832     2081
+  lora   node   1082     2009
+  lora   node    734     1477
+  lora   node   2119     1475
+  lora   node   2648     1415
 ```

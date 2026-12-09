@@ -20,5 +20,9 @@ Mọi lần chạy dùng Kẻ Gỗ 200 (`pl-kego-200-disc`, 4971 node, 253 cell)
 | `real-g3-meshnoack.md` | như trên, dải g3 (869,525 MHz, 10 %) | 1092 s | dựng cell và chọn CH giống `real-g1`; bảng đủ ở BS sau 0,5 giờ, kết quả tới đủ cell sau 0,52 giờ |
 | `real-g1ackg3-meshnoack.md` | như trên, dữ liệu ở g1, ACK ở g3 | 1089 s | bảng đủ ở BS sau 4,2 giờ, kết quả sau 4,29 giờ; 0 ACK bị bỏ, lần thu hỏng 549 (g1: 1260) |
 | `full-replay-ideal-meshnoack.md` | trọn chuỗi với số beacon của Python, kênh lý tưởng khi dựng cell, có xác nhận đầu cuối ở bước chọn CH nhưng chưa có trên lưới | 1715 s | 15 tệp giống Python từng byte; nhưng một tin kết quả xuống cell mất vì ACK nhầm trên lưới (740/741 tin), chỉ 252/253 cell nhận kết quả, nên thêm xác nhận đầu cuối cho lưới |
-| `trace-summary-g1.md` | `trace_p0.py` trên trace của `real-g1` | 2 s | số sự kiện theo giai đoạn và sự kiện |
-| `fig.md` | `fig_trace_1209.py` trên trace của ba lần chạy kênh thật | 23 s | `paper/j1/figures/trace-t1` tới `t3`, mỗi hình hai bản |
+| `trace-summary-g1.md` | `trace_p0.py` trên trace của `real-g1` (mã cuối) | 2 s | số sự kiện theo giai đoạn và sự kiện |
+| `fig.md` | `fig_trace_1209.py` trên trace của ba lần chạy kênh thật cuối | 19 s | `paper/j1/figures/trace-t1` tới `t3`, mỗi hình hai bản |
+| `real-g1.md` | trọn chuỗi trên kênh rừng thật, dải g1, mã cuối (xác nhận đầu cuối ở bước chọn CH và trên lưới, lọc bản trùng, trace) | 867 s | bước chọn CH 4614/4614 tin, 31 lần gửi lại cả tin; lưới 741/741 tin; bảng đủ ở BS sau 5,21 giờ, kết quả tới đủ 253 cell sau 5,24 giờ; 9 AI cell; trace 629 773 dòng, 5,7 MB nén |
+| `real-g3.md` | như trên, dải g3 (869,525 MHz, 10 %) | 865 s | dựng cell và chọn CH giống `real-g1`; bảng đủ ở BS sau 0,50 giờ, kết quả sau 0,52 giờ |
+| `real-g1ackg3.md` | như trên, dữ liệu ở g1, ACK ở g3 | 866 s | bảng đủ ở BS sau 4,25 giờ, kết quả sau 4,29 giờ; lần thu hỏng 490 (g1: 1013) |
+| `compare-bands.md` | `compare_bands.py` trên ba lần chạy cuối | 0 s | bảng so ba dải ở SIM-PLAN mục 10.7 |

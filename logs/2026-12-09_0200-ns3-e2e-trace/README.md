@@ -14,3 +14,4 @@ Mọi lần chạy dùng Kẻ Gỗ 200 (`pl-kego-200-disc`, 4971 node, 253 cell)
 
 | Bước | Việc | Máy | Kết quả |
 |---|---|---|---|
+| `ch-only-e2e.md` | chọn CH trên cell của Python, có xác nhận đầu cuối, trace; node chuyển tiếp chưa lọc bản trùng | 517 s | 4620 tin tới đủ (trước đó 4619), 0 tin trễ, 12 lần gửi lại cả tin, 1 ACK nhầm được gửi lại bù; 69 009 khung cộng 12 834 khung gửi lại; trace cho thấy 15,4 % lần nhận ở các chặng là bản trùng; cụm và CH giống từng byte |

@@ -374,6 +374,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   quy tắc: không dùng ký hiệu khi trao đổi, dùng BS và viết tắt quen dùng, giải thích khái niệm mới (CLAUDE.md mục 8).
 - Mục 480: cài thử thuật toán chia cụm, chọn CH tập trung của REVIEW mục 4.9; báo cáo tiến độ trong lúc làm, mỗi bước một hình; tạm chỉ
   làm thuật toán này.
+  Mục 512: trục là ước lượng đường bay nên rẽ nhánh khỏi trục để phủ đủ là không hợp lý; đoạn trục đi qua vùng rộng thì ép trục chính
+  sang một bên và dựng trục phụ song song (đang làm).
 - Mục 479–482: kiểm từng thuật toán của layer 2, mỗi thuật toán theo khuôn: thuật toán đã cài, chỗ hở, đề xuất (mục 481). Thuật toán 1
   (chọn AI cell): bản cải tiến thử `p0_aicells2.py` kém cũ khi giữ số AI cell tối thiểu; thêm AI cell hạ node tốn nhất nhiều nhất
   (P0-DEV mục 9.7–9.8).

@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 # Công việc theo mốc thời gian
 
@@ -21,6 +21,7 @@ kiểm lại từng phần ([REVIEW](../../paper/j1/REVIEW-vi.md)): bước 1 b�
 
 | Ngày | Mục | Việc | Kết quả | Chi tiết |
 |---|---|---|---|---|
+| 11/12 | 512 | Thuật toán chia cụm theo trục: thay thân chính có nhánh và làn (bay vào rồi bay ra) bằng đường men biên, ở dải rộng trục chính ép sang một bên và trục phụ song song ở bên kia; cài thử bằng Python (`p0_axis.py --route passes`), so với bản cũ trên 12 bản đồ | đường bay (tính cả đoạn từ BS và về BS) ngắn hơn ở cả 12 bản đồ, tổng 411 so với 610 km (32,5 %), hơn nửa phần giảm nhờ lượt song song; phủ 90 % cell sớm hơn ở mọi bản đồ (lâu nhất 12,2 so với 18,7 phút); vi phạm hình dạng 8 so với 9, cụm ôm vùng trống 1 so với 6; thùy hẹp cụt vẫn phải bay vào rồi ra; chờ bạn quyết có dùng làm mặc định và chuyển sang C++ không | [REVIEW mục 4.12](../../paper/j1/REVIEW-vi.md), [log](../../logs/2026-12-11_1300-axis-parallel/README.md) |
 | 09/12 | 509 | Dựng bộ slide thử "Chọn và gán AI cell" (artifact riêng, giao diện deck cũ) để cân nhắc ghép vào bộ chính | 12 slide: bài tiêu biểu, mô hình (khối công thức), hình mô tả, độ khó và ba tầng, bảng mô hình tới thuật toán, tầng ngoài, tầng giữa hai slide, tầng trong, đổi chỗ và thêm AI cell, kết quả Kẻ Gỗ và bảo đảm; vẽ thêm `sl-model-formula.png`, `sl-model-decomp.png` | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md), [figures/INDEX](../../paper/j1/figures/INDEX.md) |
 | 09/12 | 508 | Vẽ hình mô tả bài chọn và gán AI cell cho slide mô hình toán (slide 31) | `sl-model-aicell.png`: ô cấp cell (vùng AI cell, cây gán, tầm, hồ) và ô cấp node trong một AI cell (CGW, luồng qua cửa vào, node tốn nhất), nhãn (1)–(5) theo ràng buộc; outline slide 31 cập nhật, deck chưa sửa | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md), [figures/INDEX](../../paper/j1/figures/INDEX.md) |
 | 09/12 | 505 | Chọn bài tiêu biểu của các thuật toán mới (chọn và gán AI cell dưới ngân sách năng lượng), viết mô hình toán, giải thích thuật toán từ mô hình; sửa outline trước | thêm 4 slide (bài tiêu biểu, mô hình 5 ràng buộc, độ khó và tách ba tầng, bảng mô hình tới thuật toán), 18 slide bước có dòng "Trong mô hình"; phần chính 52 slide; 3 hình mới chưa vẽ, deck chưa sửa | [SLIDES-OUTLINE](../../paper/j1/SLIDES-OUTLINE-vi.md) mục 30–33 |

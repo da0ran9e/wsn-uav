@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-06
+updated: 2026-12-11
 ---
 # Kiểm lại từng phần của mô phỏng J1 bản rừng
 
@@ -501,7 +501,7 @@ trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10)
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12)
 
 Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
 trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
@@ -1250,3 +1250,167 @@ Thứ tự đề nghị giao phiên cài đặt: c (chỉ là chốt tham số),
 - Cỡ đích của cụm ở pha 0. Có ba cách: giữ 2,08 km² làm quy ước; lấy theo tầm LoRa sát đất (cụm dài không quá tầm, mục 4.9 vấn đề mở về cận trên
   chiều dài); hay lấy theo số cụm mong muốn cho cả miền.
 - SF và cửa sổ báo cáo của dữ liệu pha 0.
+
+### 4.12 Đường men biên thay cho thân chính có nhánh (mục 512)
+
+Bạn chỉ ra chỗ hở ở bước 4, chỗ lấy trục rồi rẽ nhánh và thêm làn cho đủ phủ. Trục là ước lượng đường bay, nên một đường bay có nhánh, mỗi
+nhánh phải bay vào rồi bay ra, là không hợp lý. Bạn đề xuất ép trục chính sang một bên và dựng thêm một trục phụ song song ở chỗ trục đi qua
+đoạn rộng. Mục này đo nguyên nhân sinh nhánh trên 12 bản đồ, rồi cài thử một biến thể thay bước 4–5: đường men biên. Bước 1–3 và
+6–10 giữ nguyên. Mã: [`analysis/p0_axis.py`](analysis/p0_axis.py) với `--route passes`; mặc định vẫn là bản cũ (`--route trunk`), nên đầu
+ra bản cũ và bản C++ trong `wsn-p0` không đổi. Hình: [`analysis/fig_axis_1211.py`](analysis/fig_axis_1211.py). Log:
+[logs/2026-12-11_1300-axis-parallel](../../logs/2026-12-11_1300-axis-parallel/README.md). Đầu vào như mục 4.10: cell, cặp CGW và node của
+mục 467, seed 1.
+
+#### Vì sao bản cũ phải rẽ nhánh
+
+Một lượt bay dọc trục giữa với tới mép khi độ sâu của trục không quá khoảng lệch tối đa cộng một (tầm phủ A2G cộng 3 chặng, tức 3–4 chặng
+cell). Cell vượt khoảng lệch tối đa trước khi thêm làn đều vượt theo khoảng cách trên lưới; không cell nào vượt chỉ vì thiếu cặp CGW.
+Có hai nguồn sinh nhánh:
+- Dải đất rộng hơn tầm phủ của một lượt (cột "cell thân chính ở dải rộng" khác 0): có ở 9 bản đồ, nhiều nhất ở Bàu Sấu 400 và 816. Trục
+  giữa không với tới hai mép, bước 4 thêm làn vuông góc với thân chính, mỗi làn bay vào rồi bay ra.
+- Thùy đất hẹp, cụt, nằm xa trục: Kẻ Gỗ 200 và Algonquin 100 không có dải rộng nào mà vẫn có 3–5 làn, vì nhánh trục vào thùy đã bị cắt ở
+  bước 3 (luật cắt chỗ lồi).
+
+| Bản đồ | Khoảng lệch tối đa | Độ sâu lớn nhất | Cell thân chính ở dải rộng | Cell vượt trước khi thêm làn | Làn | Nhánh |
+|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 3 | 3 | 0 | 0 | 0 | 0 |
+| Kẻ Gỗ 200 | 3 | 4 | 0 | 19 | 5 | 6 |
+| Kẻ Gỗ 400 | 3 | 5 | 12 | 67 | 8 | 8 |
+| Kẻ Gỗ 816 | 4 | 7 | 19 | 75 | 4 | 9 |
+| Algonquin 100 | 3 | 3 | 0 | 11 | 3 | 3 |
+| Algonquin 200 | 3 | 5 | 2 | 23 | 2 | 3 |
+| Algonquin 400 | 3 | 7 | 14 | 58 | 6 | 5 |
+| Algonquin 816 | 4 | 8 | 23 | 127 | 7 | 8 |
+| Bàu Sấu 100 | 3 | 5 | 3 | 21 | 2 | 2 |
+| Bàu Sấu 200 | 3 | 6 | 8 | 48 | 5 | 3 |
+| Bàu Sấu 400 | 3 | 9 | 22 | 108 | 4 | 4 |
+| Bàu Sấu 816 | 4 | 12 | 30 | 265 | 5 | 6 |
+
+#### Khái niệm mới
+
+- Dải rộng: mảnh vùng có mạng sâu hơn mức một lượt bay ở giữa còn với tới mép, tức độ sâu vượt khoảng lệch tối đa cộng một.
+- Lượt men biên: lượt bay chạy song song với mép vùng có mạng, cách mép một số cell cố định. Ở dải rộng có hai lượt men biên, mỗi lượt một
+  bên; đây là trục chính ép sang một bên và trục phụ song song ở bên kia.
+- Khoảng lùi: số cell lượt men biên được đặt gần mép hơn mức cần thiết, để với tới răng cưa của mép (mép lưới lục giác của miền thật có nhiều
+  chỗ nhô 2–3 cell).
+- Vòng trong: lượt bay vòng quanh phần lõi của dải quá rộng mà hai lượt men biên không với tới.
+- Đường khép vòng: đường bay đi một vòng quanh vùng có mạng rồi về gần BS. Chỗ nào đường đi lại đúng cell đã qua thì đó là quãng chuyển.
+
+#### Thuật toán (thay bước 4–5)
+
+**Bước 4a. Dải rộng và độ sâu của các vòng.** Gom các cell có độ sâu từ khoảng lệch tối đa cộng một trở lên thành mảnh; mảnh nào sâu hơn
+mức đó ít nhất một cell là dải rộng. Vòng ngoài của dải rộng đặt ở độ sâu nhỏ hơn mức tối đa còn với tới mép 2 cell (khoảng lùi 2), nhưng
+không nhỏ hơn độ sâu cần để một vòng với tới giữa dải. Dải sâu tới mức một vòng đặt ở mức tối đa cũng không với tới giữa thì thêm vòng trong,
+mỗi vòng với tới vòng ngoài nó, vòng cuối với tới giữa dải. Trên 12 bản đồ chỉ Bàu Sấu 400 và 816 cần vòng trong.
+
+**Bước 4b. Vùng đặt lượt bay.** Gồm các dải rộng, nở ra tới độ sâu của vòng ngoài, cộng trục giữa của bước 3.
+
+**Bước 4c. Bỏ nhánh thừa.** Bóc dần các cell trục ở đầu cụt khi mọi cell nó phủ đã có cell khác của đường bay phủ, và chỉ bóc cell không làm
+đứt vùng. Phần lớn nhánh trục chĩa từ dải rộng ra mép bị bóc, vì lượt men biên đã phủ phần đó; mỗi bản đồ bóc 3–19 cell.
+
+**Bước 4d. Đi men biên.** Đi theo biên của vùng đặt lượt bay bằng cách dò biên trên lưới lục giác, luôn giữ mép ở cùng một tay (cách dò biên
+Moore trong xử lý ảnh). Ở dải rộng đường đi dọc một mép rồi về dọc mép kia, đúng hình trục chính và trục phụ song song. Ở chỗ hẹp vùng chỉ còn
+đường trục rộng một cell, nên đường đi dọc trục ra rồi quay về.
+
+**Bước 4e. Nối vòng.** Vòng quanh hồ kín nằm trong dải rộng và vòng trong được nối vào đường tại cặp cell gần nhau nhất, chỉ khi vòng đó phủ
+thêm cell mà đường chưa phủ. Hai vòng quanh hồ nhỏ ở Kẻ Gỗ 816 và Algonquin 816 bị bỏ theo luật này.
+
+**Bước 4f. Chỗ còn sót.** Cell vẫn vượt khoảng lệch tối đa thì thêm làn như bước 4 cũ, bay vào rồi bay ra. Còn 0–5 làn mỗi bản đồ, phần
+lớn ở thùy hẹp cụt.
+
+**Bước 5. Chọn điểm đầu và làm trơn.** Đường men biên là một vòng khép. Thử mọi điểm đầu và cả hai chiều, chọn cách có tổng quãng bay ít
+nhất, tính cả đoạn bay thẳng từ BS tới điểm đầu và từ điểm cuối về BS. Thứ tự đi qua giữ lần qua đầu tiên của mỗi cell; qua hết cell mới thì
+bay thẳng về BS, nên đoạn quay về theo đường cũ ở cuối vòng được bỏ. Làm trơn như bước 5 cũ. Mỗi bản đồ chạy 0,1–2,4 giây.
+
+![Hình 29. Vùng đặt lượt bay và đường men biên trên Bàu Sấu 816](figures/axis512-passes-bausau816.png)
+
+Hình 29. Bàu Sấu 816 node/km², dải rộng nhất trong 12 bản đồ (độ sâu tới 12). Trái: dải rộng tô cam nhạt; nét xanh mảnh là đường men biên,
+gồm vòng ngoài ở độ sâu 3 và vòng trong ở độ sâu 8; nét đen là trục giữ lại ở chỗ hẹp; nét xám là phần trục bị bóc vì lượt khác đã phủ; nét
+cam là làn còn lại; gạch đỏ là cell vượt khoảng lệch tối đa trước khi thêm làn; ô vuông đen là BS. Phải: đường bay đã làm trơn, xanh nhạt ở
+đầu, đậm dần về cuối; nét đứt xám là quãng chuyển; chấm xanh lá là đầu, chấm đỏ là cuối; nét chấm là đoạn bay thẳng từ BS ra và về BS.
+
+![Hình 30. Đường bay cũ và mới trên Bàu Sấu 816](figures/axis512-route-bausau816.png)
+
+Hình 30. Bàu Sấu 816, cùng cách tô như hình 29 bên phải. Trái là bản cũ (thân chính, nhánh và làn), phải là đường men biên.
+
+#### Kết quả trên 12 bản đồ
+
+Quãng bay tính cả đoạn bay thẳng từ BS ra và về BS, cho cả hai bản; bản cũ kết thúc ở đầu kia của thân chính nên đoạn về BS thường dài. Cột
+giữa là phép tách: đường khép vòng có chọn điểm đầu và bỏ nhánh thừa nhưng không có lượt men biên ở dải rộng (`--side-passes 0`). Cột cuối
+là thời điểm UAV đã bay qua 90 % số cell, mỗi cell tính lúc UAV qua cell trên đường bay mà nó chiếu vào ở bước 6, bay 50 m/s từ lúc cất
+cánh ở BS, quãng bay đo qua tâm cell, chưa làm trơn.
+
+| Bản đồ | Bản cũ: bay, km (quãng chuyển; quay đầu) | Khép vòng, không có lượt song song | Men biên | Phủ 90 % cell, phút: cũ → mới |
+|---|---|---|---|---|
+| Kẻ Gỗ 100 | 21,8 (0,0; 0) | 20,2 (0,0; 0) | 20,2 (0,0; 0) | 5,1 → 4,8 |
+| Kẻ Gỗ 200 | 45,0 (10,4; 4) | 32,9 (7,6; 1) | 32,9 (7,6; 1) | 11,8 → 8,9 |
+| Kẻ Gỗ 400 | 65,7 (17,9; 8) | 57,0 (19,4; 4) | 38,8 (7,0; 1) | 17,5 → 11,2 |
+| Kẻ Gỗ 816 | 60,9 (15,8; 5) | 55,6 (17,3; 7) | 42,6 (9,1; 3) | 16,5 → 11,1 |
+| Algonquin 100 | 41,6 (9,9; 2) | 35,5 (12,8; 3) | 35,5 (12,8; 3) | 10,4 → 8,3 |
+| Algonquin 200 | 46,7 (8,0; 5) | 40,9 (12,8; 4) | 34,9 (7,6; 2) | 11,3 → 9,1 |
+| Algonquin 400 | 58,9 (12,1; 5) | 49,6 (15,5; 2) | 43,5 (12,4; 1) | 15,6 → 11,9 |
+| Algonquin 816 | 69,2 (17,3; 8) | 62,9 (23,6; 5) | 45,3 (9,3; 3) | 18,7 → 12,2 |
+| Bàu Sấu 100 | 31,2 (7,9; 1) | 24,5 (3,5; 0) | 17,5 (0,0; 0) | 8,1 → 4,7 |
+| Bàu Sấu 200 | 45,8 (13,5; 4) | 40,9 (12,5; 5) | 30,6 (4,5; 3) | 11,2 → 8,2 |
+| Bàu Sấu 400 | 59,0 (18,2; 5) | 52,7 (19,2; 8) | 33,5 (2,7; 0) | 14,9 → 10,1 |
+| Bàu Sấu 816 | 64,0 (21,5; 4) | 52,7 (15,1; 6) | 36,3 (4,4; 1) | 16,0 → 10,8 |
+
+Đường men biên ngắn hơn bản cũ ở cả 12 bản đồ, từ 7 % (Kẻ Gỗ 100) tới 44 % (Bàu Sấu 100); cộng cả 12 bản đồ là 411 km so với 610 km, ít hơn
+32,5 %. Phép tách cho thấy hơn nửa phần giảm (57 %) đến từ lượt men biên ở dải rộng, phần còn lại từ việc đi khép vòng, chọn điểm đầu và bỏ nhánh
+thừa. Ba bản đồ không có dải rộng (Kẻ Gỗ 100, 200, Algonquin 100) cho cùng số ở hai cột mới. Thời điểm phủ 90 % cell sớm hơn ở mọi bản đồ,
+lâu nhất 12,2 phút so với 18,7 phút. Số quãng chuyển còn 0–10 mỗi bản đồ (bản cũ 0–13), phần lớn là đoạn quay ra từ thùy hẹp cụt. Thùy hẹp hơn tầm phủ một lượt thì lượt thứ
+hai chỉ bay sát lượt thứ nhất, nên đường nào cũng phải vào rồi ra.
+
+| Bản đồ | Cụm: cũ / mới | Độ lệch cỡ cụm (CV) | Vi phạm còn lại | Tỉ lệ bao lồi nhỏ nhất | Khoảng lệch ngang trung bình, chặng |
+|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 12 / 12 | 0,14 / 0,14 | 1 / 3 | 0,67 / 0,67 | 1,26 / 1,34 |
+| Kẻ Gỗ 200 | 12 / 13 | 0,09 / 0,11 | 0 / 0 | 0,66 / 0,66 | 1,01 / 1,11 |
+| Kẻ Gỗ 400 | 12 / 12 | 0,14 / 0,17 | 2 / 0 | 0,53 / 0,71 | 0,97 / 1,08 |
+| Kẻ Gỗ 816 | 13 / 13 | 0,12 / 0,20 | 0 / 0 | 0,68 / 0,66 | 1,28 / 1,46 |
+| Algonquin 100 | 13 / 11 | 0,17 / 0,12 | 1 / 4 | 0,65 / 0,67 | 0,77 / 1,12 |
+| Algonquin 200 | 13 / 13 | 0,11 / 0,16 | 0 / 0 | 0,66 / 0,66 | 0,98 / 1,08 |
+| Algonquin 400 | 12 / 13 | 0,17 / 0,25 | 1 / 0 | 0,54 / 0,66 | 1,07 / 1,26 |
+| Algonquin 816 | 12 / 13 | 0,18 / 0,15 | 1 / 1 | 0,56 / 0,63 | 1,24 / 1,46 |
+| Bàu Sấu 100 | 11 / 11 | 0,09 / 0,16 | 1 / 0 | 0,66 / 0,67 | 1,17 / 1,13 |
+| Bàu Sấu 200 | 13 / 12 | 0,24 / 0,13 | 1 / 0 | 0,63 / 0,65 | 0,98 / 1,23 |
+| Bàu Sấu 400 | 14 / 13 | 0,22 / 0,16 | 0 / 0 | 0,65 / 0,73 | 1,15 / 1,06 |
+| Bàu Sấu 816 | 12 / 13 | 0,27 / 0,15 | 1 / 0 | 0,61 / 0,69 | 1,38 / 1,38 |
+
+Bước 6–10 chạy không đổi trên đường mới. Tổng vi phạm còn lại 8 so với 9 của bản cũ, nhưng dồn vào ba bản đồ: Kẻ Gỗ 100 và Algonquin 100 có
+cụm ngắn 494 m (một cell trên đường bay ở R = 285 m, sát mức 500 m như mục 4.10) và mỗi bản đồ một cụm có cell lệch quá mức tính tới đoạn
+đường bay của chính cụm; Algonquin 816 còn một cụm ôm hồ nhỏ. Cụm ôm vùng trống giảm từ 6 xuống 1, tỉ lệ bao lồi nhỏ nhất không thấp hơn bản cũ ở 11 trên 12 bản đồ. Cỡ cụm lệch hơn ở 6 bản đồ và đều
+hơn ở 5. Khoảng lệch ngang trung bình tăng nhẹ ở phần lớn bản đồ (tới 1,46 chặng), vì đường ngắn hơn thì mạng mặt đất chuyển tiếp xa hơn một
+chút; mọi cell vẫn trong khoảng lệch tối đa. Tour vào mỗi cụm đúng một lần, trừ một cụm ở Algonquin 100 (bản cũ cũng có một cụm ở Algonquin
+400): bước 8 và 10 có lúc chuyển cell nằm trên đường bay sang cụm khác.
+
+![Hình 31. Cụm cuối của bản cũ và bản mới trên Bàu Sấu 816](figures/axis512-clusters-bausau816.png)
+
+Hình 31. Bàu Sấu 816, cụm sau bước 10, trái là bản cũ, phải là bản mới. Cụm màu nhạt, viền đen; viền đỏ là cụm còn vi phạm hình dạng (bản cũ
+có một cụm ôm vùng trống ở mép đông); nét xám là đường bay (đứt: quãng chuyển); sao là CH (trắng: node đặt cao), nét đen là chuỗi LoRa, nét
+đứt nối thẳng về BS (ô vuông đen). Bản mới cho cụm dạng dải chạy dọc từng lượt bay.
+
+![Hình 32. Đường bay cũ và mới trên Kẻ Gỗ 200](figures/axis512-route-kego200.png)
+
+Hình 32. Kẻ Gỗ 200, bản đồ của các hình 18–27, cách tô như hình 30. Bản đồ này không có dải rộng, nên đường mới khác bản cũ chỉ ở chỗ đi khép
+vòng, chọn điểm đầu và bỏ nhánh thừa; quãng bay giảm từ 45,0 xuống 32,9 km.
+
+![Hình 33. Đường men biên trên 12 bản đồ](figures/axis512-routes-12maps.png)
+
+Hình 33. Đường men biên trên 12 bản đồ, hàng từ trên xuống là Kẻ Gỗ, Algonquin, Bàu Sấu; cột từ trái sang là 100, 200, 400, 816 node/km²; cách
+tô như hình 29 bên phải.
+
+#### Vấn đề còn mở
+
+1. Thùy hẹp cụt vẫn phải bay vào rồi ra (0–10 lần mỗi bản đồ). Muốn bớt thì phải cho cell ở đầu thùy vượt khoảng lệch tối đa một hai chặng, tức
+   mạng mặt đất chuyển tiếp thêm cho các cell đó.
+2. Đường bay ước lượng giờ khép về BS và điểm đầu chọn theo tổng quãng bay. Chọn theo thời điểm phủ 90 % cell có thể cho thứ tự khác.
+3. Bước 8 và 10 vẫn được chuyển cell nằm trên đường bay sang cụm khác, nên có cụm bị tour đi vào hai lần. Có thể thêm luật giữ cell trên đường
+   bay ở cụm của nó.
+4. Cỡ cụm lệch hơn ở 6 bản đồ, đổi lại hình dạng tốt hơn; khoảng lệch ngang trung bình tăng nhẹ.
+5. Khoảng lùi 2 chọn từ phép thử 0, 1, 2 (log `compare-slack2.md`); với khoảng lùi 0 răng cưa mép sinh thêm làn, như bản thử đầu.
+6. Chưa chuyển sang C++ (`wsn-p0/model/p0-axis-logic.cc`); bản C++ vẫn là thân chính có nhánh.
+
+#### Cần bạn quyết
+
+- Có dùng đường men biên làm mặc định cho bước 4–5 và chuyển sang C++ trong `wsn-p0` không.
+- Thùy hẹp cụt: giữ việc bay vào rồi ra, hay cho phép cell ở đầu thùy vượt khoảng lệch tối đa một hai chặng.

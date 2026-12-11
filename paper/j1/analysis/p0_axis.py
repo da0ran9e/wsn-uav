@@ -59,6 +59,20 @@ Steps (each returns its intermediate results, kept in a dict for the step figure
     --repair rounds, each violating cluster takes the single border move (giving a cell to a touching cluster or taking one) that
     most lowers the total violation, keeping both clusters in one piece, the CH cells, the sizes within [--under, --over] x --size
     and the loads within the LoRa capacity. What is left is reported.
+With --route passes (chatlog 512, REVIEW mục 4.12) steps 4-5 are replaced: the axis is an estimate of the flight path, so a trunk
+with branches and lanes flown out and back is replaced by passes along the edge of the networked area:
+  4p wide pieces are the pieces of depth --relay-hops + cells of --cov + 1 or more that go at least one cell deeper; around each the
+    pass region holds the cells down to the depth of its outer ring, which lies --slack cells nearer the edge than the deepest ring
+    still reaching the edge (for the teeth of the edge), but no nearer than one ring reaching the middle allows; a piece too deep
+    for one ring gets inner rings, each reaching the ring outside it and the last the middle. The region is these pieces with the
+    middle axis of step 3; axis cells at a dead end whose cells are all reached by other route cells are peeled. The closed walk
+    along the edge of the region (Moore-neighbour tracing on the lattice) flies along one side of a wide piece and back along the
+    other side (the main axis pushed to one side, a parallel secondary axis on the other), and out and back along an axis line
+    where the area is narrow; a ring around an enclosed hole and the inner rings join it at the two cells nearest each other when
+    they reach cells it does not; cells still beyond the lateral offset get out-and-back lanes as in step 4;
+  5p the walk is started where the whole flight, with the straight legs from the BS to the start and from the end back to the BS,
+    is shortest (every start and both directions are tried); the productive order keeps the first visit of every cell, a cell met
+    again lies on a transit leg, the flight ends at the last new cell; smoothing as in step 5.
 Writes OUT_DIR/<map>-axis.json (summary per step), <map>-axis-clusters.csv (q, r, cluster from 1 in tour order) and
 <map>-axis-ch.csv (per cluster: CH node, its cell, high or not, the cluster it sends to, 0 for the BS, LoRa hops, load, size).
 """
@@ -430,12 +444,26 @@ def step5(c):
                     best, ks, better = v, list(pm), True
             kids[h] = list(ks)
     o = order()
+    legs, flight, curves, f = fly(c, o, lambda u, v: trace(cache[u][1], v)[::-1])
+    c.order, c.legs, c.flight, c.curves = o, legs, flight, curves
+    c.pos = {h: k for k, h in enumerate(o)}
+    c.steps[5] = dict(productive=len(o), transit_hops=f["transit"], start_hops=first, hops=best, flight_hops=len(flight) - 1,
+                      flight_km=round(f["L"] / 1000, 2), productive_km=round((len(o) - 1 - sum(1 for _, t in legs if t)) * c.spacing
+                                                                              / 1000, 2),
+                      transit_km=round(sum(len(p) - 1 for p, t in legs if t) * c.spacing / 1000, 2),
+                      corners=f["corners"], tight=f["tight"], turnarounds=f["turnaround"])
+
+
+def fly(c, o, path_to):
+    """Legs between consecutive cells of a productive order (a transit leg path_to(u, v) where they are not adjacent) and the
+    smoothed flight path: every productive piece and every transit leg simplified and its corners rounded (step 5)."""
+    a = c.a
     legs, transit = [], 0
     for u, v in zip(o, o[1:]):
         if v in nbrs(u):
             legs.append(([u, v], False))
         else:
-            path = trace(cache[u][1], v)[::-1]
+            path = path_to(u, v)
             legs.append((path, True))
             transit += len(path) - 1
     flight = [o[0]] + [h for path, _ in legs for h in path[1:]]
@@ -460,13 +488,7 @@ def step5(c):
         curves.append((np.array(cu), tr))
         L += sum(float(np.linalg.norm(q - p)) for p, q in zip(cu, cu[1:]))
     L += turnaround * math.pi * a.turn
-    c.order, c.legs, c.flight, c.curves = o, legs, flight, curves
-    c.pos = {h: k for k, h in enumerate(o)}
-    c.steps[5] = dict(productive=len(o), transit_hops=transit, start_hops=first, hops=best, flight_hops=len(flight) - 1,
-                      flight_km=round(L / 1000, 2), productive_km=round((len(o) - 1 - sum(1 for _, t in legs if t)) * c.spacing
-                                                                         / 1000, 2),
-                      transit_km=round(sum(len(p) - 1 for p, t in legs if t) * c.spacing / 1000, 2),
-                      corners=corners, tight=tight, turnarounds=turnaround)
+    return legs, flight, curves, dict(transit=transit, L=L, corners=corners, tight=tight, turnaround=turnaround)
 
 
 def douglas_peucker(pts, tol):
@@ -522,6 +544,220 @@ def fillet(pts, r):
             out.append(o + rr * np.array([math.cos(g), math.sin(g)]))
     out.append(pts[-1])
     return out, tight, back
+
+
+def moore(U, s, k0, cap=200000):
+    """Closed walk over the cells of U along one of its boundaries (6-neighbour lattice), from cell s whose neighbour in direction
+    k0 is outside U, on the side of that neighbour: Moore-neighbour tracing, the outside kept on the same hand. A line one cell
+    wide is walked out and back, a fat piece around its edge. Stops when the first move comes again."""
+    def move(p, k):
+        for t in range(1, 7):
+            j = (k + t) % 6
+            g = (p[0] + NB[j][0], p[1] + NB[j][1])
+            if g in U:
+                b = (p[0] + NB[j - 1][0], p[1] + NB[j - 1][1])
+                return g, NB.index((b[0] - g[0], b[1] - g[1]))
+        return None
+    first = move(s, k0)
+    if first is None:
+        return [s]
+    st, cells = first, []
+    for _ in range(cap):
+        cells.append(st[0])
+        st = move(*st)
+        if st == first:
+            return [s] + cells[:-1] if cells[-1] == s else cells
+    raise RuntimeError("boundary walk did not close")
+
+
+def tree_walk(edges, root):
+    """Out-and-back walk over a tree given by its edges, from root back to root."""
+    adj = collections.defaultdict(list)
+    for u, v in edges:
+        adj[u].append(v); adj[v].append(u)
+    out, seen = [], {root}
+
+    def go(h):
+        out.append(h)
+        for g in sorted(adj[h]):
+            if g not in seen:
+                seen.add(g)
+                go(g)
+                out.append(h)
+    go(root)
+    return out
+
+
+def step4p(c):
+    """Pass region and closed route, the variant of step 4 (chatlog 512): where the networked area is wider than one pass covers,
+    a pass runs along each side of it (the main axis pushed to one side, a parallel secondary axis on the other), in place of a
+    trunk through the middle with lanes; narrow parts keep their middle axis line."""
+    a = c.a
+    om = c.offmax = a.relay_hops + int(a.cov // c.spacing)
+    L = om + 1                                      # a pass this deep still reaches the cells at the edge (depth 1)
+    dep = lambda h: c.depth.get(h, 0)  # noqa: E731
+    net = set(c.cells)
+    cgw = lambda h: c.adj[h]  # noqa: E731
+    area_step = lambda h: [g for g in nbrs(h) if g in c.area]  # noqa: E731
+    wides = []
+    for g in sorted(groups(c, {h for h in c.area if dep(h) >= L}), key=min):
+        D = max(dep(h) for h in g)
+        if D <= L or not a.side_passes:             # one pass through the middle reaches both edges
+            continue
+        p = max(1, L - a.slack)                     # side passes nearer the edge than needed, to reach the teeth of the edge,
+        if D <= L + om:                             # but no nearer than one ring reaching the middle allows
+            p = max(p, D - om)
+        rings = [p]
+        while rings[-1] + om < D:                   # inner rings, each reaching the one outside it, the last the middle
+            rings.append(min(rings[-1] + 2 * om + 1, D - om))
+        W, front = set(g), set(g)
+        for _ in range(L - p):
+            front = {x for h in front for x in nbrs(h) if x in c.area and x not in W}
+            W |= front
+        wides.append(dict(core=g, D=D, p=p, rings=rings, cells=W))
+    Wall = set().union(*(w["cells"] for w in wides))
+    U = Wall | set(c.axis)
+    balls = {}
+
+    def ball(h):
+        """Networked cells within the lateral offset of h, in CGW hops."""
+        if h not in balls:
+            d = {h: 0} if h in net else {}
+            todo = collections.deque(d)
+            while todo:
+                x = todo.popleft()
+                if d[x] < om:
+                    for y in c.adj[x]:
+                        if y not in d:
+                            d[y] = d[x] + 1
+                            todo.append(y)
+            balls[h] = set(d)
+        return balls[h]
+
+    def simple(h):
+        ring = [g in U for g in nbrs(h)]
+        return any(ring) and not all(ring) and sum(1 for i in range(6) if ring[i] and not ring[i - 1]) == 1
+
+    route = {h for h in U if any(g not in U for g in nbrs(h))}       # cells the walk will fly over
+    cnt = collections.Counter(x for h in route for x in ball(h))
+    peeled, changed = [], True
+    while changed:                                  # drop axis cells that only duplicate what the side passes reach
+        changed = False
+        for h in sorted(U - Wall, key=lambda h: (dep(h), h)):
+            if h not in U or not simple(h) or any(cnt[x] <= 1 for x in ball(h)):
+                continue
+            U.discard(h)
+            peeled.append(h)
+            if h in route:
+                route.discard(h)
+                cnt.subtract(ball(h))
+            for g in nbrs(h):
+                if g in U and g not in route:
+                    route.add(g)
+                    cnt.update(ball(g))
+            changed = True
+    walk = moore(U, min(U), NB.index((-1, 0)))
+    qs, rs = [h[0] for h in U], [h[1] for h in U]
+    box = {(q, r) for q in range(min(qs) - 1, max(qs) + 2) for r in range(min(rs) - 1, max(rs) + 2)}
+    holes = [g for g in groups_on(box - U, lambda h: [x for x in nbrs(h) if x in box and x not in U])
+             if all(x in box for h in g for x in nbrs(h))]
+    def join(walk, Q):
+        """The walk with the closed walk Q spliced in at the two cells nearest each other, or None when Q reaches no networked
+        cell beyond the lateral offset of the walk."""
+        off = bfs(sorted(h for h in set(walk) if h in net), cgw)[0]
+        if all(off.get(x, math.inf) <= om for q in Q for x in ball(q)):
+            return None
+        d, par = bfs(sorted(set(walk)), area_step)
+        y = min(Q, key=lambda h: (d.get(h, math.inf), h))
+        x = trace(par, y)[-1]
+        i, j = walk.index(x), Q.index(y)
+        return walk[:i + 1] + Q[j:] + Q[:j] + walk[i:]
+    rings = []
+    for hole in sorted(holes, key=min):             # a ring of side passes around an enclosed hole
+        rim = {x for h in hole for x in nbrs(h) if x in U}
+        if rim <= set(walk):
+            continue
+        s2 = min(rim - set(walk))
+        Q = moore(U, s2, next(k for k in range(6) if (s2[0] + NB[k][0], s2[1] + NB[k][1]) in hole))
+        nw = join(walk, Q)
+        if nw is not None:
+            walk = nw
+            rings.append(len(Q))
+    inner = []
+    for w in wides:                                 # inner rings of a piece too wide for one ring, outermost first
+        for p in w["rings"][1:]:
+            for g in sorted(groups(c, {h for h in w["core"] if dep(h) >= p}), key=min):
+                Q = moore(g, min(g), NB.index((-1, 0)))
+                nw = join(walk, Q)
+                if nw is not None:
+                    walk = nw
+                    inner.append(Q)
+    off_before = bfs(sorted(h for h in set(walk) if h in net), cgw)[0]
+    lanes = []
+    while len(lanes) < 20:                          # what the passes still miss: out-and-back lanes, as step 4
+        off, par = bfs(sorted(h for h in set(walk) if h in net), cgw)
+        beyond = {h for h in net if off.get(h, math.inf) > om}
+        if not beyond:
+            break
+        piece = max(groups_on(beyond, lambda h: [g for g in c.adj[h] if g in beyond]), key=lambda g: (len(g), min(g)))
+        inside = lambda h: [g for g in c.adj[h] if g in piece]  # noqa: E731
+        e0 = min(piece, key=lambda h: (off[h], h))
+        dd, _ = bfs([e0], inside)
+        A2 = max(piece, key=lambda h: (dd[h], h))
+        dd, pp = bfs([A2], inside)
+        lane = trace(pp, max(piece, key=lambda h: (dd[h], h)))
+        join = min(lane, key=lambda h: (off[h], h))
+        link = trace(par, join)                     # join ... a cell of the walk
+        sub = tree_walk(list(zip(lane, lane[1:])) + list(zip(link, link[1:])), link[-1])
+        i = walk.index(link[-1])
+        walk = walk[:i] + sub + walk[i + 1:]
+        lanes.append(dict(lane=lane, link=link[1:-1]))
+    c.off_before, c.off = off_before, bfs(sorted(h for h in set(walk) if h in net), cgw)[0]
+    c.wides, c.U, c.peeled, c.walk, c.lanes, c.full, c.inner = wides, U, peeled, walk, lanes, set(walk), inner
+    c.steps[4] = dict(route="passes", offmax=om, pass_depth=L, wide=len(wides),
+                      wide_pieces=[dict(D=w["D"], rings=w["rings"], cells=len(w["cells"])) for w in wides],
+                      region=len(U), peeled=len(peeled), walk=len(walk), hole_rings=rings, inner_rings=[len(Q) for Q in inner],
+                      beyond_before=sum(off_before.get(h, math.inf) > om for h in net),
+                      lanes=len(lanes), lane_cells=sum(len(L_["lane"]) + len(L_["link"]) for L_ in lanes),
+                      max_offset=max(c.off.get(h, -1) for h in net))
+
+
+def step5p(c):
+    """Route of the variant (chatlog 512): the closed walk of step 4p, started where the whole flight from the BS and back is
+    shortest; the productive order keeps the first visit of every cell, a cell met again lies on a transit leg, and the flight
+    ends at the last new cell and goes straight back to the BS."""
+    area_step = lambda h: [g for g in nbrs(h) if g in c.area]  # noqa: E731
+    cache = {}
+
+    def from_(u):
+        if u not in cache:
+            cache[u] = bfs([u], area_step)
+        return cache[u]
+    bsd = {h: float(np.linalg.norm(np.array(centre(h, c.R)) - c.bs)) for h in c.full}
+    best = None
+    for rev in (False, True):
+        w = c.walk[::-1] if rev else c.walk
+        for r in range(len(w)):
+            seen, o = set(), []
+            for h in w[r:] + w[:r]:
+                if h not in seen:
+                    seen.add(h)
+                    o.append(h)
+            hops = sum(1 if v in nbrs(u) else from_(u)[0][v] for u, v in zip(o, o[1:]))
+            key = (round(hops * c.spacing + bsd[o[0]] + bsd[o[-1]], 3), rev, r)
+            if best is None or key < best[0]:
+                best = (key, o)
+    o = best[1]
+    legs, flight, curves, f = fly(c, o, lambda u, v: trace(from_(u)[1], v)[::-1])
+    c.order, c.legs, c.flight, c.curves = o, legs, flight, curves
+    c.pos = {h: k for k, h in enumerate(o)}
+    c.bs_legs = (bsd[o[0]], bsd[o[-1]])
+    c.steps[5] = dict(productive=len(o), transit_hops=f["transit"], flight_hops=len(flight) - 1, flight_km=round(f["L"] / 1000, 2),
+                      productive_km=round((len(o) - 1 - sum(1 for _, t in legs if t)) * c.spacing / 1000, 2),
+                      transit_km=round(sum(len(p) - 1 for p, t in legs if t) * c.spacing / 1000, 2),
+                      corners=f["corners"], tight=f["tight"], turnarounds=f["turnaround"],
+                      bs_in_km=round(c.bs_legs[0] / 1000, 2), bs_out_km=round(c.bs_legs[1] / 1000, 2),
+                      reversed=best[0][1], start=best[0][2])
 
 
 def step6(c):
@@ -991,7 +1227,8 @@ def groups_on(cells, step):
 
 def run(cells_dir, map_dir, m, a, upto=10):
     c = Ctx(cells_dir, map_dir, m, a)
-    for k, f in ((1, step1), (2, step2), (3, step3), (4, step4), (5, step5), (6, step6), (7, step7), (8, step8), (9, step9),
+    s4, s5 = (step4p, step5p) if getattr(a, "route", "trunk") == "passes" else (step4, step5)
+    for k, f in ((1, step1), (2, step2), (3, step3), (4, s4), (5, s5), (6, step6), (7, step7), (8, step8), (9, step9),
                  (10, step10)):
         if k <= upto:
             f(c)
@@ -1028,6 +1265,10 @@ def args(argv=None):
     ap.add_argument("--under", type=float, default=0.5, help="the local repair keeps clusters at least this x --size")
     ap.add_argument("--hull", type=float, default=0.65, help="area over convex hull below this: the cluster wraps an empty area")
     ap.add_argument("--repair", type=int, default=3, help="rounds of local repair")
+    ap.add_argument("--slack", type=int, default=2, help="--route passes: side passes this many cells nearer the edge than needed")
+    ap.add_argument("--side-passes", type=int, default=1, help="--route passes: 0 keeps the axis through wide pieces (ablation)")
+    ap.add_argument("--route", choices=("trunk", "passes"), default="trunk",
+                    help="steps 4-5: trunk with branches and lanes, or side passes on a closed route (chatlog 512)")
     return ap.parse_args(argv)
 
 

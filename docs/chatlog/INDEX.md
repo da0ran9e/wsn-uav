@@ -518,3 +518,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 510 | 2026-12-10 | câu hỏi · phát biểu bằng lời bài toán của từng thuật toán | [2026-12](2026-12.md) |
 | 511 | 2026-12-10 | câu hỏi · phát biểu formal bài toán của thuật toán 2 và 3 | [2026-12](2026-12.md) |
 | 512 | 2026-12-11 | yêu cầu · chia cụm theo trục: rẽ nhánh khỏi trục không hợp với vai trò ước lượng đường bay; đoạn rộng thì ép trục chính sang một bên, dựng trục phụ song song | [2026-12](2026-12.md) |
+| 513 | 2026-12-12 | yêu cầu · đường bay giả định còn gấp khúc; làm mịn ranh giới đất liền của miền trước khi giả định đường bay | [2026-12](2026-12.md) |

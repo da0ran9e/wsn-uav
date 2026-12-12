@@ -1,0 +1,2161 @@
+{
+ "pl-kego-100-disc": {
+  "s1.0": {
+   "flight_km": 13.94,
+   "bs_km": 9.51,
+   "total_km": 23.45,
+   "transit_km": 1.06,
+   "transit_pieces": 1,
+   "turnarounds": 1,
+   "sharp": 32,
+   "turn_deg_per_km": 82.6,
+   "reversals": 1,
+   "offset_max": 4,
+   "offset_mean": 1.32,
+   "beyond": 1,
+   "t90_min": 6.5,
+   "clusters": 11,
+   "size_cv": 0.188,
+   "viol_left": 5,
+   "left": {
+    "short": 2,
+    "narrow": 0,
+    "hollow": 1,
+    "far": 2
+   },
+   "hull_min": 0.643,
+   "max_hops": 2,
+   "entries_max": 2,
+   "secs": 0.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 494,
+    "wide": 0,
+    "wide_pieces": [],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 318,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 2,
+    "lanes": 1,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 4
+   }
+  },
+  "s1.5": {
+   "flight_km": 12.81,
+   "bs_km": 5.98,
+   "total_km": 18.79,
+   "transit_km": 2.25,
+   "transit_pieces": 4,
+   "turnarounds": 1,
+   "sharp": 19,
+   "turn_deg_per_km": 81.0,
+   "reversals": 1,
+   "offset_max": 4,
+   "offset_mean": 1.34,
+   "beyond": 2,
+   "t90_min": 5.3,
+   "clusters": 11,
+   "size_cv": 0.055,
+   "viol_left": 6,
+   "left": {
+    "short": 2,
+    "narrow": 0,
+    "hollow": 1,
+    "far": 3
+   },
+   "hull_min": 0.558,
+   "max_hops": 2,
+   "entries_max": 1,
+   "secs": 0.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 740,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1856,
+      "rings": [
+       740
+      ],
+      "pixels": 60
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 229,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 2,
+    "max_offset": 4,
+    "outside_smoothed": 14
+   }
+  },
+  "s2.0": {
+   "flight_km": 22.47,
+   "bs_km": 3.39,
+   "total_km": 25.86,
+   "transit_km": 4.4,
+   "transit_pieces": 6,
+   "turnarounds": 2,
+   "sharp": 45,
+   "turn_deg_per_km": 83.9,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 1.12,
+   "beyond": 1,
+   "t90_min": 7.4,
+   "clusters": 12,
+   "size_cv": 0.224,
+   "viol_left": 2,
+   "left": {
+    "short": 1,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.66,
+   "max_hops": 3,
+   "entries_max": 2,
+   "secs": 0.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 987,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2205,
+      "rings": [
+       740
+      ],
+      "pixels": 335
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 308,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 6,
+    "lanes": 2,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 26
+   }
+  }
+ },
+ "pl-kego-200-disc": {
+  "s1.0": {
+   "flight_km": 34.41,
+   "bs_km": 6.76,
+   "total_km": 41.17,
+   "transit_km": 5.94,
+   "transit_pieces": 12,
+   "turnarounds": 2,
+   "sharp": 32,
+   "turn_deg_per_km": 98.7,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 0.84,
+   "beyond": 2,
+   "t90_min": 11.8,
+   "clusters": 13,
+   "size_cv": 0.211,
+   "viol_left": 1,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.654,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 0.7,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 346,
+    "wide": 2,
+    "wide_pieces": [
+     {
+      "Dmax": 1213,
+      "rings": [
+       520
+      ],
+      "pixels": 1
+     },
+     {
+      "Dmax": 1386,
+      "rings": [
+       520
+      ],
+      "pixels": 156
+     }
+    ],
+    "skeleton_pruned": 2,
+    "peeled": 10,
+    "bridges": 0,
+    "walk": 811,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 8,
+    "lanes": 4,
+    "beyond_offset": 2,
+    "max_offset": 4,
+    "outside_smoothed": 8
+   }
+  },
+  "s1.5": {
+   "flight_km": 28.3,
+   "bs_km": 2.11,
+   "total_km": 30.41,
+   "transit_km": 6.1,
+   "transit_pieces": 11,
+   "turnarounds": 2,
+   "sharp": 21,
+   "turn_deg_per_km": 75.9,
+   "reversals": 2,
+   "offset_max": 3,
+   "offset_mean": 0.99,
+   "beyond": 0,
+   "t90_min": 7.3,
+   "clusters": 13,
+   "size_cv": 0.152,
+   "viol_left": 0,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 0
+   },
+   "hull_min": 0.653,
+   "max_hops": 3,
+   "entries_max": 1,
+   "secs": 0.5,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 520,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1473,
+      "rings": [
+       520
+      ],
+      "pixels": 657
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 584,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 15,
+    "lanes": 2,
+    "beyond_offset": 0,
+    "max_offset": 3,
+    "outside_smoothed": 23
+   }
+  },
+  "s2.0": {
+   "flight_km": 26.11,
+   "bs_km": 3.48,
+   "total_km": 29.59,
+   "transit_km": 5.23,
+   "transit_pieces": 10,
+   "turnarounds": 2,
+   "sharp": 19,
+   "turn_deg_per_km": 80.5,
+   "reversals": 2,
+   "offset_max": 3,
+   "offset_mean": 0.96,
+   "beyond": 0,
+   "t90_min": 8.0,
+   "clusters": 15,
+   "size_cv": 0.317,
+   "viol_left": 1,
+   "left": {
+    "short": 1,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 0
+   },
+   "hull_min": 0.691,
+   "max_hops": 3,
+   "entries_max": 1,
+   "secs": 0.9,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 693,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1701,
+      "rings": [
+       520
+      ],
+      "pixels": 1725
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 541,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 9,
+    "lanes": 2,
+    "beyond_offset": 0,
+    "max_offset": 3,
+    "outside_smoothed": 28
+   }
+  }
+ },
+ "pl-kego-400-disc": {
+  "s1.0": {
+   "flight_km": 26.56,
+   "bs_km": 3.3,
+   "total_km": 29.86,
+   "transit_km": 2.15,
+   "transit_pieces": 10,
+   "turnarounds": 1,
+   "sharp": 12,
+   "turn_deg_per_km": 85.5,
+   "reversals": 1,
+   "offset_max": 4,
+   "offset_mean": 1.12,
+   "beyond": 1,
+   "t90_min": 9.1,
+   "clusters": 13,
+   "size_cv": 0.148,
+   "viol_left": 1,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.723,
+   "max_hops": 5,
+   "entries_max": 1,
+   "secs": 1.3,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 242,
+    "wide": 6,
+    "wide_pieces": [
+     {
+      "Dmax": 1118,
+      "rings": [
+       364
+      ],
+      "pixels": 784
+     },
+     {
+      "Dmax": 854,
+      "rings": [
+       364
+      ],
+      "pixels": 1
+     },
+     {
+      "Dmax": 849,
+      "rings": [
+       364
+      ],
+      "pixels": 2
+     },
+     {
+      "Dmax": 1115,
+      "rings": [
+       364
+      ],
+      "pixels": 1053
+     },
+     {
+      "Dmax": 900,
+      "rings": [
+       364
+      ],
+      "pixels": 22
+     },
+     {
+      "Dmax": 1334,
+      "rings": [
+       485
+      ],
+      "pixels": 1847
+     }
+    ],
+    "skeleton_pruned": 155,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 822,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 18
+   }
+  },
+  "s1.5": {
+   "flight_km": 31.02,
+   "bs_km": 3.7,
+   "total_km": 34.72,
+   "transit_km": 4.53,
+   "transit_pieces": 15,
+   "turnarounds": 2,
+   "sharp": 12,
+   "turn_deg_per_km": 83.0,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 1.1,
+   "beyond": 3,
+   "t90_min": 10.4,
+   "clusters": 12,
+   "size_cv": 0.138,
+   "viol_left": 2,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 2
+   },
+   "hull_min": 0.667,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 1.6,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 364,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1365,
+      "rings": [
+       517
+      ],
+      "pixels": 5080
+     }
+    ],
+    "skeleton_pruned": 163,
+    "peeled": 3,
+    "bridges": 0,
+    "walk": 902,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 5,
+    "lanes": 2,
+    "beyond_offset": 3,
+    "max_offset": 4,
+    "outside_smoothed": 31
+   }
+  },
+  "s2.0": {
+   "flight_km": 35.02,
+   "bs_km": 3.86,
+   "total_km": 38.88,
+   "transit_km": 7.09,
+   "transit_pieces": 25,
+   "turnarounds": 4,
+   "sharp": 14,
+   "turn_deg_per_km": 97.4,
+   "reversals": 4,
+   "offset_max": 4,
+   "offset_mean": 1.14,
+   "beyond": 5,
+   "t90_min": 11.4,
+   "clusters": 12,
+   "size_cv": 0.145,
+   "viol_left": 3,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 3
+   },
+   "hull_min": 0.68,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 2.0,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 485,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1419,
+      "rings": [
+       570
+      ],
+      "pixels": 6721
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 978,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 7,
+    "lanes": 4,
+    "beyond_offset": 5,
+    "max_offset": 4,
+    "outside_smoothed": 44
+   }
+  }
+ },
+ "pl-kego-816-disc": {
+  "s1.0": {
+   "flight_km": 30.81,
+   "bs_km": 3.31,
+   "total_km": 34.12,
+   "transit_km": 4.0,
+   "transit_pieces": 13,
+   "turnarounds": 3,
+   "sharp": 12,
+   "turn_deg_per_km": 92.5,
+   "reversals": 3,
+   "offset_max": 5,
+   "offset_mean": 1.44,
+   "beyond": 3,
+   "t90_min": 10.2,
+   "clusters": 11,
+   "size_cv": 0.138,
+   "viol_left": 3,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 3
+   },
+   "hull_min": 0.709,
+   "max_hops": 4,
+   "entries_max": 2,
+   "secs": 3.8,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 182,
+    "wide": 4,
+    "wide_pieces": [
+     {
+      "Dmax": 1111,
+      "rings": [
+       455
+      ],
+      "pixels": 1407
+     },
+     {
+      "Dmax": 1080,
+      "rings": [
+       455
+      ],
+      "pixels": 1972
+     },
+     {
+      "Dmax": 905,
+      "rings": [
+       455
+      ],
+      "pixels": 101
+     },
+     {
+      "Dmax": 1319,
+      "rings": [
+       500
+      ],
+      "pixels": 3436
+     }
+    ],
+    "skeleton_pruned": 184,
+    "peeled": 8,
+    "bridges": 0,
+    "walk": 1225,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 3,
+    "max_offset": 5,
+    "outside_smoothed": 24
+   }
+  },
+  "s1.5": {
+   "flight_km": 36.85,
+   "bs_km": 3.43,
+   "total_km": 40.28,
+   "transit_km": 5.7,
+   "transit_pieces": 19,
+   "turnarounds": 4,
+   "sharp": 15,
+   "turn_deg_per_km": 98.5,
+   "reversals": 4,
+   "offset_max": 5,
+   "offset_mean": 1.34,
+   "beyond": 3,
+   "t90_min": 12.2,
+   "clusters": 13,
+   "size_cv": 0.211,
+   "viol_left": 3,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 3
+   },
+   "hull_min": 0.665,
+   "max_hops": 4,
+   "entries_max": 3,
+   "secs": 4.1,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 273,
+    "wide": 2,
+    "wide_pieces": [
+     {
+      "Dmax": 1334,
+      "rings": [
+       516
+      ],
+      "pixels": 8912
+     },
+     {
+      "Dmax": 927,
+      "rings": [
+       455
+      ],
+      "pixels": 170
+     }
+    ],
+    "skeleton_pruned": 189,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 1410,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 5,
+    "lanes": 3,
+    "beyond_offset": 3,
+    "max_offset": 5,
+    "outside_smoothed": 47
+   }
+  },
+  "s2.0": {
+   "flight_km": 38.95,
+   "bs_km": 3.51,
+   "total_km": 42.46,
+   "transit_km": 6.94,
+   "transit_pieces": 22,
+   "turnarounds": 5,
+   "sharp": 18,
+   "turn_deg_per_km": 99.7,
+   "reversals": 5,
+   "offset_max": 5,
+   "offset_mean": 1.39,
+   "beyond": 5,
+   "t90_min": 12.7,
+   "clusters": 13,
+   "size_cv": 0.184,
+   "viol_left": 3,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 3
+   },
+   "hull_min": 0.731,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 4.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 364,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1348,
+      "rings": [
+       530
+      ],
+      "pixels": 10607
+     }
+    ],
+    "skeleton_pruned": 187,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 1454,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 7,
+    "lanes": 4,
+    "beyond_offset": 5,
+    "max_offset": 5,
+    "outside_smoothed": 64
+   }
+  }
+ },
+ "pl-algonquin-100-disc": {
+  "s1.0": {
+   "flight_km": 14.61,
+   "bs_km": 7.14,
+   "total_km": 21.75,
+   "transit_km": 1.89,
+   "transit_pieces": 3,
+   "turnarounds": 2,
+   "sharp": 15,
+   "turn_deg_per_km": 89.8,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 1.26,
+   "beyond": 1,
+   "t90_min": 5.3,
+   "clusters": 12,
+   "size_cv": 0.205,
+   "viol_left": 3,
+   "left": {
+    "short": 2,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.667,
+   "max_hops": 4,
+   "entries_max": 2,
+   "secs": 0.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 494,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1983,
+      "rings": [
+       740
+      ],
+      "pixels": 116
+     }
+    ],
+    "skeleton_pruned": 9,
+    "peeled": 15,
+    "bridges": 0,
+    "walk": 249,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 11
+   }
+  },
+  "s1.5": {
+   "flight_km": 16.82,
+   "bs_km": 7.23,
+   "total_km": 24.05,
+   "transit_km": 1.94,
+   "transit_pieces": 4,
+   "turnarounds": 1,
+   "sharp": 22,
+   "turn_deg_per_km": 67.6,
+   "reversals": 1,
+   "offset_max": 3,
+   "offset_mean": 1.12,
+   "beyond": 0,
+   "t90_min": 6.1,
+   "clusters": 12,
+   "size_cv": 0.159,
+   "viol_left": 1,
+   "left": {
+    "short": 1,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 0
+   },
+   "hull_min": 0.698,
+   "max_hops": 4,
+   "entries_max": 2,
+   "secs": 0.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 740,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2123,
+      "rings": [
+       740
+      ],
+      "pixels": 262
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 266,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 10,
+    "lanes": 1,
+    "beyond_offset": 0,
+    "max_offset": 3,
+    "outside_smoothed": 22
+   }
+  },
+  "s2.0": {
+   "flight_km": 15.76,
+   "bs_km": 6.72,
+   "total_km": 22.48,
+   "transit_km": 1.32,
+   "transit_pieces": 2,
+   "turnarounds": 1,
+   "sharp": 30,
+   "turn_deg_per_km": 72.2,
+   "reversals": 1,
+   "offset_max": 4,
+   "offset_mean": 1.24,
+   "beyond": 2,
+   "t90_min": 6.0,
+   "clusters": 10,
+   "size_cv": 0.218,
+   "viol_left": 1,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.696,
+   "max_hops": 5,
+   "entries_max": 2,
+   "secs": 0.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 987,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2202,
+      "rings": [
+       740
+      ],
+      "pixels": 378
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 229,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 9,
+    "lanes": 1,
+    "beyond_offset": 2,
+    "max_offset": 4,
+    "outside_smoothed": 30
+   }
+  }
+ },
+ "pl-algonquin-200-disc": {
+  "s1.0": {
+   "flight_km": 26.05,
+   "bs_km": 7.58,
+   "total_km": 33.63,
+   "transit_km": 5.94,
+   "transit_pieces": 8,
+   "turnarounds": 2,
+   "sharp": 16,
+   "turn_deg_per_km": 81.0,
+   "reversals": 2,
+   "offset_max": 3,
+   "offset_mean": 1.06,
+   "beyond": 0,
+   "t90_min": 9.0,
+   "clusters": 12,
+   "size_cv": 0.1,
+   "viol_left": 0,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 0
+   },
+   "hull_min": 0.692,
+   "max_hops": 5,
+   "entries_max": 1,
+   "secs": 0.4,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 346,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1689,
+      "rings": [
+       520
+      ],
+      "pixels": 831
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 619,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 2,
+    "lanes": 1,
+    "beyond_offset": 0,
+    "max_offset": 3,
+    "outside_smoothed": 12
+   }
+  },
+  "s1.5": {
+   "flight_km": 20.54,
+   "bs_km": 6.26,
+   "total_km": 26.8,
+   "transit_km": 3.85,
+   "transit_pieces": 8,
+   "turnarounds": 2,
+   "sharp": 11,
+   "turn_deg_per_km": 82.1,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 1.37,
+   "beyond": 4,
+   "t90_min": 7.1,
+   "clusters": 11,
+   "size_cv": 0.157,
+   "viol_left": 3,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 3
+   },
+   "hull_min": 0.709,
+   "max_hops": 5,
+   "entries_max": 2,
+   "secs": 0.4,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 520,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1996,
+      "rings": [
+       784
+      ],
+      "pixels": 2489
+     }
+    ],
+    "skeleton_pruned": 10,
+    "peeled": 4,
+    "bridges": 0,
+    "walk": 447,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 19,
+    "lanes": 1,
+    "beyond_offset": 4,
+    "max_offset": 4,
+    "outside_smoothed": 28
+   }
+  },
+  "s2.0": {
+   "flight_km": 29.26,
+   "bs_km": 4.79,
+   "total_km": 34.05,
+   "transit_km": 5.89,
+   "transit_pieces": 21,
+   "turnarounds": 5,
+   "sharp": 28,
+   "turn_deg_per_km": 93.6,
+   "reversals": 5,
+   "offset_max": 4,
+   "offset_mean": 1.23,
+   "beyond": 9,
+   "t90_min": 8.9,
+   "clusters": 12,
+   "size_cv": 0.248,
+   "viol_left": 6,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 1,
+    "far": 5
+   },
+   "hull_min": 0.543,
+   "max_hops": 5,
+   "entries_max": 4,
+   "secs": 0.6,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 693,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2124,
+      "rings": [
+       911
+      ],
+      "pixels": 2892
+     }
+    ],
+    "skeleton_pruned": 50,
+    "peeled": 6,
+    "bridges": 0,
+    "walk": 558,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 33,
+    "lanes": 3,
+    "beyond_offset": 9,
+    "max_offset": 4,
+    "outside_smoothed": 47
+   }
+  }
+ },
+ "pl-algonquin-400-disc": {
+  "s1.0": {
+   "flight_km": 35.03,
+   "bs_km": 4.54,
+   "total_km": 39.57,
+   "transit_km": 6.64,
+   "transit_pieces": 13,
+   "turnarounds": 5,
+   "sharp": 23,
+   "turn_deg_per_km": 110.1,
+   "reversals": 5,
+   "offset_max": 4,
+   "offset_mean": 1.17,
+   "beyond": 5,
+   "t90_min": 9.9,
+   "clusters": 14,
+   "size_cv": 0.285,
+   "viol_left": 5,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 1,
+    "far": 4
+   },
+   "hull_min": 0.535,
+   "max_hops": 4,
+   "entries_max": 3,
+   "secs": 1.8,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 242,
+    "wide": 2,
+    "wide_pieces": [
+     {
+      "Dmax": 982,
+      "rings": [
+       364
+      ],
+      "pixels": 177
+     },
+     {
+      "Dmax": 1505,
+      "rings": [
+       656
+      ],
+      "pixels": 4138
+     }
+    ],
+    "skeleton_pruned": 47,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 1027,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 5,
+    "lanes": 2,
+    "beyond_offset": 5,
+    "max_offset": 4,
+    "outside_smoothed": 17
+   }
+  },
+  "s1.5": {
+   "flight_km": 37.63,
+   "bs_km": 5.22,
+   "total_km": 42.85,
+   "transit_km": 6.54,
+   "transit_pieces": 18,
+   "turnarounds": 2,
+   "sharp": 19,
+   "turn_deg_per_km": 88.6,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 0.99,
+   "beyond": 5,
+   "t90_min": 12.9,
+   "clusters": 13,
+   "size_cv": 0.167,
+   "viol_left": 2,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 2
+   },
+   "hull_min": 0.652,
+   "max_hops": 4,
+   "entries_max": 2,
+   "secs": 2.0,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 364,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1713,
+      "rings": [
+       364,
+       864
+      ],
+      "pixels": 6717
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 5,
+    "bridges": 0,
+    "walk": 1097,
+    "hole_rings": [],
+    "inner_rings": [
+     4986
+    ],
+    "beyond_before": 4,
+    "lanes": 1,
+    "beyond_offset": 5,
+    "max_offset": 4,
+    "outside_smoothed": 38
+   }
+  },
+  "s2.0": {
+   "flight_km": 38.23,
+   "bs_km": 5.22,
+   "total_km": 43.45,
+   "transit_km": 5.82,
+   "transit_pieces": 19,
+   "turnarounds": 2,
+   "sharp": 17,
+   "turn_deg_per_km": 86.8,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 0.91,
+   "beyond": 2,
+   "t90_min": 12.1,
+   "clusters": 12,
+   "size_cv": 0.304,
+   "viol_left": 2,
+   "left": {
+    "short": 1,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.65,
+   "max_hops": 5,
+   "entries_max": 4,
+   "secs": 2.2,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 485,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1938,
+      "rings": [
+       364,
+       1090
+      ],
+      "pixels": 9981
+     }
+    ],
+    "skeleton_pruned": 277,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 1082,
+    "hole_rings": [],
+    "inner_rings": [
+     5751
+    ],
+    "beyond_before": 4,
+    "lanes": 2,
+    "beyond_offset": 2,
+    "max_offset": 4,
+    "outside_smoothed": 53
+   }
+  }
+ },
+ "pl-algonquin-816-disc": {
+  "s1.0": {
+   "flight_km": 34.11,
+   "bs_km": 5.07,
+   "total_km": 39.18,
+   "transit_km": 6.0,
+   "transit_pieces": 10,
+   "turnarounds": 4,
+   "sharp": 15,
+   "turn_deg_per_km": 99.8,
+   "reversals": 4,
+   "offset_max": 5,
+   "offset_mean": 1.53,
+   "beyond": 4,
+   "t90_min": 11.1,
+   "clusters": 13,
+   "size_cv": 0.111,
+   "viol_left": 4,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 4
+   },
+   "hull_min": 0.652,
+   "max_hops": 4,
+   "entries_max": 2,
+   "secs": 4.0,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 182,
+    "wide": 4,
+    "wide_pieces": [
+     {
+      "Dmax": 1416,
+      "rings": [
+       598
+      ],
+      "pixels": 6986
+     },
+     {
+      "Dmax": 909,
+      "rings": [
+       455
+      ],
+      "pixels": 218
+     },
+     {
+      "Dmax": 822,
+      "rings": [
+       455
+      ],
+      "pixels": 2
+     },
+     {
+      "Dmax": 834,
+      "rings": [
+       455
+      ],
+      "pixels": 16
+     }
+    ],
+    "skeleton_pruned": 58,
+    "peeled": 13,
+    "bridges": 0,
+    "walk": 1326,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 5,
+    "lanes": 1,
+    "beyond_offset": 4,
+    "max_offset": 5,
+    "outside_smoothed": 18
+   }
+  },
+  "s1.5": {
+   "flight_km": 37.23,
+   "bs_km": 9.23,
+   "total_km": 46.46,
+   "transit_km": 6.46,
+   "transit_pieces": 18,
+   "turnarounds": 6,
+   "sharp": 21,
+   "turn_deg_per_km": 105.2,
+   "reversals": 6,
+   "offset_max": 5,
+   "offset_mean": 1.59,
+   "beyond": 11,
+   "t90_min": 12.8,
+   "clusters": 15,
+   "size_cv": 0.42,
+   "viol_left": 8,
+   "left": {
+    "short": 2,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 6
+   },
+   "hull_min": 0.651,
+   "max_hops": 5,
+   "entries_max": 3,
+   "secs": 4.9,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 273,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1534,
+      "rings": [
+       716
+      ],
+      "pixels": 9656
+     }
+    ],
+    "skeleton_pruned": 72,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 1552,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 9,
+    "lanes": 3,
+    "beyond_offset": 11,
+    "max_offset": 5,
+    "outside_smoothed": 46
+   }
+  },
+  "s2.0": {
+   "flight_km": 37.15,
+   "bs_km": 6.31,
+   "total_km": 43.46,
+   "transit_km": 6.28,
+   "transit_pieces": 15,
+   "turnarounds": 2,
+   "sharp": 28,
+   "turn_deg_per_km": 92.8,
+   "reversals": 2,
+   "offset_max": 5,
+   "offset_mean": 1.41,
+   "beyond": 11,
+   "t90_min": 13.3,
+   "clusters": 13,
+   "size_cv": 0.156,
+   "viol_left": 5,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 5
+   },
+   "hull_min": 0.656,
+   "max_hops": 4,
+   "entries_max": 3,
+   "secs": 5.1,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 364,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 1735,
+      "rings": [
+       455,
+       917
+      ],
+      "pixels": 13535
+     }
+    ],
+    "skeleton_pruned": 50,
+    "peeled": 3,
+    "bridges": 0,
+    "walk": 1510,
+    "hole_rings": [
+     176
+    ],
+    "inner_rings": [
+     7901
+    ],
+    "beyond_before": 13,
+    "lanes": 1,
+    "beyond_offset": 11,
+    "max_offset": 5,
+    "outside_smoothed": 65
+   }
+  }
+ },
+ "pl-bausau-100-disc": {
+  "s1.0": {
+   "flight_km": 11.56,
+   "bs_km": 4.72,
+   "total_km": 16.28,
+   "transit_km": 0.46,
+   "transit_pieces": 1,
+   "turnarounds": 0,
+   "sharp": 8,
+   "turn_deg_per_km": 65.4,
+   "reversals": 0,
+   "offset_max": 4,
+   "offset_mean": 1.09,
+   "beyond": 1,
+   "t90_min": 4.6,
+   "clusters": 11,
+   "size_cv": 0.103,
+   "viol_left": 2,
+   "left": {
+    "short": 1,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.667,
+   "max_hops": 5,
+   "entries_max": 2,
+   "secs": 0.1,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 494,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2131,
+      "rings": [
+       740
+      ],
+      "pixels": 370
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 182,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 7
+   }
+  },
+  "s1.5": {
+   "flight_km": 11.65,
+   "bs_km": 4.6,
+   "total_km": 16.25,
+   "transit_km": 0.17,
+   "transit_pieces": 1,
+   "turnarounds": 0,
+   "sharp": 3,
+   "turn_deg_per_km": 50.4,
+   "reversals": 0,
+   "offset_max": 4,
+   "offset_mean": 1.09,
+   "beyond": 1,
+   "t90_min": 4.5,
+   "clusters": 12,
+   "size_cv": 0.127,
+   "viol_left": 2,
+   "left": {
+    "short": 1,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.684,
+   "max_hops": 5,
+   "entries_max": 1,
+   "secs": 0.1,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 740,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2167,
+      "rings": [
+       740
+      ],
+      "pixels": 420
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 177,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 11
+   }
+  },
+  "s2.0": {
+   "flight_km": 11.32,
+   "bs_km": 4.6,
+   "total_km": 15.92,
+   "transit_km": 0.0,
+   "transit_pieces": 0,
+   "turnarounds": 0,
+   "sharp": 6,
+   "turn_deg_per_km": 49.0,
+   "reversals": 0,
+   "offset_max": 4,
+   "offset_mean": 1.18,
+   "beyond": 1,
+   "t90_min": 4.3,
+   "clusters": 12,
+   "size_cv": 0.139,
+   "viol_left": 3,
+   "left": {
+    "short": 2,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.673,
+   "max_hops": 5,
+   "entries_max": 1,
+   "secs": 0.1,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1728,
+    "grid_m": 61.7,
+    "smooth_m": 987,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2167,
+      "rings": [
+       740
+      ],
+      "pixels": 402
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 171,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 20
+   }
+  }
+ },
+ "pl-bausau-200-disc": {
+  "s1.0": {
+   "flight_km": 18.67,
+   "bs_km": 4.1,
+   "total_km": 22.77,
+   "transit_km": 2.01,
+   "transit_pieces": 8,
+   "turnarounds": 2,
+   "sharp": 17,
+   "turn_deg_per_km": 82.1,
+   "reversals": 2,
+   "offset_max": 4,
+   "offset_mean": 1.22,
+   "beyond": 2,
+   "t90_min": 5.7,
+   "clusters": 12,
+   "size_cv": 0.101,
+   "viol_left": 2,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 2
+   },
+   "hull_min": 0.663,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 0.4,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 346,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2111,
+      "rings": [
+       899
+      ],
+      "pixels": 2993
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 374,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 2,
+    "lanes": 1,
+    "beyond_offset": 2,
+    "max_offset": 4,
+    "outside_smoothed": 10
+   }
+  },
+  "s1.5": {
+   "flight_km": 16.18,
+   "bs_km": 5.13,
+   "total_km": 21.31,
+   "transit_km": 1.19,
+   "transit_pieces": 4,
+   "turnarounds": 1,
+   "sharp": 12,
+   "turn_deg_per_km": 68.4,
+   "reversals": 1,
+   "offset_max": 4,
+   "offset_mean": 1.36,
+   "beyond": 5,
+   "t90_min": 4.7,
+   "clusters": 12,
+   "size_cv": 0.095,
+   "viol_left": 4,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 4
+   },
+   "hull_min": 0.719,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 0.4,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 520,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2179,
+      "rings": [
+       967
+      ],
+      "pixels": 3158
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 342,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 3,
+    "lanes": 1,
+    "beyond_offset": 5,
+    "max_offset": 4,
+    "outside_smoothed": 16
+   }
+  },
+  "s2.0": {
+   "flight_km": 21.64,
+   "bs_km": 4.43,
+   "total_km": 26.07,
+   "transit_km": 3.11,
+   "transit_pieces": 8,
+   "turnarounds": 3,
+   "sharp": 12,
+   "turn_deg_per_km": 76.3,
+   "reversals": 3,
+   "offset_max": 4,
+   "offset_mean": 1.31,
+   "beyond": 7,
+   "t90_min": 6.8,
+   "clusters": 13,
+   "size_cv": 0.232,
+   "viol_left": 4,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 4
+   },
+   "hull_min": 0.675,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 0.5,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 1212,
+    "grid_m": 43.3,
+    "smooth_m": 693,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2205,
+      "rings": [
+       993
+      ],
+      "pixels": 3193
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 416,
+    "hole_rings": [],
+    "inner_rings": [],
+    "beyond_before": 3,
+    "lanes": 2,
+    "beyond_offset": 7,
+    "max_offset": 4,
+    "outside_smoothed": 27
+   }
+  }
+ },
+ "pl-bausau-400-disc": {
+  "s1.0": {
+   "flight_km": 29.21,
+   "bs_km": 5.24,
+   "total_km": 34.45,
+   "transit_km": 0.66,
+   "transit_pieces": 6,
+   "turnarounds": 0,
+   "sharp": 8,
+   "turn_deg_per_km": 72.7,
+   "reversals": 0,
+   "offset_max": 4,
+   "offset_mean": 0.93,
+   "beyond": 3,
+   "t90_min": 10.7,
+   "clusters": 12,
+   "size_cv": 0.136,
+   "viol_left": 2,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 2
+   },
+   "hull_min": 0.659,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 1.7,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 242,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2072,
+      "rings": [
+       364,
+       1223
+      ],
+      "pixels": 10872
+     }
+    ],
+    "skeleton_pruned": 124,
+    "peeled": 3,
+    "bridges": 0,
+    "walk": 883,
+    "hole_rings": [],
+    "inner_rings": [
+     5646
+    ],
+    "beyond_before": 1,
+    "lanes": 1,
+    "beyond_offset": 3,
+    "max_offset": 4,
+    "outside_smoothed": 14
+   }
+  },
+  "s1.5": {
+   "flight_km": 28.92,
+   "bs_km": 5.26,
+   "total_km": 34.18,
+   "transit_km": 1.05,
+   "transit_pieces": 8,
+   "turnarounds": 0,
+   "sharp": 9,
+   "turn_deg_per_km": 66.1,
+   "reversals": 0,
+   "offset_max": 4,
+   "offset_mean": 0.92,
+   "beyond": 1,
+   "t90_min": 10.6,
+   "clusters": 12,
+   "size_cv": 0.154,
+   "viol_left": 1,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.674,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 1.9,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 364,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2139,
+      "rings": [
+       364,
+       1291
+      ],
+      "pixels": 11334
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 872,
+    "hole_rings": [],
+    "inner_rings": [
+     5288
+    ],
+    "beyond_before": 1,
+    "lanes": 1,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 25
+   }
+  },
+  "s2.0": {
+   "flight_km": 25.86,
+   "bs_km": 5.25,
+   "total_km": 31.11,
+   "transit_km": 0.6,
+   "transit_pieces": 9,
+   "turnarounds": 0,
+   "sharp": 8,
+   "turn_deg_per_km": 54.3,
+   "reversals": 0,
+   "offset_max": 4,
+   "offset_mean": 1.03,
+   "beyond": 1,
+   "t90_min": 8.9,
+   "clusters": 13,
+   "size_cv": 0.167,
+   "viol_left": 1,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 1
+   },
+   "hull_min": 0.655,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 1.6,
+   "step4": {
+    "route": "smooth",
+    "offmax": 3,
+    "reach_m": 849,
+    "grid_m": 30.3,
+    "smooth_m": 485,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2178,
+      "rings": [
+       364,
+       1330
+      ],
+      "pixels": 11498
+     }
+    ],
+    "skeleton_pruned": 0,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 777,
+    "hole_rings": [],
+    "inner_rings": [
+     5067
+    ],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 1,
+    "max_offset": 4,
+    "outside_smoothed": 32
+   }
+  }
+ },
+ "pl-bausau-816-disc": {
+  "s1.0": {
+   "flight_km": 28.83,
+   "bs_km": 4.46,
+   "total_km": 33.29,
+   "transit_km": 1.99,
+   "transit_pieces": 7,
+   "turnarounds": 1,
+   "sharp": 19,
+   "turn_deg_per_km": 86.8,
+   "reversals": 1,
+   "offset_max": 5,
+   "offset_mean": 1.36,
+   "beyond": 5,
+   "t90_min": 10.1,
+   "clusters": 13,
+   "size_cv": 0.181,
+   "viol_left": 3,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 3
+   },
+   "hull_min": 0.696,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 3.8,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 182,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2024,
+      "rings": [
+       455,
+       1205
+      ],
+      "pixels": 19282
+     }
+    ],
+    "skeleton_pruned": 53,
+    "peeled": 7,
+    "bridges": 0,
+    "walk": 1125,
+    "hole_rings": [],
+    "inner_rings": [
+     9577
+    ],
+    "beyond_before": 0,
+    "lanes": 0,
+    "beyond_offset": 5,
+    "max_offset": 5,
+    "outside_smoothed": 18
+   }
+  },
+  "s1.5": {
+   "flight_km": 30.18,
+   "bs_km": 4.46,
+   "total_km": 34.64,
+   "transit_km": 3.21,
+   "transit_pieces": 8,
+   "turnarounds": 1,
+   "sharp": 14,
+   "turn_deg_per_km": 76.7,
+   "reversals": 1,
+   "offset_max": 5,
+   "offset_mean": 1.4,
+   "beyond": 7,
+   "t90_min": 10.7,
+   "clusters": 13,
+   "size_cv": 0.176,
+   "viol_left": 4,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 4
+   },
+   "hull_min": 0.66,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 4.6,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 273,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2092,
+      "rings": [
+       455,
+       1273
+      ],
+      "pixels": 20148
+     }
+    ],
+    "skeleton_pruned": 73,
+    "peeled": 7,
+    "bridges": 0,
+    "walk": 1155,
+    "hole_rings": [],
+    "inner_rings": [
+     8955
+    ],
+    "beyond_before": 2,
+    "lanes": 1,
+    "beyond_offset": 7,
+    "max_offset": 5,
+    "outside_smoothed": 27
+   }
+  },
+  "s2.0": {
+   "flight_km": 29.28,
+   "bs_km": 5.38,
+   "total_km": 34.66,
+   "transit_km": 2.18,
+   "transit_pieces": 6,
+   "turnarounds": 1,
+   "sharp": 11,
+   "turn_deg_per_km": 67.1,
+   "reversals": 1,
+   "offset_max": 5,
+   "offset_mean": 1.4,
+   "beyond": 4,
+   "t90_min": 10.1,
+   "clusters": 13,
+   "size_cv": 0.152,
+   "viol_left": 2,
+   "left": {
+    "short": 0,
+    "narrow": 0,
+    "hollow": 0,
+    "far": 2
+   },
+   "hull_min": 0.679,
+   "max_hops": 4,
+   "entries_max": 1,
+   "secs": 4.3,
+   "step4": {
+    "route": "smooth",
+    "offmax": 4,
+    "reach_m": 818,
+    "grid_m": 22.7,
+    "smooth_m": 364,
+    "wide": 1,
+    "wide_pieces": [
+     {
+      "Dmax": 2132,
+      "rings": [
+       455,
+       1313
+      ],
+      "pixels": 20680
+     }
+    ],
+    "skeleton_pruned": 238,
+    "peeled": 0,
+    "bridges": 0,
+    "walk": 1148,
+    "hole_rings": [],
+    "inner_rings": [
+     8663
+    ],
+    "beyond_before": 1,
+    "lanes": 1,
+    "beyond_offset": 4,
+    "max_offset": 5,
+    "outside_smoothed": 43
+   }
+  }
+ }
+}

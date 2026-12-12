@@ -379,7 +379,9 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   theo mép vùng có mạng, ở dải rộng đi dọc một mép rồi về dọc mép kia; ngắn hơn bản cũ 32,5 % cộng 12 bản đồ; mặc định vẫn là bản cũ, chờ
   quyết có dùng và chuyển sang C++ không.
   Mục 513: đường men biên còn nhiều chỗ gấp khúc; không bám địa hình chính xác, làm mịn ranh giới đất liền của miền trước khi giả định
-  đường bay (đang làm).
+  đường bay. Bản cài đầu (REVIEW mục 4.13) vẫn rẽ nhánh theo đường xương, thay bởi mục 514.
+  Mục 514: trên bản đồ đã làm mịn dựng một trục chính duy nhất, không nhánh; chỗ còn rộng thì ép trục chính sang một bên và dựng các trục
+  phụ song song (hình người dùng vẽ: `paper/j1/figures/user514-*-sketch.png`); đang làm.
 - Mục 479–482: kiểm từng thuật toán của layer 2, mỗi thuật toán theo khuôn: thuật toán đã cài, chỗ hở, đề xuất (mục 481). Thuật toán 1
   (chọn AI cell): bản cải tiến thử `p0_aicells2.py` kém cũ khi giữ số AI cell tối thiểu; thêm AI cell hạ node tốn nhất nhiều nhất
   (P0-DEV mục 9.7–9.8).

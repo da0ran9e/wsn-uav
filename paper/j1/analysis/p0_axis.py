@@ -59,6 +59,8 @@ Steps (each returns its intermediate results, kept in a dict for the step figure
     --repair rounds, each violating cluster takes the single border move (giving a cell to a touching cluster or taking one) that
     most lowers the total violation, keeping both clusters in one piece, the CH cells, the sizes within [--under, --over] x --size
     and the loads within the LoRa capacity. What is left is reported.
+With --route smooth (chatlog 513, REVIEW mục 4.13) steps 4-5 come from p0_smooth.py: the same passes, drawn on the land boundary
+smoothed on a fine raster, so the assumed flight path follows no detail smaller than about a cell.
 With --route passes (chatlog 512, REVIEW mục 4.12) steps 4-5 are replaced: the axis is an estimate of the flight path, so a trunk
 with branches and lanes flown out and back is replaced by passes along the edge of the networked area:
   4p wide pieces are the pieces of depth --relay-hops + cells of --cov + 1 or more that go at least one cell deeper; around each the
@@ -1228,6 +1230,9 @@ def groups_on(cells, step):
 def run(cells_dir, map_dir, m, a, upto=10):
     c = Ctx(cells_dir, map_dir, m, a)
     s4, s5 = (step4p, step5p) if getattr(a, "route", "trunk") == "passes" else (step4, step5)
+    if getattr(a, "route", "trunk") == "smooth":
+        import p0_smooth
+        s4, s5 = p0_smooth.step4s, p0_smooth.step5s
     for k, f in ((1, step1), (2, step2), (3, step3), (4, s4), (5, s5), (6, step6), (7, step7), (8, step8), (9, step9),
                  (10, step10)):
         if k <= upto:
@@ -1267,8 +1272,13 @@ def args(argv=None):
     ap.add_argument("--repair", type=int, default=3, help="rounds of local repair")
     ap.add_argument("--slack", type=int, default=2, help="--route passes: side passes this many cells nearer the edge than needed")
     ap.add_argument("--side-passes", type=int, default=1, help="--route passes: 0 keeps the axis through wide pieces (ablation)")
-    ap.add_argument("--route", choices=("trunk", "passes"), default="trunk",
-                    help="steps 4-5: trunk with branches and lanes, or side passes on a closed route (chatlog 512)")
+    ap.add_argument("--route", choices=("trunk", "passes", "smooth"), default="trunk",
+                    help="steps 4-5: trunk with branches and lanes, side passes on a closed route (chatlog 512), or the same on the "
+                         "smoothed land boundary (p0_smooth.py, chatlog 513)")
+    ap.add_argument("--smooth", type=float, default=1.0, help="--route smooth: Gaussian smoothing of the boundary, in cell spacings")
+    ap.add_argument("--grid", type=float, default=0.125, help="--route smooth: pixel size, in cell spacings")
+    ap.add_argument("--tolerance", type=int, default=0, help="--route smooth: extra relay hops allowed for cells outside the smoothed "
+                                                             "land boundary (details the smoothing ignores; reported, no lane)")
     return ap.parse_args(argv)
 
 

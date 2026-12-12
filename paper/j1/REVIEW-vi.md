@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 # Kiểm lại từng phần của mô phỏng J1 bản rừng
 
@@ -501,7 +501,7 @@ trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12)
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12; ranh giới làm mịn ở mục 4.13)
 
 Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
 trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
@@ -1414,3 +1414,157 @@ tô như hình 29 bên phải.
 
 - Có dùng đường men biên làm mặc định cho bước 4–5 và chuyển sang C++ trong `wsn-p0` không.
 - Thùy hẹp cụt: giữ việc bay vào rồi ra, hay cho phép cell ở đầu thùy vượt khoảng lệch tối đa một hai chặng.
+
+### 4.13 Đường bay trên ranh giới đất liền đã làm mịn (mục 513; thay bởi mục 4.14)
+
+Bạn xem bản này và thấy trục vẫn rẽ nhánh theo đường xương (mục 514): ý của bạn là một trục chính duy nhất trên bản đồ đã làm mịn, chỗ còn rộng thì ép trục chính sang một bên và thêm trục phụ song song. Thiết kế theo ý đó ở mục 4.14; phần dưới giữ làm ghi chép của lần thử, gồm cách làm mịn ranh giới và số đo độ gấp khúc mà mục 4.14 dùng lại.
+
+Bạn thấy đường men biên của mục 4.12 còn nhiều chỗ gấp khúc, và đề nghị không bám địa hình chính xác mà làm mịn ranh giới đất liền của miền
+trước rồi mới giả định đường bay. Mục này cài ý đó thành một biến thể khác của bước 4–5, bước 1–3 và 6–10 giữ nguyên. Mã:
+[`analysis/p0_smooth.py`](analysis/p0_smooth.py), gọi qua `p0_axis.py --route smooth`; mặc định của `p0_axis.py` vẫn là bản cũ, đầu ra bản cũ
+không đổi. Hình: [`analysis/fig_axis_1212.py`](analysis/fig_axis_1212.py). Log:
+[logs/2026-12-12_0733-axis-smooth](../../logs/2026-12-12_0733-axis-smooth/README.md). Đầu vào như mục 4.10.
+
+#### Vì sao đường men biên còn gấp khúc
+
+Đường men biên đi qua tâm cell trên lưới lục giác (hai cell kề cách nhau 180–490 m), dọc đường đồng độ sâu tính bằng số chặng tới vùng trống.
+Mép miền thật răng cưa ở cỡ một hai cell, nên đường đồng độ sâu răng cưa theo. Bước 5 rút gọn rồi bo góc bằng cung bán kính 250 m, không xoá
+được các khúc cỡ cell. Đo bằng số chỗ cua gắt (khái niệm ở dưới), đường men biên có 19–91 chỗ mỗi bản đồ, bản cũ 19–127.
+
+#### Khái niệm mới
+
+- Ảnh vùng có mạng: lưới điểm ảnh vuông phủ miền, cạnh bằng 1/8 khoảng cách hai cell kề (23–62 m). Điểm ảnh nằm trong cell có mạng, hay
+  trong vùng trống nhỏ đã lấp ở bước 2, là đất có mạng.
+- Ranh giới đã làm mịn: làm nhoè ảnh bằng bộ lọc Gauss có độ rộng một khoảng cách cell, rồi lấy ngưỡng một nửa. Răng cưa và khe hẹp cỡ một
+  cell biến mất, góc được bo tròn.
+- Khoảng cách tới biên: khoảng cách thẳng từ một điểm ảnh tới ranh giới đã làm mịn, thay cho số chặng của bước 2.
+- Đường xương: đường giữa của vùng đã làm mịn, lấy bằng cách bóc dần điểm ảnh ở mép tới khi chỉ còn đường rộng một điểm ảnh.
+- Chỗ cua gắt: một đoạn liền của đường bay đổi hướng gấp hơn vòng quay bán kính 250 m của UAV; mỗi lần quay đầu cũng là một chỗ. Đây là số
+  đo độ gấp khúc dùng trong mục này, đo trên đường bay đã làm trơn, lấy mẫu mỗi 25 m.
+- Dung sai: số chặng chuyển tiếp thêm cho phép với cell nằm ngoài ranh giới đã làm mịn, tức các chi tiết mà việc làm mịn bỏ qua.
+
+#### Thuật toán (thay bước 4–5)
+
+**Bước 4a. Ảnh và làm mịn.** Dựng ảnh vùng có mạng, làm mịn ranh giới, tính khoảng cách tới biên cho mọi điểm ảnh. Mảnh đất nhỏ hơn một cell
+tách ra sau khi làm mịn thì bỏ, cell trong đó để bước 4e xử lý.
+
+**Bước 4b. Dải rộng và vòng.** Tầm phủ của một lượt đi giữa là khoảng lệch tối đa cộng nửa khoảng cách cell, tính bằng mét. Chỗ nào khoảng
+cách tới biên vượt tầm phủ là lõi của một dải rộng. Vòng ngoài của dải là mép của lõi nở đều ra phía biên, tới khi cách biên bằng tầm phủ trừ 2
+khoảng cách cell (khoảng lùi như mục 4.12), nhưng không gần biên hơn mức để một vòng còn với tới giữa dải. Dải quá rộng thì thêm vòng trong như
+mục 4.12. Vì vùng đặt lượt bay là lõi nở đều, mép của nó tròn, không có góc gắt.
+
+**Bước 4c. Chỗ hẹp theo đường xương.** Lấy đường xương của vùng đã làm mịn, bỏ điểm ảnh bậc thang để đường đúng một điểm ảnh, bỏ nhánh ngắn
+hơn nửa cell. Nhánh cụt chỉ bị bỏ khi mọi cell nó phủ đã có phần khác của đường phủ. Luật cắt nhánh của bước 3 không dùng ở đây, vì nó cắt cả
+nhánh đi vào thùy đất, rồi bước 4e lại phải thêm làn thẳng vào đó.
+
+**Bước 4d. Đi men biên.** Vùng đặt lượt bay là các dải rộng cộng đường xương. Dò biên Moore trên lưới điểm ảnh (8 hàng xóm) như mục 4.12; vòng
+quanh hồ kín và vòng trong được nối vào tại cặp điểm ảnh gần nhau nhất, chỉ khi phủ thêm cell.
+
+**Bước 4e. Cell còn ngoài tầm.** Ràng buộc phủ như các bản trước: mọi cell nằm trong khoảng lệch tối đa tính bằng chặng CGW tới một cell trên
+đường bay. Cell còn ngoài tầm thì thêm làn, là đường điểm ảnh ngắn nhất trong vùng có mạng tới cell xa nhất của mảnh còn sót, bay vào rồi bay
+ra. Khi đặt dung sai, cell nằm ngoài ranh giới đã làm mịn được thêm từng ấy chặng mà không cần làn.
+
+**Bước 5. Điểm đầu và làm trơn.** Cắt đường đi vòng thành các đoạn điểm ảnh cùng một cell. Chọn điểm đầu và chiều như mục 4.12: tổng quãng
+bay ngắn nhất, kể cả đoạn bay thẳng từ BS ra và về BS. Thứ tự đi qua giữ lần đầu qua mỗi cell. Đường bay được lấy mẫu lại theo cạnh điểm ảnh rồi
+làm trơn bằng trung bình trượt trên một bán kính quay; mỗi lần quay đầu cộng thêm nửa vòng tròn bán kính quay như bước 5. Mỗi bản đồ chạy
+0,1–3,9 giây.
+
+Những cách đã thử rồi bỏ, số ở log `compare-first.md` và `compare-sigma.md`:
+- Ngưỡng dải rộng là tầm phủ cộng nửa cell. Thùy đất tròn chỉ rộng hơn tầm phủ vài chục mét thì không có vòng mà phải dùng làn thẳng; ở Kẻ
+  Gỗ 200 là 8 làn. Đặt ngưỡng đúng bằng tầm phủ thì thùy đó có một vòng bay trơn bên trong.
+- Giữ luật cắt nhánh của bước 3: nhánh vào thùy bị cắt, sinh 6–8 làn thẳng.
+- Thay làn thẳng bằng vòng kẹp tóc rộng bằng bán kính quay: dài hơn và nhiều chỗ cua gắt hơn (Kẻ Gỗ 200 bay 34,4 so với 30,9 km, Algonquin
+  400 bay 35,0 so với 29,1 km), vì đầu vòng sau khi làm trơn gắt hơn bán kính quay và có thêm chỗ nối vào vòng.
+- Dung sai 1 cho mọi cell: ở Kẻ Gỗ 200 có 7 trên 13 cụm có cell lệch quá mức. Thu dung sai lại chỉ cho cell ngoài ranh giới đã làm mịn.
+- Mức làm mịn 1,5 và 2 khoảng cách cell: không tốt hơn mức 1 (mức 1,5 cộng 12 bản đồ bay 409 km, 206 chỗ cua gắt, 9 vi phạm).
+
+![Hình 34. Làm mịn ranh giới và đường bay trên Bàu Sấu 816](figures/axis513-smooth-bausau816.png)
+
+Hình 34. Bàu Sấu 816 node/km². Trái: cell có mạng xám nhạt, hồ xanh nhạt, nét đen là ranh giới đất liền đã làm mịn. Giữa: vùng đặt lượt bay ở
+dải rộng tô cam nhạt (vòng ngoài và vòng trong), chấm đen là đường xương giữ lại, nét xanh mảnh là đường đi vòng trên lưới điểm ảnh, nét xám
+là ranh giới đã làm mịn. Phải: đường bay đã làm trơn, xanh nhạt ở đầu, đậm dần về cuối; nét đứt xám là quãng chuyển; chấm xanh lá là đầu, chấm
+đỏ là cuối; nét chấm là đoạn bay thẳng từ BS (ô vuông đen) ra và về BS.
+
+![Hình 35. Đường men biên và đường trên ranh giới đã làm mịn, Bàu Sấu 816](figures/axis513-route-bausau816.png)
+
+Hình 35. Bàu Sấu 816, cách tô như hình 34 bên phải. Trái là đường men biên của mục 4.12 (89 chỗ cua gắt), phải là đường trên ranh giới đã làm
+mịn (24 chỗ).
+
+#### Kết quả trên 12 bản đồ
+
+Bản làm mịn trong bảng dùng mặc định: làm mịn một khoảng cách cell, phủ chặt (dung sai 0). Cột dung sai 1 cho phép cell ngoài ranh giới đã
+làm mịn thêm một chặng. Quãng bay tính cả đoạn bay thẳng từ BS ra và về BS. Thời điểm phủ 90 % cell tính như mục 4.12.
+
+| Bản đồ | Quãng bay, km: cũ / men biên / làm mịn / dung sai 1 | Chỗ cua gắt: cũ / men biên / làm mịn / dung sai 1 | Phủ 90 % cell, phút: men biên / làm mịn | Cell vượt khoảng lệch (dung sai 1) |
+|---|---|---|---|---|
+| Kẻ Gỗ 100 | 21,8 / 20,2 / 24,5 / 22,2 | 19 / 19 / 18 / 19 | 4,8 / 5,8 | 1 |
+| Kẻ Gỗ 200 | 45,0 / 32,9 / 39,0 / 36,1 | 100 / 91 / 30 / 28 | 8,9 / 10,4 | 3 |
+| Kẻ Gỗ 400 | 65,7 / 38,8 / 32,0 / 29,9 | 117 / 78 / 16 / 12 | 11,2 / 9,7 | 1 |
+| Kẻ Gỗ 816 | 60,9 / 42,6 / 39,4 / 34,1 | 120 / 85 / 15 / 12 | 11,1 / 11,2 | 3 |
+| Algonquin 100 | 41,6 / 35,5 / 24,1 / 21,8 | 70 / 55 / 20 / 15 | 8,3 / 6,0 | 1 |
+| Algonquin 200 | 46,7 / 34,9 / 30,6 / 30,6 | 68 / 79 / 14 / 14 | 9,1 / 8,1 | 0 |
+| Algonquin 400 | 58,9 / 43,5 / 43,0 / 35,1 | 95 / 78 / 26 / 16 | 11,9 / 12,4 | 5 |
+| Algonquin 816 | 69,2 / 45,3 / 43,8 / 36,7 | 127 / 91 / 21 / 13 | 12,2 / 12,5 | 4 |
+| Bàu Sấu 100 | 31,2 / 17,5 / 18,5 / 16,3 | 35 / 26 / 5 / 8 | 4,7 / 4,8 | 1 |
+| Bàu Sấu 200 | 45,8 / 30,6 / 25,6 / 20,2 | 78 / 69 / 12 / 7 | 8,2 / 7,0 | 2 |
+| Bàu Sấu 400 | 59,0 / 33,5 / 35,7 / 33,6 | 77 / 79 / 14 / 7 | 10,1 / 10,8 | 3 |
+| Bàu Sấu 816 | 64,0 / 36,3 / 36,1 / 33,3 | 91 / 89 / 24 / 19 | 10,8 / 10,9 | 5 |
+
+Cộng 12 bản đồ:
+
+| | Bản cũ | Men biên | Làm mịn | Dung sai 1 |
+|---|---|---|---|---|
+| Quãng bay, km | 610 | 412 | 392 | 350 |
+| Chỗ cua gắt | 997 | 839 | 215 | 170 |
+| Lần quay đầu | 51 | 18 | 34 | 19 |
+| Cell vượt khoảng lệch tối đa | 0 | 0 | 0 | 29 |
+| Vi phạm hình dạng còn lại | 9 | 8 | 5 | 30 |
+| Phủ 90 % cell, lâu nhất, phút | 18,7 | 12,2 | 12,5 | 10,5 |
+
+Bản làm mịn phủ chặt có số chỗ cua gắt ít hơn đường men biên 74 %, ít hơn ở cả 12 bản đồ (ở Kẻ Gỗ 100 chỉ ít hơn một chỗ). Quãng bay ngắn hơn 5 % cộng cả
+12 bản đồ, ngắn hơn ở 8 bản đồ, dài hơn ở Kẻ Gỗ 100, 200, Bàu Sấu 100 và 400. Thời điểm phủ 90 % cell gần như ngang đường men biên. Đổi lại,
+số lần quay đầu tăng từ 18 lên 34, vì 0–6 làn mỗi bản đồ vẫn phải bay vào rồi ra, phần lớn ở thùy hẹp và ở chỗ ranh giới làm mịn bỏ đi. Với
+dung sai 1 thì phần lớn các làn đó biến mất: quãng bay ngắn hơn 15 %, số lần quay đầu ngang đường men biên, nhưng 29 cell (0,5 %) cần mạng mặt
+đất chuyển tiếp thêm một chặng và vi phạm hình dạng tăng lên 30, phần lớn là cụm có cell lệch quá mức.
+
+| Bản đồ | Cụm: men biên / làm mịn | Độ lệch cỡ cụm (CV) | Vi phạm còn lại | Tỉ lệ bao lồi nhỏ nhất | Làn | Dải rộng (vòng) |
+|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 12 / 12 | 0,14 / 0,14 | 3 / 2 | 0,67 / 0,60 | 2 | 0 (0) |
+| Kẻ Gỗ 200 | 13 / 14 | 0,11 / 0,23 | 0 / 1 | 0,66 / 0,65 | 5 | 2 (2) |
+| Kẻ Gỗ 400 | 12 / 13 | 0,17 / 0,15 | 0 / 0 | 0,71 / 0,72 | 1 | 6 (6) |
+| Kẻ Gỗ 816 | 13 / 12 | 0,20 / 0,14 | 0 / 0 | 0,66 / 0,68 | 3 | 4 (4) |
+| Algonquin 100 | 11 / 12 | 0,12 / 0,20 | 4 / 2 | 0,67 / 0,67 | 0 | 1 (1) |
+| Algonquin 200 | 13 / 13 | 0,16 / 0,19 | 0 / 0 | 0,66 / 0,71 | 1 | 1 (1) |
+| Algonquin 400 | 13 / 11 | 0,25 / 0,11 | 0 / 0 | 0,66 / 0,66 | 6 | 2 (2) |
+| Algonquin 816 | 13 / 13 | 0,15 / 0,14 | 1 / 0 | 0,63 / 0,65 | 4 | 4 (4) |
+| Bàu Sấu 100 | 11 / 11 | 0,16 / 0,08 | 0 / 0 | 0,67 / 0,71 | 1 | 1 (1) |
+| Bàu Sấu 200 | 12 / 11 | 0,13 / 0,06 | 0 / 0 | 0,65 / 0,65 | 3 | 1 (1) |
+| Bàu Sấu 400 | 13 / 12 | 0,16 / 0,07 | 0 / 0 | 0,73 / 0,67 | 2 | 1 (2) |
+| Bàu Sấu 816 | 13 / 13 | 0,15 / 0,14 | 0 / 0 | 0,69 / 0,65 | 2 | 1 (2) |
+
+Cụm của bản làm mịn không kém đường men biên: vi phạm còn lại 5 so với 8, độ lệch cỡ cụm thấp hơn ở 8 bản đồ, cao hơn ở 3. Có 4 bản đồ có
+một cụm bị tour đi vào hai lần, so với 1 bản đồ của đường men biên. Sau quy hoạch động bước 7 không cụm nào bị đi vào hai lần; chỗ đó sinh ra
+ở bước 8 và 10, khi một cell nằm trên đường bay bị chuyển sang cụm khác (vấn đề 3 của mục 4.12).
+
+![Hình 36. Đường men biên và đường trên ranh giới đã làm mịn, Kẻ Gỗ 200](figures/axis513-route-kego200.png)
+
+Hình 36. Kẻ Gỗ 200, cách tô như hình 34 bên phải; trái là đường men biên, phải là đường trên ranh giới đã làm mịn. Thùy đất phía bắc có một
+vòng bay trơn; các đoạn thẳng bay vào rồi ra ở phía tây, nam và đông bắc là làn tới cell mà đường xương và vòng không với tới.
+
+![Hình 37. Đường trên ranh giới đã làm mịn, 12 bản đồ, phủ chặt](figures/axis513-routes-12maps.png)
+
+Hình 37. Đường bay trên ranh giới đã làm mịn, phủ chặt, 12 bản đồ. Hàng từ trên xuống là Kẻ Gỗ, Algonquin, Bàu Sấu; cột từ trái sang là 100,
+200, 400, 816 node/km²; cách tô như hình 34 bên phải.
+
+![Hình 38. Như hình 37 với dung sai 1](figures/axis513-routes-12maps-tolerance1.png)
+
+Hình 38. Như hình 37, dung sai 1: cell nằm ngoài ranh giới đã làm mịn được thêm một chặng chuyển tiếp, nên phần lớn làn biến mất.
+
+#### Vấn đề còn mở
+
+1. Khi phủ chặt, thùy hẹp và chỗ ranh giới làm mịn bỏ đi vẫn cần làn bay vào rồi ra, 34 lần quay đầu cộng 12 bản đồ. Dung sai 1 bỏ phần lớn
+   làn nhưng nới ràng buộc phủ cho 29 cell.
+2. Bước 8 và 10 chuyển cell nằm trên đường bay sang cụm khác. Đề xuất giữ các cell đó ở cụm của mình; việc này đổi cả đầu ra bản cũ.
+3. Mức làm mịn chọn một khoảng cách cell theo phép quét 1, 1,5 và 2; chưa thử làm mịn theo bán kính quay thay vì theo cell.
+4. Biến thể này không dùng trục giữa của bước 3 (đường xương lấy trên ảnh); bước 3 chỉ còn cần cho hai bản trước.
+5. Chưa có bản C++: lưới điểm ảnh, lọc Gauss, khoảng cách tới biên và làm mảnh ảnh phải viết lại trong `wsn-p0`.

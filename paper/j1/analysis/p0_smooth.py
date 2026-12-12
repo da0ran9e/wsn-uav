@@ -27,8 +27,9 @@ path is drawn on the smoothed area.
       the middle where narrow, its ends kept as far from the edge ahead; the passes of the way back in bands along the other edge, band
       k at 2k+1 times a wished distance that falls along the axis from that of the main pass, where the way back starts, to --edge-min
       x --cov at its end, kept outside the band of the main pass and that far from any edge; where no pass reaches, one more at the
-      wished distance from the nearest edge; the direction of the main pass and the order and ways of the others give the shortest
-      flight; cells beyond the lateral offset in CGW hops bend the nearest pass towards them (bend_to_cover).
+      wished distance from the nearest edge; passes of the way back shorter than --min-pass x the flight of one cluster dropped
+      (chatlog 518); the direction of the main pass and the order and ways of the others give the shortest flight; cells beyond the
+      lateral offset in CGW hops bend the nearest pass towards them (bend_to_cover).
   5a  BS, main pass, the passes of the way back in order, BS; smoothed as in 5s; productive order of the cells.
 """
 import collections, math
@@ -794,6 +795,10 @@ def step4a(c):
             if not new:
                 break
             secs += new
+        if a.min_pass > 0:                         # a pass shorter than the flight of one cluster cannot hold a cluster (chatlog 518):
+            k_est = len(net) / max(1, a.size or round(2.08e6 / (1.5 * SQ3 * c.R ** 2)))   # dropped, its cells left to the bends
+            per = (seglen(main) + sum(seglen(p) for p in secs)) / max(1.0, k_est)
+            secs = [p for p in secs if seglen(p) >= a.min_pass * per]
         return secs, delta
 
     ai, aj = raster_px(Rs, axis)                   # the main pass is pushed towards the side whose edge lies nearer the axis

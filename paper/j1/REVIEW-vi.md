@@ -501,7 +501,7 @@ trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12; ranh giới làm mịn ở mục 4.13; một trục chính và các lượt quay về theo dải ở mục 4.14)
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12; ranh giới làm mịn ở mục 4.13; một trục chính và các lượt quay về theo dải ở mục 4.14; lượt ngắn và mức làm mịn ở mục 4.15)
 
 Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
 trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
@@ -1717,3 +1717,95 @@ node/km²; cách tô như hình 39 bên phải.
 2. Giữ bước uốn để phủ (5 cell còn vượt số chặng, 13 vi phạm cụm), bỏ nó (57 cell, 41 vi phạm), hay cho phép uốn vào gần biên hơn tầm phủ A2G
    ở chỗ cần.
 3. Có dùng `--route parallel` làm mặc định và chuyển sang C++ không.
+
+### 4.15 Lượt bay ngắn không thành cụm: mức làm mịn và ngưỡng độ dài (mục 518)
+
+Bạn thấy đường bay của mục 4.14 còn nhiều đoạn lượt bay nhỏ, không đủ dài để thành một cụm, và đề xuất loại chúng bằng cách chỉnh mức làm mịn
+ranh giới đất liền. Mục này quét mức làm mịn (`--smooth`, độ rộng bộ lọc Gauss tính bằng khoảng cách cell, mặc định 1), rồi thử thêm một cách
+bỏ thẳng lượt ngắn (`--min-pass`, mới). Log: [logs/2026-12-12_0837-axis-smooth-level](../../logs/2026-12-12_0837-axis-smooth-level/README.md).
+
+Khái niệm mới. Lượt ngắn: lượt quay về ngắn hơn quãng bay của một cụm, tức quãng bay có ích chia cho số cụm (0,9–2,1 km tuỳ bản đồ). Một lượt
+như vậy không chứa đủ cell cho một cụm riêng; cell của nó bị ghép vào cụm ở lượt khác, qua một quãng chuyển. `--min-pass 1` bỏ các lượt quay
+về ngắn hơn quãng bay của một cụm, ước lượng ngay ở bước 4 từ số cell và cỡ cụm (2,08 km²); cell của lượt bị bỏ do bước uốn phủ.
+
+Bảng 3 quét mức làm mịn, cộng 12 bản đồ.
+
+| Mức làm mịn | Bản đồ chạy được | Quãng bay, km | Chuyển, km | Cua gắt | Quay đầu | Cell vượt số chặng | Vi phạm cụm | Lượt ngắn / lượt quay về | Chỗ uốn | T90 lớn nhất, phút | Chặng 1/4 cuối |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 (mặc định) | 12 | 382 | 61 | 122 | 7 | 5 | 13 | 18 / 45 | 51 | 11,6 | 1,02 |
+| 1,5 | 12 | 361 | 44 | 87 | 5 | 5 | 14 | 16 / 36 | 82 | 11,2 | 1,03 |
+| 2 | 12 | 358 | 35 | 90 | 2 | 16 | 21 | 11 / 35 | 125 | 10,9 | 1,08 |
+| 2,5 | 12 | 356 | 30 | 80 | 1 | 27 | 29 | 7 / 31 | 160 | 9,7 | 1,08 |
+| 3 | 11 | 332 | 30 | 67 | 1 | 63 | 32 | 11 / 34 | 190 | 9,9 | 1,33 |
+
+Làm mịn mạnh hơn thì lượt ngắn giảm (18 ở mức 1, 7 ở mức 2,5), quãng bay và quãng chuyển giảm, nhưng cell vượt số chặng tăng (5 lên 27) và vi
+phạm cụm tăng (13 lên 29): ranh giới làm mịn bỏ đi những thùy và răng cưa lớn hơn, cell ở đó xa lượt bay hơn, bước uốn phải kéo lượt bay nhiều
+hơn mà vẫn không với tới hết. Ở mức 3, Algonquin 100 không chia được cụm. Chỉ chỉnh mức làm mịn thì không bỏ hết lượt ngắn: ở mọi mức vẫn có
+bản đồ còn 1–2 lượt ngắn.
+
+Bảng 4 ghép mức làm mịn với việc bỏ lượt ngắn, cộng các bản đồ chạy được.
+
+| Phương án | Bản đồ chạy được | Quãng bay, km | Chuyển, km | Cua gắt | Quay đầu | Cell vượt số chặng | Vi phạm cụm | Lượt ngắn / lượt quay về | Chỗ uốn | T90 lớn nhất, phút | Chặng 1/4 cuối |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| làm mịn 1 | 12 | 382 | 61 | 122 | 7 | 5 | 13 | 18 / 45 | 51 | 11,6 | 1,02 |
+| làm mịn 1,5 | 12 | 361 | 44 | 87 | 5 | 5 | 14 | 16 / 36 | 82 | 11,2 | 1,03 |
+| làm mịn 1, bỏ lượt ngắn | 11 | 331 | 23 | 98 | 7 | 4 | 17 | 1 / 18 | 292 | 10,6 | 1,08 |
+| làm mịn 1,5, bỏ lượt ngắn | 12 | 347 | 25 | 83 | 3 | 5 | 17 | 0 / 21 | 145 | 10,4 | 1,08 |
+| làm mịn 2, bỏ lượt ngắn | 12 | 353 | 24 | 90 | 1 | 17 | 26 | 0 / 24 | 190 | 12,4 | 1,12 |
+
+Làm mịn 1,5 và bỏ lượt ngắn: không còn lượt ngắn nào, quãng bay 347 km (bớt 35 km so với mặc định), quãng chuyển 25 km (bớt 36 km), quay đầu
+3, cell vượt số chặng vẫn 5. Đổi lại chỗ uốn tăng từ 51 lên 145 và vi phạm cụm từ 13 lên 17 (9 cụm ngắn, 2 cụm rỗng, 6 cụm có cell xa). Làm
+mịn 1 mà bỏ lượt ngắn thì Kẻ Gỗ 400 không chia được cụm và Kẻ Gỗ 816 cần 167 chỗ uốn; làm mịn 2 thì cell vượt số chặng lên 17.
+
+Bảng 5 từng bản đồ, mặc định (làm mịn 1, giữ mọi lượt) / làm mịn 1,5 và bỏ lượt ngắn.
+
+| Bản đồ | Quãng bay, km | Lượt ngắn / lượt quay về | Cell vượt số chặng | Vi phạm cụm | Chỗ uốn |
+|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 21,1 / 19,8 | 0/1 → 0/1 | 0 / 0 | 2 / 5 | 4 / 6 |
+| Kẻ Gỗ 200 | 26,6 / 31,2 | 1/3 → 0/2 | 0 / 1 | 0 / 1 | 0 / 28 |
+| Kẻ Gỗ 400 | 37,0 / 34,1 | 1/3 → 0/1 | 0 / 0 | 0 / 0 | 6 / 8 |
+| Kẻ Gỗ 816 | 40,4 / 33,8 | 3/7 → 0/2 | 0 / 0 | 0 / 0 | 10 / 24 |
+| Algonquin 100 | 28,1 / 22,6 | 0/3 → 0/1 | 0 / 0 | 2 / 1 | 2 / 8 |
+| Algonquin 200 | 31,9 / 22,6 | 2/3 → 0/1 | 1 / 1 | 1 / 2 | 4 / 10 |
+| Algonquin 400 | 42,0 / 37,8 | 4/6 → 0/2 | 4 / 3 | 2 / 3 | 3 / 11 |
+| Algonquin 816 | 40,2 / 37,8 | 2/5 → 0/1 | 0 / 0 | 0 / 2 | 7 / 17 |
+| Bàu Sấu 100 | 16,7 / 17,7 | 0/1 → 0/2 | 0 / 0 | 6 / 3 | 2 / 1 |
+| Bàu Sấu 200 | 24,2 / 23,9 | 0/2 → 0/2 | 0 / 0 | 0 / 0 | 2 / 6 |
+| Bàu Sấu 400 | 35,6 / 32,8 | 1/4 → 0/3 | 0 / 0 | 0 / 0 | 7 / 10 |
+| Bàu Sấu 816 | 38,0 / 32,4 | 4/7 → 0/3 | 0 / 0 | 0 / 0 | 4 / 16 |
+
+![Hình 44. Làm mịn 1,5 và bỏ lượt ngắn, Kẻ Gỗ 816](figures/axis517-parallel-kego816-smooth1.5-min-pass1.png)
+
+Hình 44. Như hình 39, Kẻ Gỗ 816, làm mịn 1,5 và bỏ lượt ngắn. Lượt chính (đỏ) ép về phía hồ và theo hồ vào thùy bắc; hai lượt quay về (xanh
+dương) dọc mép ngoài, một ở đỉnh thùy bắc, một dọc phía đông và nam. So với hình 42, bảy lượt quay về còn hai.
+
+![Hình 45. Như hình 44, Kẻ Gỗ 200](figures/axis517-parallel-kego200-smooth1.5-min-pass1.png)
+
+Hình 45. Như hình 44, Kẻ Gỗ 200. Ở mức làm mịn này lượt chính cuộn lại trong thùy bắc, quãng bay dài hơn mặc định (31,2 so với 26,6 km); hình
+39 gần hình bạn vẽ hơn.
+
+![Hình 46. Như hình 44, Bàu Sấu 816](figures/axis517-parallel-bausau816-smooth1.5-min-pass1.png)
+
+Hình 46. Như hình 44, Bàu Sấu 816: ba lượt quay về dài, song song với mép tây bắc, không còn đoạn ngắn ở thùy nam và góc đông nam như hình 40.
+
+![Hình 47. Như hình 44, Algonquin 816](figures/axis517-parallel-algonquin816-smooth1.5-min-pass1.png)
+
+Hình 47. Như hình 44, Algonquin 816: một lượt quay về dọc phía nam; lượt chính bám mép bắc nên đi vào thùy lớn phía bắc rồi ra.
+
+![Hình 48. Làm mịn 1,5 và bỏ lượt ngắn, 12 bản đồ](figures/axis517-routes-12maps-smooth1.5-min-pass1.png)
+
+Hình 48. Như hình 43, làm mịn 1,5 và bỏ lượt ngắn.
+
+#### Vấn đề còn mở
+
+1. Lượt chính bám biên bên ép, nên khi biên đó có thùy lớn hơn mức làm mịn thì lượt chính đi vào thùy rồi ra, trông như nhánh (Algonquin 816);
+   ở Kẻ Gỗ 200 lượt chính cuộn lại trong thùy bắc.
+2. Chỗ uốn tăng lên 145. Uốn là chỗ lượt bay rời khoảng cách ưu tiên để phủ cell; chưa đặt giới hạn cho độ lệch lớn nhất.
+3. Vi phạm cụm 17, phần lớn là cụm ngắn; bước 7–10 chưa chỉnh theo đường bay mới.
+4. Bước 8 lỗi khi bước 7 không chia được cụm (làm mịn 3 ở Algonquin 100, làm mịn 1 bỏ lượt ngắn ở Kẻ Gỗ 400); lỗi có từ trước, script so sánh
+   ghi lại bản đồ đó là không chạy được, chưa sửa trong `p0_axis.py`.
+
+#### Cần bạn quyết
+
+1. Dùng làm mịn 1,5 và bỏ lượt ngắn làm mặc định của `--route parallel` không (hiện mặc định vẫn là làm mịn 1, giữ mọi lượt), hay chọn mức
+   làm mịn riêng cho từng bản đồ (thử 1; 1,5; 2 rồi giữ phương án có quãng bay ngắn nhất mà không thêm cell vượt số chặng).

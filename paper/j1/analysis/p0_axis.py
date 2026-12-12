@@ -63,8 +63,8 @@ With --route smooth (chatlog 513, REVIEW mục 4.13) steps 4-5 come from p0_smoo
 smoothed on a fine raster, so the assumed flight path follows no detail smaller than about a cell.
 With --route parallel (chatlog 514-517, REVIEW mục 4.14) steps 4-5 come from p0_smooth.py too: one main axis on the smoothed area, a
 main pass pushed to one side where the area is wide, and passes of the way back in bands parallel to the other edge, at a wished
-distance from the edge that falls on the way back to --edge-min x --cov; cells still beyond the lateral offset bend the nearest pass
-(--bend).
+distance from the edge that falls on the way back to --edge-min x --cov; passes shorter than --min-pass x the flight of one cluster
+are dropped (chatlog 518); cells still beyond the lateral offset bend the nearest pass (--bend).
 With --route passes (chatlog 512, REVIEW mục 4.12) steps 4-5 are replaced: the axis is an estimate of the flight path, so a trunk
 with branches and lanes flown out and back is replaced by passes along the edge of the networked area:
   4p wide pieces are the pieces of depth --relay-hops + cells of --cov + 1 or more that go at least one cell deeper; around each the
@@ -1285,6 +1285,8 @@ def args(argv=None):
     ap.add_argument("--edge-min", type=float, default=1.0, help="--route parallel: preferred distance of the passes from the smoothed "
                                                                 "edge and half their spacing at the end of the flight, times --cov "
                                                                 "(chatlog 515-517)")
+    ap.add_argument("--min-pass", type=float, default=0.0, help="--route parallel: drop the passes of the way back shorter than this x "
+                                                                 "the flight per cluster, their cells left to the bends (chatlog 518)")
     ap.add_argument("--bend", type=int, default=1, help="--route parallel: 0 leaves the cells beyond the lateral offset as they are "
                                                          "instead of bending the nearest pass towards them (ablation)")
     ap.add_argument("--tolerance", type=int, default=0, help="--route smooth: extra relay hops allowed for cells outside the smoothed "

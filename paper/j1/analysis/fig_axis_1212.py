@@ -9,9 +9,9 @@ smooth:   axis513-smooth-<site><density>.png: the networked area and its smoothe
           walk); the smoothed flight path;
 route:    axis513-route-<site><density>.png: the routes of --route passes (mục 512) and --route smooth side by side;
 clusters: axis513-clusters-<site><density>.png: final clusters, CHs and LoRa chain of the two;
-parallel: axis517-parallel-<site><density>.png: --route parallel (mục 514-517): smoothed boundary and main axis; the band nearer the
-          edge than the wished distance, the main pass and the passes of the way back; the smoothed flight path.
-Options --smooth=, --slack=, --grid=, --edge-min= are passed to p0_axis.py. Lakes come from the map file for context only.
+parallel: axis517-parallel-<site><density>[-<option><value>].png: --route parallel (mục 514-518): smoothed boundary and main axis;
+          the band nearer the edge than the wished distance, the main pass and the passes of the way back; the smoothed flight path.
+Options --smooth=, --slack=, --grid=, --edge-min=, --min-pass= are passed to p0_axis.py. Lakes come from the map file for context only.
 """
 import sys
 
@@ -160,7 +160,8 @@ def main():
                     ax.set_title(t, loc="left", fontsize=9)
                 fig.suptitle(LEGEND[w], x=0.01, y=1.02, ha="left", fontsize=8, wrap=True)
             name = f"axis517-{w}" if w == "parallel" else f"axis513-{w}"
-            fig.savefig(f"{fig_dir}/{name}-{tag}{'-labelled' if lab else ''}.png", dpi=150, bbox_inches="tight", pad_inches=0.05)
+            fig.savefig(f"{fig_dir}/{name}-{tag}{suffix if w == 'parallel' else ''}{'-labelled' if lab else ''}.png", dpi=150,
+                        bbox_inches="tight", pad_inches=0.05)
             plt.close(fig)
         print(w, tag)
 

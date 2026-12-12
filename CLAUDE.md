@@ -387,7 +387,8 @@ trước (River); AI node đối sánh, báo qua LoRa; UAV cánh quay xác minh.
   lại (trục phụ), không dưới một ngưỡng tối thiểu.
   Mục 516: ngưỡng ở cuối đường bay không nhỏ hơn tầm phủ của UAV (bán kính phát trực tiếp); đầu mút của các trục cũng giữ khoảng
   cách này. Mục 517: khoảng cách giữa các trục cũng tính theo ngưỡng này; ngưỡng là ưu tiên, không phải ràng buộc cứng.
-  Mục 518: còn nhiều đoạn lượt bay nhỏ không thành cụm; thử loại bằng cách chỉnh mức làm mịn ranh giới đất liền.
+  Mục 518: còn nhiều đoạn lượt bay nhỏ không thành cụm; thử loại bằng cách chỉnh mức làm mịn ranh giới đất liền (REVIEW mục 4.15: làm mịn
+  1,5 kèm bỏ lượt ngắn hơn quãng bay của một cụm thì hết lượt ngắn; chờ chọn mặc định).
 - Mục 479–482: kiểm từng thuật toán của layer 2, mỗi thuật toán theo khuôn: thuật toán đã cài, chỗ hở, đề xuất (mục 481). Thuật toán 1
   (chọn AI cell): bản cải tiến thử `p0_aicells2.py` kém cũ khi giữ số AI cell tối thiểu; thêm AI cell hạ node tốn nhất nhiều nhất
   (P0-DEV mục 9.7–9.8).

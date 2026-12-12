@@ -523,3 +523,4 @@ Khi có mâu thuẫn, lời mới hơn thắng. Mục xếp theo số; tháng l�
 | 515 | 2026-12-12 | yêu cầu · không ép trục quá sát biên; ngưỡng khoảng cách tới biên lớn nhất ở đầu đường bay, giảm dần khi UAV quay lại | [2026-12](2026-12.md) |
 | 516 | 2026-12-12 | yêu cầu · khoảng cách tới biên ở cuối đường bay ít nhất lớn hơn tầm phủ của UAV; đầu mút của trục cũng giữ khoảng cách này | [2026-12](2026-12.md) |
 | 517 | 2026-12-12 | yêu cầu · khoảng cách giữa các trục cũng tính theo khoảng cách này; khoảng cách là ưu tiên, không phải ràng buộc cứng | [2026-12](2026-12.md) |
+| 518 | 2026-12-12 | yêu cầu · còn nhiều đoạn lượt bay nhỏ không thành cụm; loại bằng cách chỉnh mức làm mịn ranh giới đất liền | [2026-12](2026-12.md) |

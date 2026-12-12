@@ -3,12 +3,15 @@ text and -labelled.
 
     python3 paper/j1/analysis/fig_axis_1212.py CELLS_DIR MAP_DIR MAP [FIG_DIR] [--what=smooth,route,clusters] [--opt=VALUE ...]
 
-MAP all:  axis513-routes-12maps[-<option><value>].png: the smooth route on the 12 maps;
+MAP all:  axis513-routes-12maps[-<option><value>].png: the smooth route on the 12 maps (with --what=parallel:
+          axis517-routes-12maps[...].png, the route of --route parallel);
 smooth:   axis513-smooth-<site><density>.png: the networked area and its smoothed boundary; the pass region (wide pieces, skeleton,
           walk); the smoothed flight path;
 route:    axis513-route-<site><density>.png: the routes of --route passes (mục 512) and --route smooth side by side;
-clusters: axis513-clusters-<site><density>.png: final clusters, CHs and LoRa chain of the two.
-Options --smooth=, --slack=, --grid= are passed to p0_axis.py. Lakes come from the map file for context only.
+clusters: axis513-clusters-<site><density>.png: final clusters, CHs and LoRa chain of the two;
+parallel: axis517-parallel-<site><density>.png: --route parallel (mục 514-517): smoothed boundary and main axis; the band nearer the
+          edge than the wished distance, the main pass and the passes of the way back; the smoothed flight path.
+Options --smooth=, --slack=, --grid=, --edge-min= are passed to p0_axis.py. Lakes come from the map file for context only.
 """
 import sys
 
@@ -51,6 +54,29 @@ def fig_smooth(c, axs):
         ax.autoscale()
 
 
+def fig_parallel(c, axs):
+    """Left: smoothed boundary (black) and the main axis (red). Middle: the band nearer the edge than the wished distance (light
+    orange: the distance of the main pass on its side, the falling distance of the way back on the other), main pass pushed to one
+    side (red) and the passes of the way back (blue). Right: the smoothed flight path."""
+    Rs = c.raster
+    DL, DR = Rs["Dside"][c.side], Rs["Dside"][-c.side]
+    band = Rs["Ms"] & (((DL < c.steps[4]["edge_max_m"]) & (DL <= DR)) | ((DR < Rs["delta"]) & (DR < DL)))
+    axs[1].contourf(Rs["X"], Rs["Y"], band.astype(float), levels=[0.5, 1.5], colors=[F2.WIDE], zorder=3)
+    for ax in axs[:2]:
+        F.base(ax, c)
+        ax.contour(Rs["X"], Rs["Y"], Rs["Ms"].astype(float), levels=[0.5], colors=INK, linewidths=1.4, zorder=4)
+    axs[0].plot(c.axis[:, 0], c.axis[:, 1], color=F.RED, linewidth=2.4, zorder=5)
+    axs[1].plot(c.pieces[0][:, 0], c.pieces[0][:, 1], color=F.RED, linewidth=2.4, zorder=5)
+    for p in c.pieces[1:]:
+        axs[1].plot(p[:, 0], p[:, 1], color=BLUE, linewidth=2.4, zorder=5)
+    for ax in axs[:2]:
+        ax.scatter(*c.bs, s=200, marker="s", color=INK, zorder=5)
+    F.base(axs[2], c)
+    F2.route(axs[2], c)
+    for ax in axs:
+        ax.autoscale()
+
+
 LEGEND = {
     "smooth": "Trái: cell có mạng (xám nhạt), hồ (xanh nhạt), nét đen là ranh giới đất liền đã làm mịn. Giữa: vùng đặt lượt bay ở dải rộng "
               "(cam nhạt), đường xương giữ lại ở chỗ hẹp (đen), đường men biên trên lưới điểm ảnh (xanh mảnh), ranh giới đã làm mịn "
@@ -59,10 +85,19 @@ LEGEND = {
     "route": "Đường bay đã làm trơn, xanh nhạt ở đầu, đậm dần về cuối; nét đứt xám là quãng chuyển; chấm xanh lá là đầu, chấm đỏ là cuối; "
              "nét chấm là đoạn bay thẳng từ BS (ô vuông đen) ra và về BS.",
     "clusters": F2.LEGEND["clusters"],
+    "parallel": "Trái: ranh giới đất liền đã làm mịn (đen) và trục chính (đỏ), đường dài nhất trên đường xương. Giữa: dải gần biên hơn "
+                "khoảng cách ưu tiên (cam nhạt; bên lượt chính rộng đều, bên kia hẹp dần về cuối đường về, không dưới tầm phủ của UAV), "
+                "lượt bay chính (đỏ) ép sang một bên ở chỗ rộng, các lượt quay về (xanh dương) chạy theo dải, cách biên một khoảng và "
+                "cách nhau gấp đôi khoảng đó. Phải: đường bay đã làm trơn, xanh nhạt ở đầu, đậm dần về cuối; nét đứt xám là quãng chuyển; "
+                "chấm xanh lá là đầu, chấm đỏ là cuối; nét chấm là đoạn bay thẳng từ BS (ô vuông đen) ra và về BS.",
+    "grid-parallel": "Một trục chính và các lượt quay về theo dải khoảng cách ưu tiên (mục 514-517), 12 bản đồ, hàng trên xuống: Kẻ Gỗ, "
+                     "Algonquin, Bàu Sấu; cột trái sang: 100, 200, 400, 816 node/km². Xanh nhạt ở đầu, đậm dần về cuối; nét đứt xám là "
+                     "quãng chuyển; nét chấm là đoạn bay thẳng từ BS và về BS.",
     "grid": "Đường bay trên ranh giới đã làm mịn, 12 bản đồ, hàng trên xuống: Kẻ Gỗ, Algonquin, Bàu Sấu; cột trái sang: 100, 200, 400, "
             "816 node/km². Xanh nhạt ở đầu, đậm dần về cuối; nét đứt xám là quãng chuyển; nét chấm là đoạn bay thẳng từ BS và về BS.",
 }
 PANELS = {"smooth": ["Ranh giới đã làm mịn", "Vùng đặt lượt bay", "Đường bay"],
+          "parallel": ["Trục chính", "Lượt chính ép sang một bên, các lượt quay về theo dải", "Đường bay"],
           "route": ["Đường men biên (mục 512)", "Đường trên ranh giới đã làm mịn"], "clusters": ["Đường men biên", "Ranh giới đã làm mịn"]}
 
 
@@ -79,11 +114,12 @@ def main():
     run = lambda mm, route, extra: P.run(cd, md, mm, P.args([cd, md, "/dev/null", "--map", mm, "--route", route] + extra))  # noqa: E731
     suffix = "".join(f"-{opts[k].strip('-')}{opts[k + 1]}" for k in range(0, len(opts), 2))   # options in the name of the grid
     if m == "all":
+        route = "parallel" if "parallel" in what else "smooth"
         for lab in (False, True):
             fig, axs = plt.subplots(3, 4, figsize=(18, 13.5))
             for i, (s, name) in enumerate(F2.SITES):
                 for j, d in enumerate((100, 200, 400, 816)):
-                    c = run(f"pl-{s}-{d}-disc", "smooth", opts) if not lab else cache[(s, d)]
+                    c = run(f"pl-{s}-{d}-disc", route, opts) if not lab else cache[(s, d)]
                     if not lab:
                         cache[(s, d)] = c
                     F.base(axs[i][j], c)
@@ -92,20 +128,24 @@ def main():
                     if lab:
                         axs[i][j].set_title(f"{name} {d}", fontsize=9)
             if lab:
-                fig.suptitle(LEGEND["grid"], x=0.01, ha="left", fontsize=9, wrap=True)
-            fig.savefig(f"{fig_dir}/axis513-routes-12maps{suffix}{'-labelled' if lab else ''}.png", dpi=110, bbox_inches="tight",
-                        pad_inches=0.05)
+                fig.suptitle(LEGEND["grid" if route == "smooth" else "grid-parallel"], x=0.01, ha="left", fontsize=9, wrap=True)
+            fig.savefig(f"{fig_dir}/{'axis513' if route == 'smooth' else 'axis517'}-routes-12maps{suffix}{'-labelled' if lab else ''}.png",
+                        dpi=110, bbox_inches="tight", pad_inches=0.05)
             plt.close(fig)
         print("grid")
         return
     tag = m.replace("pl-", "").replace("-disc", "").replace("-", "")
-    new = run(m, "smooth", opts)
+    new = run(m, "smooth", opts) if {"smooth", "route", "clusters"} & set(what) else None
+    par = run(m, "parallel", opts) if "parallel" in what else None
     old = run(m, "passes", []) if {"route", "clusters"} & set(what) else None
     for w in what:
         for lab in (False, True):
             if w == "smooth":
                 fig, axs = plt.subplots(1, 3, figsize=(21, 6.6))
                 fig_smooth(new, axs)
+            elif w == "parallel":
+                fig, axs = plt.subplots(1, 3, figsize=(21, 6.6))
+                fig_parallel(par, axs)
             else:
                 fig, axs = plt.subplots(1, 2, figsize=(15, 6.6))
                 for ax, c in zip(axs, (old, new)):
@@ -119,7 +159,8 @@ def main():
                 for ax, t in zip(axs, PANELS[w]):
                     ax.set_title(t, loc="left", fontsize=9)
                 fig.suptitle(LEGEND[w], x=0.01, y=1.02, ha="left", fontsize=8, wrap=True)
-            fig.savefig(f"{fig_dir}/axis513-{w}-{tag}{'-labelled' if lab else ''}.png", dpi=150, bbox_inches="tight", pad_inches=0.05)
+            name = f"axis517-{w}" if w == "parallel" else f"axis513-{w}"
+            fig.savefig(f"{fig_dir}/{name}-{tag}{'-labelled' if lab else ''}.png", dpi=150, bbox_inches="tight", pad_inches=0.05)
             plt.close(fig)
         print(w, tag)
 

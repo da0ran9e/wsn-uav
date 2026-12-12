@@ -501,7 +501,7 @@ trên cụm của mục 467 và cải tiến ở [P0-DEV](P0-DEV-vi.md) mục 9.
 
 
 
-## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12; ranh giới làm mịn ở mục 4.13)
+## 4. Chia cụm tập trung theo đường bay ước lượng (06/12, mục 469–480; cài thử ở mục 4.10; đường men biên ở mục 4.12; ranh giới làm mịn ở mục 4.13; một trục chính và các lượt quay về theo dải ở mục 4.14)
 
 Hướng thứ hai bên cạnh chọn CH phân tán (mục 470). Bản đầu (mục 471) viết ngắn; bản này viết lại theo mục 474: tải LoRa của CH, cách lấy
 trục, trục theo địa hình hay theo AI node, và các vấn đề còn mở của từng bước. Nhãn nguồn: [repo], [web] (đã có trong repo từ lần tra
@@ -1568,3 +1568,152 @@ Hình 38. Như hình 37, dung sai 1: cell nằm ngoài ranh giới đã làm m�
 3. Mức làm mịn chọn một khoảng cách cell theo phép quét 1, 1,5 và 2; chưa thử làm mịn theo bán kính quay thay vì theo cell.
 4. Biến thể này không dùng trục giữa của bước 3 (đường xương lấy trên ảnh); bước 3 chỉ còn cần cho hai bản trước.
 5. Chưa có bản C++: lưới điểm ảnh, lọc Gauss, khoảng cách tới biên và làm mảnh ảnh phải viết lại trong `wsn-p0`.
+
+### 4.14 Một trục chính, các lượt quay về theo dải khoảng cách ưu tiên (mục 514–517)
+
+Bạn chỉ lại ý của mục 512 bằng hai hình vẽ trên Kẻ Gỗ 200 (mục 514): trên bản đồ đã làm mịn dựng một trục chính duy nhất, không nhánh; chỗ
+còn rộng thì ép trục chính sang một bên và dựng các trục phụ song song. Trong lúc tôi làm, bạn thêm ba ý. Trục không được ép quá sát biên mà
+giữ một ngưỡng khoảng cách, lớn nhất ở đầu đường bay và giảm dần khi UAV quay lại (mục 515). Ở cuối đường bay ngưỡng không nhỏ hơn tầm phủ
+của UAV, kể cả ở đầu mút các trục (mục 516). Khoảng cách giữa các trục cũng tính theo ngưỡng này, và ngưỡng là ưu tiên, không phải ràng buộc
+cứng (mục 517). Mục này cài các ý đó thành biến thể thứ ba của bước 4–5; bước 1–3 và 6–10 giữ nguyên. Mã: `step4a`, `step5a` trong
+[`analysis/p0_smooth.py`](analysis/p0_smooth.py), gọi qua `p0_axis.py --route parallel`; mặc định vẫn là bản cũ, đầu ra của nó giống từng
+byte bản đã commit (36 tệp, 12 bản đồ). Hình: [`analysis/fig_axis_1212.py`](analysis/fig_axis_1212.py) `--what=parallel`. Log:
+[logs/2026-12-12_0826-axis-main-parallel](../../logs/2026-12-12_0826-axis-main-parallel/README.md). Đầu vào như mục 4.10.
+
+#### Khái niệm mới
+
+- Trục chính: đường dài nhất trên đường xương của vùng đã làm mịn (quét xa nhất hai lần trên điểm ảnh), làm trơn theo bán kính quay. Trục
+  chính chỉ cho hướng chung của đường bay, không có nhánh.
+- Hai bên biên: mỗi điểm trên ranh giới đã làm mịn thuộc bên trái hay bên phải trục chính, xét theo điểm gần nhất trên trục.
+- Bên ép: bên có biên gần trục chính hơn (khoảng cách trung bình từ trục tới biên bên đó nhỏ hơn). Trên Kẻ Gỗ 200 đó là phía hồ, như hình
+  bạn vẽ.
+- Lượt chính: lượt bay đầu tiên, dọc trục chính từ đầu này tới đầu kia, ép về bên ép ở chỗ rộng. Lượt quay về: các lượt bay sau lượt chính,
+  chạy song song với biên bên kia.
+- Tầm với ngang của một lượt: khoảng cách xa nhất tới cell mà lượt vẫn phủ được (tầm phủ A2G cộng số chặng chuyển tiếp), lấy bằng khoảng
+  lệch tối đa cộng nửa cell, nhân khoảng cách hai cell kề: 820–1730 m tuỳ bản đồ.
+- Khoảng cách ưu tiên: khoảng cách mong muốn từ một lượt tới biên, đồng thời bằng nửa khoảng cách tới lượt bên cạnh; mỗi lượt quét một dải
+  rộng gấp đôi khoảng này. Lượt chính có khoảng cách lớn nhất; trên đường về khoảng cách giảm dần, cuối cùng bằng tầm phủ A2G của UAV (200 m,
+  tham số `--cov`).
+- Uốn để phủ: cell còn vượt số chặng cho phép kéo lượt bay gần nhất về phía nó bằng một chỗ uốn trơn.
+
+#### Cách tôi hiểu mục 515–517
+
+"Tầm phủ của UAV" ở mục 516 tôi hiểu là tầm phủ A2G, vùng nhận truy vấn trực tiếp từ UAV, không phải tầm với ngang (có cả chặng chuyển
+tiếp); nếu là tầm với ngang thì ngưỡng không giảm được, vì lượt chính đã phải nằm trong tầm với ngang để phủ biên bên ép. "Các trục cách
+nhau tính theo khoảng cách này" tôi hiểu là mỗi lượt quét một dải, cách biên một khoảng cách ưu tiên và cách lượt bên cạnh tổng khoảng cách
+ưu tiên của hai lượt. "Đầu đường bay" là lượt chính, "khi UAV quay lại" là các lượt quay về; khoảng cách giảm theo vị trí dọc trục chính
+(từ đầu xa, nơi đường về bắt đầu, tới đầu gần, nơi đường về kết thúc), không theo thời gian bay thật. "Ưu tiên, không cứng" thể hiện ở ba
+chỗ: chỗ hẹp hơn hai lần khoảng cách thì lượt chạy giữa; chỗ chưa lượt nào phủ tới thì thêm lượt; cell còn vượt số chặng thì uốn lượt về phía
+nó. Riêng tầm phủ A2G vẫn là sàn của bước uốn.
+
+Lý do khoảng cách giảm dần, theo cách tôi hiểu: cell được bay qua sớm còn thời gian chờ dữ liệu chuyển tiếp qua nhiều chặng, cell bay qua
+muộn thì cần ít chặng. Số đo dưới đây khớp với cách hiểu này: 1/4 số cell được bay qua cuối cùng cần trung bình 1,02 chặng, 1/4 đầu cần 1,30;
+bản giữ khoảng cách không đổi cần 1,55 và 1,61.
+
+#### Thuật toán (thay bước 4–5)
+
+1. Ảnh vùng có mạng, ranh giới đã làm mịn và khoảng cách tới biên như mục 4.13.
+2. Trục chính như trên. Mỗi điểm ảnh nhận vị trí dọc trục (từ 0 ở đầu A tới 1 ở đầu B) theo điểm gần nhất trên trục.
+3. Chia ranh giới đã làm mịn thành hai bên; tính khoảng cách từ mỗi điểm ảnh tới biên từng bên. Bề rộng tại một điểm là tổng hai khoảng cách.
+4. Khoảng cách ưu tiên của lượt chính bằng tầm với ngang trừ một cell (610–1230 m). Đo trên Kẻ Gỗ 200, Bàu Sấu 816 và Algonquin 816 (log
+   `cover.md`): cell cách lượt bay gần nhất không quá khoảng lệch tối đa trừ nửa cell (tính bằng khoảng cách cell) đều nằm trong số chặng cho
+   phép, xa hơn thì bắt đầu có cell vượt. Khi thử đặt lượt chính đúng ở tầm với ngang, nhiều cell sát biên bên ép vượt số chặng, nên lùi một
+   cell.
+5. Lượt chính: đường đồng mức nơi khoảng cách tới biên bên ép bằng nửa bề rộng (chỗ hẹp) hay bằng khoảng cách ưu tiên (chỗ rộng); làm trơn
+   theo bán kính quay; hai đầu lùi lại tới khi biên phía trước cách ít nhất khoảng cách ưu tiên.
+6. Khoảng cách ưu tiên trên đường về giảm tuyến tính theo vị trí dọc trục: bằng của lượt chính ở đầu nơi lượt chính kết thúc, bằng tầm phủ
+   A2G ở đầu nơi lượt chính bắt đầu.
+7. Lượt quay về theo dải: dải thứ k chạy cách biên bên kia 2k+1 lần khoảng cách ưu tiên. Chỉ giữ phần nằm ngoài dải của lượt chính (nửa dải
+   trở lên chưa ai quét) và cách mọi biên ít nhất khoảng cách ưu tiên; đoạn ngắn hơn một cell bỏ, lỗ ngắn hơn một cell nối liền; làm trơn.
+8. Phủ trước: chỗ chưa lượt nào với tới (xa hơn tầm với ngang) thì thêm lượt cách biên gần nhất đúng khoảng cách ưu tiên ở gần chỗ đó; không
+   có thì lấy đường giữa của dải còn sót.
+9. Thứ tự: thử hai chiều của lượt chính; với mỗi chiều, thứ tự và chiều bay của các lượt quay về chọn để tổng đường nối giữa các lượt và
+   đoạn về BS ngắn nhất (thử mọi hoán vị khi có không quá 7 lượt); giữ chiều có tổng quãng bay ngắn hơn.
+10. Uốn để phủ: tính số chặng từ đường bay tới mọi cell trên đồ thị cặp CGW. Cell vượt khoảng lệch tối đa kéo lượt gần nhất về phía nó, tới
+    khi tâm cell cách lượt khoảng lệch tối đa trừ nửa cell, hay gần hơn hiện tại nửa cell. Chỗ uốn có dạng cosin, rộng ít nhất ba khoảng cách
+    cell, bán kính cong không dưới bốn lần bán kính quay; lượt không được vào gần biên hơn tầm phủ A2G. Lặp tối đa năm vòng.
+11. Bước 5 nối các lượt theo thứ tự thành đường bay, làm trơn và ghi thứ tự cell được bay qua như mục 4.13.
+
+#### Kết quả trên 12 bản đồ
+
+Bảng 1 cộng 12 bản đồ (T90 và số chặng lấy lớn nhất hay trung bình). "Như trên, không uốn" bỏ bước 10 (`--bend 0`); "khoảng cách không
+giảm" giữ khoảng cách ưu tiên của lượt chính cho mọi lượt (`--edge-min 10`). Chặng: số chặng chuyển tiếp trung bình của 1/4 số cell được
+bay qua đầu tiên và 1/4 cuối cùng.
+
+| Phương án | Quãng bay, km | Chuyển, km | Quay đầu | Cua gắt | Cell vượt số chặng | Vi phạm còn lại | T90 lớn nhất, phút | Chặng: 1/4 đầu / 1/4 cuối |
+|---|---|---|---|---|---|---|---|---|
+| bản cũ | 610 | 152 | 51 | 997 | 0 | 9 | 18,7 | 1,14 / 1,05 |
+| men biên (512) | 411 | 77 | 18 | 839 | 0 | 8 | 12,2 | 1,28 / 1,11 |
+| biên làm mịn (513) | 392 | 54 | 34 | 215 | 0 | 5 | 12,5 | 1,18 / 1,01 |
+| trục chính và dải (514-517) | 382 | 61 | 7 | 122 | 5 | 13 | 11,6 | 1,30 / 1,02 |
+| như trên, không uốn | 372 | 61 | 8 | 122 | 57 | 41 | 11,5 | 1,41 / 1,05 |
+| khoảng cách không giảm | 314 | 27 | 4 | 80 | 188 | 58 | 9,2 | 1,61 / 1,55 |
+
+Bảng 2 so với bản làm mịn của mục 4.13, từng bản đồ.
+
+| Bản đồ | Quãng bay, km (513 / mới) | Cua gắt | T90, phút | Lượt quay về | Chỗ uốn | Cell vượt số chặng (không uốn) | Chặng 1/4 cuối | Vi phạm còn lại |
+|---|---|---|---|---|---|---|---|---|
+| Kẻ Gỗ 100 | 24,5 / 21,1 | 18 / 3 | 5,8 / 5,6 | 1 | 4 | 0 (1) | 1,09 / 0,81 | 2 / 2 |
+| Kẻ Gỗ 200 | 39,0 / 26,6 | 30 / 6 | 10,4 / 7,0 | 3 | 0 | 0 (0) | 1,02 / 0,97 | 1 / 0 |
+| Kẻ Gỗ 400 | 32,0 / 37,0 | 16 / 6 | 9,7 / 8,7 | 3 | 6 | 0 (7) | 0,96 / 0,90 | 0 / 0 |
+| Kẻ Gỗ 816 | 39,4 / 40,4 | 15 / 9 | 11,2 / 10,9 | 7 | 10 | 0 (10) | 1,26 / 1,14 | 0 / 0 |
+| Algonquin 100 | 24,1 / 28,1 | 20 / 34 | 6,0 / 6,9 | 3 | 2 | 0 (2) | 0,94 / 0,81 | 2 / 2 |
+| Algonquin 200 | 30,6 / 31,9 | 14 / 13 | 8,1 / 7,8 | 3 | 4 | 1 (2) | 1,00 / 1,03 | 0 / 1 |
+| Algonquin 400 | 43,0 / 42,0 | 26 / 10 | 12,4 / 11,6 | 6 | 3 | 4 (7) | 0,98 / 1,06 | 0 / 2 |
+| Algonquin 816 | 43,8 / 40,2 | 21 / 9 | 12,5 / 11,5 | 5 | 7 | 0 (10) | 1,16 / 1,26 | 0 / 0 |
+| Bàu Sấu 100 | 18,5 / 16,7 | 5 / 8 | 4,8 / 3,7 | 1 | 2 | 0 (3) | 0,69 / 1,38 | 0 / 6 |
+| Bàu Sấu 200 | 25,6 / 24,2 | 12 / 7 | 7,0 / 6,1 | 2 | 2 | 0 (2) | 1,07 / 0,80 | 0 / 0 |
+| Bàu Sấu 400 | 35,7 / 35,6 | 14 / 7 | 10,8 / 9,4 | 4 | 7 | 0 (8) | 0,89 / 0,93 | 0 / 0 |
+| Bàu Sấu 816 | 36,1 / 38,0 | 24 / 10 | 10,9 / 10,2 | 7 | 4 | 0 (5) | 1,07 / 1,20 | 0 / 0 |
+
+Quãng bay cộng 12 bản đồ là 382 km, ngắn hơn bản 513 (392 km) và đường men biên (411 km); ngắn hơn bản 513 ở 7 bản đồ, dài hơn ở 5 (Kẻ Gỗ 400
+dài hơn 5 km, Algonquin 100 dài hơn 4 km). Số chỗ cua gắt giảm từ 215 xuống 122, số lần quay đầu từ 34 xuống 7, T90 lớn nhất từ 12,5 xuống
+11,6 phút. Riêng Algonquin 100 có nhiều chỗ cua gắt hơn bản 513 (34 so với 20), tôi chưa tìm nguyên nhân. Bước uốn thêm 51 chỗ uốn cộng 12
+bản đồ, hạ số cell vượt số chặng từ 57 xuống 5; 5 cell còn lại (Algonquin 400 và 200) cần lượt vào gần biên hơn tầm phủ A2G. Vi phạm cụm còn
+lại là 13 so với 5 của bản 513, 6 trong số đó ở Bàu Sấu 100 (cụm ngắn, cụm rỗng, cụm có cell xa). Bản giữ khoảng cách không đổi ngắn nhất
+(314 km) nhưng để 188 cell vượt số chặng.
+
+![Hình 39. Một trục chính và các lượt quay về, Kẻ Gỗ 200](figures/axis517-parallel-kego200.png)
+
+Hình 39. Kẻ Gỗ 200, để so với hình bạn vẽ ([`user514-parallel-axes-sketch.png`](figures/user514-parallel-axes-sketch.png)). Trái: ranh
+giới đã làm mịn (đen), trục chính (đỏ). Giữa: dải gần biên hơn khoảng cách ưu tiên (cam nhạt), lượt chính (đỏ) ép về phía hồ, các lượt quay
+về (xanh dương) dọc mép ngoài. Dải cam bên phía hồ rộng đều; bên mép ngoài rộng ở thùy bắc, nơi đường về bắt đầu, hẹp dần về phía nam và tây.
+Phải: đường bay đã làm trơn, xanh nhạt ở đầu, đậm dần về cuối; nét đứt xám là quãng chuyển; chấm xanh lá là đầu, chấm đỏ là cuối; nét chấm là
+đoạn bay thẳng từ BS (ô vuông đen) ra và về BS.
+
+![Hình 40. Như hình 39, Bàu Sấu 816](figures/axis517-parallel-bausau816.png)
+
+Hình 40. Như hình 39, Bàu Sấu 816. Miền rộng nên đường về có ba dải song song với mép tây bắc, dày dần về phía tây nam nơi đường về kết thúc;
+hai đoạn ngắn ở thùy phía nam và một đoạn ở góc đông nam là lượt thêm để phủ.
+
+![Hình 41. Như hình 39, Algonquin 816](figures/axis517-parallel-algonquin816.png)
+
+Hình 41. Như hình 39, Algonquin 816. Miền nhiều thùy nên lượt chính uốn theo mép bắc, các lượt quay về rời rạc và quãng chuyển cắt ngang
+miền.
+
+![Hình 42. Như hình 39, Kẻ Gỗ 816](figures/axis517-parallel-kego816.png)
+
+Hình 42. Như hình 39, Kẻ Gỗ 816. Lượt chính ép về mép ngoài; các lượt quay về chạy quanh hồ, có chỗ uốn xuống thùy phía nam để phủ.
+
+![Hình 43. Một trục chính và các lượt quay về, 12 bản đồ](figures/axis517-routes-12maps.png)
+
+Hình 43. Đường bay của bản này trên 12 bản đồ. Hàng từ trên xuống là Kẻ Gỗ, Algonquin, Bàu Sấu; cột từ trái sang là 100, 200, 400, 816
+node/km²; cách tô như hình 39 bên phải.
+
+#### Vấn đề còn mở
+
+1. Đường nối giữa các lượt là đoạn thẳng. Ở bản đồ nhiều thùy (Algonquin, Kẻ Gỗ 400 và 816) đường nối cắt ngang miền, có khi qua hồ; quãng
+   chuyển cộng 12 bản đồ là 61 km so với 54 km của bản 513.
+2. Khoảng cách ưu tiên giảm theo vị trí dọc trục chính, không theo thời gian bay; lượt quay về thứ hai, thứ ba bay sau lượt thứ nhất nhưng ở
+   cùng vị trí có cùng khoảng cách.
+3. Bên ép chọn theo biên gần trục hơn; chưa so với cách chọn khác (luôn về phía hồ, hay bên cho quãng bay ngắn hơn).
+4. Vi phạm cụm còn lại tăng từ 5 lên 13; bước 7–10 chưa chỉnh theo đường bay mới. Bước 8 và 10 vẫn có thể chuyển cell trên đường bay sang
+   cụm khác (vấn đề 2 của mục 4.13); ở bản này 1 bản đồ có cụm bị đi vào hai lần.
+5. Chưa có bản C++ trong `wsn-p0`.
+
+#### Cần bạn quyết
+
+1. Hai cách hiểu ở trên (tầm phủ của UAV là tầm phủ A2G 200 m; hai lượt kề nhau cách nhau gấp đôi khoảng cách ưu tiên) có đúng ý bạn không.
+2. Giữ bước uốn để phủ (5 cell còn vượt số chặng, 13 vi phạm cụm), bỏ nó (57 cell, 41 vi phạm), hay cho phép uốn vào gần biên hơn tầm phủ A2G
+   ở chỗ cần.
+3. Có dùng `--route parallel` làm mặc định và chuyển sang C++ không.
